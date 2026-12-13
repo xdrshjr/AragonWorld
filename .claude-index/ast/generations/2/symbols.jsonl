@@ -1,0 +1,455 @@
+{"f":"apps/admin-web/src/main.tsx","n":"tabs","q":"tabs","k":"constant","ln":29,"x":false,"sg":"const tabs = [","el":29,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"date","q":"date","k":"function","ln":36,"x":false,"sg":"const date = (t: number) => new Date(t * 1000).toLocaleString('zh-CN', { hour12: false })","el":36,"fl":1,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"brand","q":"brand","k":"function","ln":37,"x":false,"sg":"const brand = (","el":37,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"Login","q":"Login","k":"function","ln":50,"x":false,"sg":"function Login({ done, reason }: { done: (u: User) => void; reason: string }) {","el":433,"fl":1,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"data","q":"Login.data","k":"constant","ln":65,"x":false,"sg":"const data = new FormData(e.currentTarget)","pa":"Login","el":65,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"u","q":"Login.u","k":"constant","ln":69,"x":false,"sg":"const u = await signIn({","pa":"Login","el":69,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"Residents","q":"Login.Residents","k":"type","ln":101,"x":false,"sg":"type Residents = Overview['world']['residents']","pa":"Login","el":101,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"MapView","q":"Login.MapView","k":"function","ln":102,"x":false,"sg":"function MapView({ people, catalog }: { people: Residents; catalog: Catalog | null }) {","pa":"Login","el":186,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"houses","q":"Login.MapView.houses","k":"constant","ln":103,"x":false,"sg":"const houses = ['#728fb4', '#dfa777', '#de8662', '#bd6357', '#399781']","pa":"Login.MapView","el":103,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"Presence","q":"Login.Presence","k":"function","ln":188,"x":false,"sg":"function Presence({ rows }: { rows: Residents }) {","pa":"Login","el":433,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"Dashboard","q":"Login.Presence.Dashboard","k":"function","ln":218,"x":false,"sg":"function Dashboard({ user, exit }: { user: User; exit: () => void }) {","pa":"Login.Presence","el":433,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"refresh","q":"Login.Presence.Dashboard.refresh","k":"function","ln":224,"x":false,"sg":"async function refresh() {","pa":"Login.Presence.Dashboard","el":232,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"timer","q":"Login.Presence.Dashboard.timer","k":"constant","ln":238,"x":false,"sg":"const timer = setInterval(refresh, 2500)","pa":"Login.Presence.Dashboard","el":238,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"rows","q":"Login.Presence.Dashboard.rows","k":"constant","ln":241,"x":false,"sg":"const rows = data?.world.residents ?? [],","pa":"Login.Presence.Dashboard","el":241,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"toggle","q":"Login.Presence.Dashboard.toggle","k":"function","ln":243,"x":false,"sg":"async function toggle(u: Account) {","pa":"Login.Presence.Dashboard","el":250,"fl":0,"r":0.01771}
+{"f":"apps/admin-web/src/main.tsx","n":"App","q":"Login.Presence.Dashboard.App","k":"function","ln":393,"x":false,"sg":"function App() {","pa":"Login.Presence.Dashboard","el":419,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/Account.tsx","n":"AccountPanel","q":"AccountPanel","k":"function","ln":4,"x":true,"sg":"export function AccountPanel({","el":130,"fl":1,"r":0.020219}
+{"f":"apps/game-web/src/Account.tsx","n":"user","q":"AccountPanel.user","k":"constant","ln":16,"x":false,"sg":"const user = account.user","pa":"AccountPanel","el":16,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Account.tsx","n":"submit","q":"AccountPanel.submit","k":"function","ln":18,"x":false,"sg":"async function submit(fn: () => Promise<unknown>) {","pa":"AccountPanel","el":28,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Account.tsx","n":"data","q":"AccountPanel.data","k":"constant","ln":82,"x":false,"sg":"const data = new FormData(e.currentTarget)","pa":"AccountPanel","el":82,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Edit","q":"Edit","k":"type","ln":3,"x":false,"sg":"type Edit = { profile: Profile; edit: (p: Profile) => void }","el":3,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Options","q":"Options","k":"type","ln":4,"x":false,"sg":"type Options = [string | number, string][]","el":4,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"icons","q":"icons","k":"constant","ln":5,"x":false,"sg":"const icons: Record<string, string> = {","el":5,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"config","q":"config","k":"constant","ln":15,"x":false,"sg":"const config = {","el":15,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Icon","q":"Icon","k":"function","ln":25,"x":true,"sg":"export function Icon({ name }: { name: string }) {","el":42,"fl":2,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Choices","q":"Choices","k":"function","ln":43,"x":false,"sg":"function Choices({","el":68,"fl":1,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Field","q":"Field","k":"function","ln":69,"x":false,"sg":"function Field({","el":103,"fl":1,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Nickname","q":"Nickname","k":"function","ln":105,"x":true,"sg":"export function Nickname({ profile, edit }: Edit) {","el":119,"fl":2,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"download","q":"download","k":"function","ln":121,"x":false,"sg":"function download({ id, style }: Profile) {","el":129,"fl":1,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"el","q":"download.el","k":"constant","ln":122,"x":false,"sg":"const el = document.createElement('a')","pa":"download","el":122,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Wardrobe","q":"Wardrobe","k":"function","ln":130,"x":true,"sg":"export function Wardrobe({","el":222,"fl":1,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"update","q":"Wardrobe.update","k":"function","ln":148,"x":false,"sg":"const update = (key: string, v: string | number) =>","pa":"Wardrobe","el":148,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"options","q":"Wardrobe.options","k":"constant","ln":175,"x":false,"sg":"const options: Options = list.split(' ').map((s, i) => [i, s])","pa":"Wardrobe","el":175,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Library","q":"Library","k":"function","ln":223,"x":true,"sg":"export function Library({","el":270,"fl":1,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"a","q":"Library.a","k":"constant","ln":232,"x":false,"sg":"const a = assets[item]","pa":"Library","el":232,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"list","q":"Library.list","k":"constant","ln":233,"x":false,"sg":"const list = Object.values(assets).filter((x) => x.type === a.type)","pa":"Library","el":233,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Header","q":"Header","k":"function","ln":271,"x":true,"sg":"export function Header({","el":336,"fl":1,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"Controls","q":"Controls","k":"function","ln":337,"x":true,"sg":"export function Controls({","el":404,"fl":1,"r":0.020219}
+{"f":"apps/game-web/src/Panels.tsx","n":"actions","q":"Controls.actions","k":"constant","ln":346,"x":false,"sg":"const actions: [string, string, () => void][] = [","pa":"Controls","el":346,"fl":0,"r":0.020219}
+{"f":"apps/game-web/src/api.ts","n":"loadWorld","q":"loadWorld","k":"function","ln":11,"x":true,"sg":"export const loadWorld = (signal: AbortSignal) => request<Catalog>('world', { signal })","el":11,"fl":1,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"readProfile","q":"readProfile","k":"function","ln":12,"x":true,"sg":"export const readProfile = (signal: AbortSignal) => request<Profile | null>('profile', { signal })","el":12,"fl":1,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"saveProfile","q":"saveProfile","k":"function","ln":13,"x":true,"sg":"export const saveProfile = (profile: Profile) => send<Profile>('profile', profile, 'PUT')","el":13,"fl":1,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"admission","q":"admission","k":"function","ln":14,"x":true,"sg":"export const admission = (profile: Profile, account: boolean) =>","el":14,"fl":1,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"connect","q":"connect","k":"function","ln":23,"x":true,"sg":"export function connect(","el":23,"fl":4,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"url","q":"url","k":"constant","ln":28,"x":false,"sg":"const url = new URL('/ws/town', endpoints.ws)","el":28,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"ws","q":"ws","k":"constant","ln":30,"x":false,"sg":"const ws = new WebSocket(url)","el":30,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"held","q":"held","k":"constant","ln":31,"x":false,"sg":"const held = new Set()","el":31,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"uid","q":"uid","k":"variable","ln":32,"x":false,"sg":"let uid = '',","el":32,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"keys","q":"keys","k":"constant","ln":35,"x":false,"sg":"const keys = [","el":35,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"input","q":"input","k":"function","ln":48,"x":false,"sg":"function input(wave = false) {","el":68,"fl":1,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"a","q":"input.a","k":"constant","ln":50,"x":false,"sg":"const a = engine.controls.getAzimuthalAngle()","pa":"input","el":50,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"dx","q":"input.dx","k":"constant","ln":51,"x":false,"sg":"const dx =","pa":"input","el":51,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"dz","q":"input.dz","k":"constant","ln":54,"x":false,"sg":"const dz =","pa":"input","el":54,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"n","q":"input.n","k":"constant","ln":57,"x":false,"sg":"const n = Math.max(1, Math.hypot(dx, dz))","pa":"input","el":57,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"clamp","q":"input.clamp","k":"function","ln":58,"x":false,"sg":"const clamp = (v: number) => Math.max(-1, Math.min(v / n, 1))","pa":"input","el":58,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"key","q":"key","k":"function","ln":69,"x":false,"sg":"function key(e: KeyboardEvent) {","el":76,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"blur","q":"blur","k":"function","ln":77,"x":false,"sg":"function blur() {","el":80,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"touch","q":"touch","k":"function","ln":81,"x":false,"sg":"function touch(code: string, down: boolean) {","el":85,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"timer","q":"timer","k":"constant","ln":86,"x":false,"sg":"const timer = setInterval(() => {","el":86,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"msg","q":"msg","k":"constant","ln":92,"x":false,"sg":"const msg: ServerEvent = JSON.parse(data)","el":92,"fl":0,"r":0.022728}
+{"f":"apps/game-web/src/api.ts","n":"close","q":"close","k":"function","ln":107,"x":false,"sg":"function close() {","el":115,"fl":1,"r":0.022728}
+{"f":"apps/game-web/src/avatar.ts","n":"createAvatar","q":"createAvatar","k":"function","ln":6,"x":true,"sg":"export function createAvatar(files: Record<string, GLTF>, styles: Styles, initial: Style) {","el":76,"fl":1,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"models","q":"createAvatar.models","k":"constant","ln":7,"x":false,"sg":"const models: Record<","pa":"createAvatar","el":7,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"actor","q":"createAvatar.actor","k":"constant","ln":11,"x":false,"sg":"const actor = clone(files.Leo.scene)","pa":"createAvatar","el":11,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"wearables","q":"createAvatar.wearables","k":"constant","ln":15,"x":false,"sg":"const wearables = clone(files.Wardrobe.scene)","pa":"createAvatar","el":15,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"joints","q":"createAvatar.joints","k":"constant","ln":16,"x":false,"sg":"const joints: Record<string, T.Bone> = {}","pa":"createAvatar","el":16,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"skeletons","q":"createAvatar.skeletons","k":"constant","ln":20,"x":false,"sg":"const skeletons = new Map()","pa":"createAvatar","el":20,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"col","q":"createAvatar.col","k":"constant","ln":34,"x":false,"sg":"const col = o.geometry.getAttribute('color')","pa":"createAvatar","el":34,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"key","q":"createAvatar.key","k":"constant","ln":35,"x":false,"sg":"const key = o.userData.part","pa":"createAvatar","el":35,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"root","q":"createAvatar.root","k":"constant","ln":39,"x":false,"sg":"const root = new T.Group()","pa":"createAvatar","el":39,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"mixer","q":"createAvatar.mixer","k":"constant","ln":41,"x":false,"sg":"const mixer = new T.AnimationMixer(actor)","pa":"createAvatar","el":41,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"apply","q":"createAvatar.apply","k":"function","ln":42,"x":false,"sg":"function apply(outfit: Style) {","pa":"createAvatar","el":61,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"base","q":"createAvatar.apply.base","k":"constant","ln":47,"x":false,"sg":"const base = new T.Color('#' + styles.colors[kind][+id])","pa":"createAvatar.apply","el":47,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"newColor","q":"createAvatar.apply.newColor","k":"constant","ln":48,"x":false,"sg":"const newColor = new T.Color(","pa":"createAvatar.apply","el":48,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"colors","q":"createAvatar.apply.colors","k":"constant","ln":51,"x":false,"sg":"const colors = mesh.geometry.getAttribute('color')","pa":"createAvatar.apply","el":51,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/avatar.ts","n":"c","q":"createAvatar.apply.c","k":"constant","ln":52,"x":false,"sg":"const c = new T.Color()","pa":"createAvatar.apply","el":52,"fl":0,"r":0.025237}
+{"f":"apps/game-web/src/engine.ts","n":"Hooks","q":"Hooks","k":"type","ln":10,"x":false,"sg":"type Hooks = {","el":10,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"Engine","q":"Engine","k":"type","ln":16,"x":true,"sg":"export type Engine = ReturnType<typeof createEngine>","el":16,"fl":2,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"createEngine","q":"createEngine","k":"function","ln":25,"x":true,"sg":"export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks: Hooks) {","el":539,"fl":1,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"assets","q":"createEngine.assets","k":"constant","ln":27,"x":false,"sg":"const assets = manifest.assets","pa":"createEngine","el":27,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"disposed","q":"createEngine.disposed","k":"variable","ln":28,"x":false,"sg":"let disposed = false,","pa":"createEngine","el":28,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"renderer","q":"createEngine.renderer","k":"constant","ln":32,"x":false,"sg":"const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false })","pa":"createEngine","el":32,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"camera","q":"createEngine.camera","k":"constant","ln":36,"x":false,"sg":"const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.05, 300)","pa":"createEngine","el":36,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"controls","q":"createEngine.controls","k":"constant","ln":37,"x":false,"sg":"const controls = new OrbitControls(camera, renderer.domElement)","pa":"createEngine","el":37,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"scene","q":"createEngine.scene","k":"constant","ln":45,"x":false,"sg":"const scene = new T.Scene()","pa":"createEngine","el":45,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"sky","q":"createEngine.sky","k":"constant","ln":46,"x":false,"sg":"const sky = new T.HemisphereLight(0xfff8ed, 0xc8e0ff, 1.91)","pa":"createEngine","el":46,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"sun","q":"createEngine.sun","k":"constant","ln":47,"x":false,"sg":"const sun = new T.DirectionalLight(0xfff0d6, 2.03)","pa":"createEngine","el":47,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"world","q":"createEngine.world","k":"constant","ln":53,"x":false,"sg":"const world = new T.Group(),","pa":"createEngine","el":53,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"sheet","q":"createEngine.sheet","k":"constant","ln":58,"x":false,"sg":"const sheet = hooks.sheet","pa":"createEngine","el":58,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"mode","q":"createEngine.mode","k":"variable","ln":59,"x":false,"sg":"let mode = 'town',","pa":"createEngine","el":59,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"mixers","q":"createEngine.mixers","k":"constant","ln":68,"x":false,"sg":"const mixers: { root: T.Group; x: number; mixer: T.AnimationMixer; walkRadius?: number }[] = []","pa":"createEngine","el":68,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"loaded","q":"createEngine.loaded","k":"variable","ln":69,"x":false,"sg":"let loaded = 0","pa":"createEngine","el":69,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"flat","q":"createEngine.flat","k":"constant","ln":70,"x":false,"sg":"const flat = new T.PlaneGeometry(1, 1)","pa":"createEngine","el":70,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"shadowTexture","q":"createEngine.shadowTexture","k":"function","ln":71,"x":false,"sg":"const shadowTexture = (() => {","pa":"createEngine","el":82,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"canvas","q":"createEngine.shadowTexture.canvas","k":"constant","ln":72,"x":false,"sg":"const canvas = document.createElement('canvas')","pa":"createEngine.shadowTexture","el":72,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"ctx","q":"createEngine.shadowTexture.ctx","k":"constant","ln":74,"x":false,"sg":"const ctx = canvas.getContext('2d')!","pa":"createEngine.shadowTexture","el":74,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"gradient","q":"createEngine.shadowTexture.gradient","k":"constant","ln":75,"x":false,"sg":"const gradient = ctx.createRadialGradient(48, 48, 0, 48, 48, 48)","pa":"createEngine.shadowTexture","el":75,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"shadowMat","q":"createEngine.shadowMat","k":"constant","ln":83,"x":false,"sg":"const shadowMat = new T.MeshBasicMaterial({","pa":"createEngine","el":83,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"contact","q":"createEngine.contact","k":"function","ln":89,"x":false,"sg":"function contact(group: T.Group, x: number, y: number, z: number, w: number, d: number) {","pa":"createEngine","el":95,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"m","q":"createEngine.contact.m","k":"constant","ln":90,"x":false,"sg":"const m = new T.Mesh(flat, shadowMat)","pa":"createEngine.contact","el":90,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"resize","q":"createEngine.resize","k":"function","ln":96,"x":false,"sg":"function resize() {","pa":"createEngine","el":119,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"ratio","q":"createEngine.resize.ratio","k":"constant","ln":98,"x":false,"sg":"const ratio = innerWidth / innerHeight","pa":"createEngine.resize","el":98,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"frame","q":"createEngine.frame","k":"function","ln":120,"x":false,"sg":"function frame(target: number[], offset: number[], h: number, r: number) {","pa":"createEngine","el":136,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"sc","q":"createEngine.frame.sc","k":"constant","ln":131,"x":false,"sg":"const sc = sun.shadow.camera","pa":"createEngine.frame","el":131,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"home","q":"createEngine.home","k":"function","ln":137,"x":false,"sg":"function home() {","pa":"createEngine","el":160,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"size","q":"createEngine.home.size","k":"constant","ln":151,"x":false,"sg":"const size = assets[item].size,","pa":"createEngine.home","el":151,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"block","q":"createEngine.block","k":"function","ln":162,"x":false,"sg":"function block(w: number, h: number, d: number, y: number, c: number) {","pa":"createEngine","el":167,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"o","q":"createEngine.block.o","k":"constant","ln":163,"x":false,"sg":"const o = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color: c }))","pa":"createEngine.block","el":163,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"matrixObj","q":"createEngine.matrixObj","k":"constant","ln":168,"x":false,"sg":"const matrixObj = new T.Object3D()","pa":"createEngine","el":168,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"batch","q":"createEngine.batch","k":"function","ln":169,"x":false,"sg":"function batch(","pa":"createEngine","el":169,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"instance","q":"createEngine.instance","k":"constant","ln":176,"x":false,"sg":"const instance = new T.InstancedMesh(geometry, material, transforms.length)","pa":"createEngine","el":176,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"play","q":"createEngine.play","k":"function","ln":182,"x":false,"sg":"function play(mixer: T.AnimationMixer, id: string, actionName: string) {","pa":"createEngine","el":189,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"animation","q":"createEngine.play.animation","k":"constant","ln":184,"x":false,"sg":"const animation = T.AnimationClip.findByName(files[id].animations, actionName)","pa":"createEngine.play","el":184,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"action","q":"createEngine.play.action","k":"constant","ln":186,"x":false,"sg":"const action = mixer.clipAction(animation)","pa":"createEngine.play","el":186,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"town","q":"createEngine.town","k":"function","ln":190,"x":false,"sg":"function town(instances: Instance[]) {","pa":"createEngine","el":257,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"lines","q":"createEngine.town.lines","k":"constant","ln":194,"x":false,"sg":"const lines = []","pa":"createEngine.town","el":194,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"x","q":"createEngine.town.x","k":"constant","ln":196,"x":false,"sg":"const x = Math.sin(j * 42.172) * 54,","pa":"createEngine.town","el":196,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"batches","q":"createEngine.town.batches","k":"constant","ln":205,"x":false,"sg":"const batches: Record<string, { m: T.Mesh; transforms: T.Matrix4[]; cast: boolean }> = {}","pa":"createEngine.town","el":205,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"root","q":"createEngine.town.root","k":"constant","ln":209,"x":false,"sg":"const root = new T.Group()","pa":"createEngine.town","el":209,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"src","q":"createEngine.town.src","k":"constant","ln":214,"x":false,"sg":"const src = files[id].scene","pa":"createEngine.town","el":214,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"character","q":"createEngine.town.character","k":"constant","ln":216,"x":false,"sg":"const character = clone(src)","pa":"createEngine.town","el":216,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"mixer","q":"createEngine.town.mixer","k":"constant","ln":220,"x":false,"sg":"const mixer = new T.AnimationMixer(character)","pa":"createEngine.town","el":220,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"rec","q":"createEngine.town.rec","k":"function","ln":227,"x":false,"sg":"const rec = (batches[m.uuid] ??= { m, transforms: [], cast: a.type !== 'roads' })","pa":"createEngine.town","el":227,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"shadows","q":"createEngine.town.shadows","k":"constant","ln":245,"x":false,"sg":"const shadows = world.children.filter((x) => x instanceof T.Mesh && x.material === shadowMat)","pa":"createEngine.town","el":245,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"ground","q":"createEngine.ground","k":"constant","ln":258,"x":false,"sg":"const ground = new T.Mesh(","pa":"createEngine","el":258,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"selectClip","q":"createEngine.selectClip","k":"function","ln":267,"x":false,"sg":"function selectClip(a: string) {","pa":"createEngine","el":270,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"look","q":"createEngine.look","k":"function","ln":271,"x":false,"sg":"function look(profile: Profile) {","pa":"createEngine","el":275,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"pick","q":"createEngine.pick","k":"function","ln":276,"x":false,"sg":"function pick(k: string) {","pa":"createEngine","el":285,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"change","q":"createEngine.change","k":"function","ln":286,"x":false,"sg":"function change(v: string) {","pa":"createEngine","el":302,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"gallery","q":"createEngine.gallery","k":"function","ln":303,"x":false,"sg":"function gallery(which: string) {","pa":"createEngine","el":334,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"ids","q":"createEngine.gallery.ids","k":"constant","ln":311,"x":false,"sg":"const ids = Object.keys(assets).filter((k) => assets[k].type === which)","pa":"createEngine.gallery","el":311,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"isCast","q":"createEngine.gallery.isCast","k":"constant","ln":312,"x":false,"sg":"const isCast = which === 'characters',","pa":"createEngine.gallery","el":312,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"cols","q":"createEngine.gallery.cols","k":"constant","ln":314,"x":false,"sg":"const cols = isCast ? 6 : isRoad ? 4 : which === 'buildings' ? 3 : 6","pa":"createEngine.gallery","el":314,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"rows","q":"createEngine.gallery.rows","k":"constant","ln":315,"x":false,"sg":"const rows = Math.ceil(ids.length / cols)","pa":"createEngine.gallery","el":315,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"spacing","q":"createEngine.gallery.spacing","k":"constant","ln":316,"x":false,"sg":"const spacing = isCast ? 1.25 : isRoad ? 11.5 : which === 'buildings' ? 14 : 5","pa":"createEngine.gallery","el":316,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"obj","q":"createEngine.gallery.obj","k":"constant","ln":318,"x":false,"sg":"const obj = clone(files[id].scene)","pa":"createEngine.gallery","el":318,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"n","q":"createEngine.gallery.n","k":"constant","ln":319,"x":false,"sg":"const n = Math.min(cols, ids.length - Math.floor(i / cols) * cols)","pa":"createEngine.gallery","el":319,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"size","q":"createEngine.size","k":"constant","ln":337,"x":false,"sg":"const size = new T.Vector2()","pa":"createEngine","el":337,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"buffer","q":"createEngine.buffer","k":"constant","ln":338,"x":false,"sg":"const buffer = new T.WebGLRenderTarget(1, 1, {","pa":"createEngine","el":338,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"backdrop","q":"createEngine.backdrop","k":"constant","ln":343,"x":false,"sg":"const backdrop = new T.Scene(),","pa":"createEngine","el":343,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"copy","q":"createEngine.copy","k":"constant","ln":345,"x":false,"sg":"const copy = new T.ShaderMaterial({","pa":"createEngine","el":345,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"cached","q":"createEngine.cached","k":"variable","ln":358,"x":false,"sg":"let cached = false,","pa":"createEngine","el":358,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"draw","q":"createEngine.draw","k":"function","ln":365,"x":false,"sg":"function draw() {","pa":"createEngine","el":392,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"bg","q":"createEngine.draw.bg","k":"constant","ln":386,"x":false,"sg":"const bg = scene.background","pa":"createEngine.draw","el":386,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"time","q":"createEngine.time","k":"variable","ln":393,"x":false,"sg":"let time = 0,","pa":"createEngine","el":393,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"results","q":"createEngine.results","k":"constant","ln":397,"x":false,"sg":"const results: number[] = []","pa":"createEngine","el":397,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"loop","q":"createEngine.loop","k":"function","ln":398,"x":false,"sg":"function loop(t: number) {","pa":"createEngine","el":436,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"dt","q":"createEngine.loop.dt","k":"constant","ln":399,"x":false,"sg":"const dt = Math.min((t - last) * 0.001, 0.12)","pa":"createEngine.loop","el":399,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"f","q":"createEngine.loop.f","k":"function","ln":406,"x":false,"sg":"const f = ((time * 1.17) / r + 1) % 4","pa":"createEngine.loop","el":406,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"fps","q":"createEngine.loop.fps","k":"constant","ln":423,"x":false,"sg":"const fps = Math.round((frames * 1000) / (t - start))","pa":"createEngine.loop","el":423,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"zoom","q":"createEngine.zoom","k":"function","ln":438,"x":false,"sg":"function zoom(factor: number) {","pa":"createEngine","el":442,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"disposeObject","q":"createEngine.disposeObject","k":"function","ln":444,"x":false,"sg":"function disposeObject(root: T.Object3D) {","pa":"createEngine","el":453,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"dispose","q":"createEngine.dispose","k":"function","ln":454,"x":false,"sg":"function dispose() {","pa":"createEngine","el":468,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"init","q":"createEngine.init","k":"function","ln":469,"x":false,"sg":"async function init() {","pa":"createEngine","el":508,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"loader","q":"createEngine.init.loader","k":"constant","ln":470,"x":false,"sg":"const loader = new GLTFLoader()","pa":"createEngine.init","el":470,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"entries","q":"createEngine.init.entries","k":"constant","ln":471,"x":false,"sg":"const entries = [...Object.values(assets), { id: 'Wardrobe', file: manifest.wardrobe }]","pa":"createEngine.init","el":471,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"glb","q":"createEngine.init.glb","k":"constant","ln":474,"x":false,"sg":"const glb = await loader.loadAsync(new URL('/' + file, endpoints.assets).href)","pa":"createEngine.init","el":474,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"make","q":"createEngine.init.make","k":"function","ln":491,"x":false,"sg":"const make = (style: Style) => {","pa":"createEngine.init","el":495,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/engine.ts","n":"avatar","q":"createEngine.init.make.avatar","k":"constant","ln":492,"x":false,"sg":"const avatar = createAvatar(files, styles, style)","pa":"createEngine.init.make","el":492,"fl":0,"r":0.050639}
+{"f":"apps/game-web/src/main.tsx","n":"Window","q":"Window","k":"interface","ln":13,"x":false,"sg":"interface Window {","el":15,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"bay","q":"Window.bay","k":"property","ln":14,"x":false,"sg":"bay?: Engine","pa":"Window","el":14,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"sheet","q":"sheet","k":"constant","ln":25,"x":false,"sg":"const sheet = new URLSearchParams(location.search).get('sheet')","el":25,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"App","q":"App","k":"function","ln":27,"x":false,"sg":"function App() {","el":259,"fl":1,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"canvas","q":"App.canvas","k":"constant","ln":28,"x":false,"sg":"const canvas = useRef<HTMLCanvasElement>(null),","pa":"App","el":28,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"controller","q":"App.controller","k":"constant","ln":48,"x":false,"sg":"const controller = new AbortController()","pa":"App","el":48,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"mount","q":"App.mount","k":"function","ln":50,"x":false,"sg":"async function mount() {","pa":"App","el":76,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"instance","q":"App.mount.instance","k":"constant","ln":57,"x":false,"sg":"const instance = createEngine(canvas.current!, data, {","pa":"App.mount","el":57,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"start","q":"App.mount.start","k":"constant","ln":69,"x":false,"sg":"const start = record ?? { name: '旅行者', id: 'Leo', style: data.styles.presets.Leo }","pa":"App.mount","el":69,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"renderer","q":"App.renderer","k":"constant","ln":89,"x":false,"sg":"const renderer = engine.current!","pa":"App","el":89,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"leave","q":"App.leave","k":"function","ln":90,"x":false,"sg":"function leave() {","pa":"App","el":96,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"navigate","q":"App.navigate","k":"function","ln":97,"x":false,"sg":"function navigate(id: string) {","pa":"App","el":103,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"edit","q":"App.edit","k":"function","ln":104,"x":false,"sg":"function edit(next: Profile) {","pa":"App","el":108,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"save","q":"App.save","k":"function","ln":109,"x":false,"sg":"async function save() {","pa":"App","el":131,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"result","q":"App.save.result","k":"constant","ln":123,"x":false,"sg":"const result = await saveProfile(profile)","pa":"App.save","el":123,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"join","q":"App.join","k":"function","ln":132,"x":false,"sg":"async function join(e: React.FormEvent) {","pa":"App","el":151,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"data","q":"App.join.data","k":"constant","ln":135,"x":false,"sg":"const data = await save()","pa":"App.join","el":135,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/main.tsx","n":"first","q":"App.join.first","k":"constant","ln":141,"x":false,"sg":"const first = await admission(data, Boolean(account.user))","pa":"App.join","el":141,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"Avatar","q":"Avatar","k":"type","ln":4,"x":false,"sg":"type Avatar = ReturnType<typeof createAvatar>","el":4,"fl":1,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"nameplate","q":"nameplate","k":"function","ln":7,"x":false,"sg":"function nameplate(person: Resident, self: boolean) {","el":33,"fl":1,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"canvas","q":"nameplate.canvas","k":"constant","ln":8,"x":false,"sg":"const canvas = document.createElement('canvas')","pa":"nameplate","el":8,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"ctx","q":"nameplate.ctx","k":"constant","ln":11,"x":false,"sg":"const ctx = canvas.getContext('2d')!","pa":"nameplate","el":11,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"name","q":"nameplate.name","k":"function","ln":12,"x":false,"sg":"const name = (person.kind === 'agent' ? 'Agent · ' : '') + person.name + (self ? ' · 我' : '')","pa":"nameplate","el":12,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"w","q":"nameplate.w","k":"constant","ln":14,"x":false,"sg":"const w = Math.min(508, ctx.measureText(name).width + 42)","pa":"nameplate","el":14,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"texture","q":"nameplate.texture","k":"constant","ln":23,"x":false,"sg":"const texture = new T.CanvasTexture(canvas)","pa":"nameplate","el":23,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"sprite","q":"nameplate.sprite","k":"constant","ln":25,"x":false,"sg":"const sprite = new T.Sprite(","pa":"nameplate","el":25,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"createResidents","q":"createResidents","k":"function","ln":35,"x":true,"sg":"export function createResidents(","el":35,"fl":1,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"people","q":"people","k":"constant","ln":42,"x":false,"sg":"const people = new Map<","el":42,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"self","q":"self","k":"variable","ln":46,"x":false,"sg":"let self = ''","el":46,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"remove","q":"remove","k":"function","ln":47,"x":false,"sg":"function remove(id: string) {","el":54,"fl":1,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"p","q":"remove.p","k":"constant","ln":48,"x":false,"sg":"const p = people.get(id)!","pa":"remove","el":48,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"sync","q":"sync","k":"function","ln":55,"x":false,"sg":"function sync(snapshot: Resident[], uid: string) {","el":77,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"ids","q":"sync.ids","k":"constant","ln":57,"x":false,"sg":"const ids = new Set(snapshot.map((p) => p.uid))","pa":"sync","el":57,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"actor","q":"sync.actor","k":"constant","ln":62,"x":false,"sg":"const actor = make(person.style)","pa":"sync","el":62,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"tag","q":"sync.tag","k":"constant","ln":63,"x":false,"sg":"const tag = nameplate(person, id === self)","pa":"sync","el":63,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"p","q":"sync.p","k":"constant","ln":69,"x":false,"sg":"const p = people.get(id)!","pa":"sync","el":69,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"delta","q":"delta","k":"constant","ln":78,"x":false,"sg":"const delta = new T.Vector3()","el":78,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"update","q":"update","k":"function","ln":79,"x":false,"sg":"function update(dt: number) {","el":94,"fl":1,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"blend","q":"update.blend","k":"constant","ln":80,"x":false,"sg":"const blend = 1 - Math.exp(-19 * dt)","pa":"update","el":80,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"turn","q":"update.turn","k":"constant","ln":85,"x":false,"sg":"const turn = p.yaw - root.rotation.y","pa":"update","el":85,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"point","q":"point","k":"constant","ln":96,"x":false,"sg":"const point = new T.Vector3()","el":96,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"labels","q":"labels","k":"function","ln":97,"x":false,"sg":"function labels() {","el":115,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"boxes","q":"labels.boxes","k":"constant","ln":98,"x":false,"sg":"const boxes: { x: number; top: number; width: number }[] = []","pa":"labels","el":98,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"lift","q":"labels.lift","k":"constant","ln":99,"x":false,"sg":"const lift = Math.max(0.12, Math.sin(controls.getPolarAngle()))","pa":"labels","el":99,"fl":0,"r":0.01771}
+{"f":"apps/game-web/src/residents.ts","n":"top","q":"labels.top","k":"variable","ln":106,"x":false,"sg":"let top = y","pa":"labels","el":106,"fl":0,"r":0.01771}
+{"f":"backend/api.py","n":"api_life","q":"api_life","k":"function","ln":19,"x":true,"sg":"async def api_life(app):","el":33,"fl":2,"r":0.01771}
+{"f":"backend/api.py","n":"cookie_name","q":"cookie_name","k":"function","ln":34,"x":true,"sg":"def cookie_name(req):","el":39,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"token","q":"token","k":"function","ln":40,"x":true,"sg":"def token(req):","el":43,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"auth","q":"auth","k":"function","ln":44,"x":true,"sg":"def auth(req: Request):","el":51,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"admin","q":"admin","k":"function","ln":52,"x":true,"sg":"def admin(user=Depends(auth)):","el":57,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"cookie","q":"cookie","k":"function","ln":58,"x":true,"sg":"def cookie(req, response, name, value, age):","el":67,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"live","q":"live","k":"function","ln":68,"x":true,"sg":"def live(req):","el":73,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"health","q":"health","k":"function","ln":75,"x":true,"sg":"def health(req: Request):","el":84,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"world_data","q":"world_data","k":"function","ln":86,"x":true,"sg":"async def world_data(req: Request):","el":89,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"me","q":"me","k":"function","ln":91,"x":true,"sg":"def me(req: Request):","el":98,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"login","q":"login","k":"function","ln":99,"x":true,"sg":"def login(req, response, credentials, first=None):","el":109,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"register","q":"register","k":"function","ln":111,"x":true,"sg":"def register(req: Request, response: Response, credentials: Credentials):","el":124,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"signin","q":"signin","k":"function","ln":126,"x":true,"sg":"def signin(req: Request, response: Response, credentials: Credentials):","el":129,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"logout","q":"logout","k":"function","ln":131,"x":true,"sg":"def logout(req: Request, response: Response):","el":136,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"create","q":"create","k":"function","ln":138,"x":true,"sg":"def create(req: Request, profile: Profile, user=Depends(auth)):","el":143,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"select","q":"select","k":"function","ln":145,"x":true,"sg":"def select(req: Request, character_id: str, user=Depends(auth)):","el":148,"fl":3,"r":0.01771}
+{"f":"backend/api.py","n":"profile","q":"profile","k":"function","ln":150,"x":true,"sg":"def profile(req: Request) -> Profile | None:","el":162,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"save","q":"save","k":"function","ln":164,"x":true,"sg":"def save(req: Request, response: Response, profile: Profile) -> Profile:","el":178,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"ticket","q":"ticket","k":"function","ln":180,"x":true,"sg":"def ticket(req: Request, body: TicketRequest, user=Depends(auth)):","el":183,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"dashboard","q":"dashboard","k":"function","ln":185,"x":true,"sg":"def dashboard(req: Request, user=Depends(admin)):","el":188,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"status","q":"status","k":"function","ln":190,"x":true,"sg":"def status(req: Request, account_id: str, change: StatusChange, user=Depends(admin)):","el":193,"fl":1,"r":0.01771}
+{"f":"backend/api.py","n":"register_api","q":"register_api","k":"function","ln":194,"x":true,"sg":"def register_api(app):","el":201,"fl":2,"r":0.01771}
+{"f":"backend/api.py","n":"invalid","q":"register_api.invalid","k":"function","ln":198,"x":true,"sg":"async def invalid(req, exc):","pa":"register_api","el":201,"fl":1,"r":0.01771}
+{"f":"backend/app.py","n":"lifespan","q":"lifespan","k":"function","ln":12,"x":true,"sg":"async def lifespan(app):","el":17,"fl":1,"r":0.01771}
+{"f":"backend/common.py","n":"ROOT","q":"ROOT","k":"constant","ln":13,"x":true,"sg":"ROOT = Path(__file__).resolve().parents[1]","el":13,"fl":0,"r":0.01771}
+{"f":"backend/common.py","n":"database","q":"database","k":"function","ln":16,"x":true,"sg":"def database():","el":23,"fl":4,"r":0.01771}
+{"f":"backend/common.py","n":"catalog","q":"catalog","k":"function","ln":24,"x":true,"sg":"def catalog():","el":35,"fl":1,"r":0.01771}
+{"f":"backend/common.py","n":"read","q":"catalog.read","k":"function","ln":25,"x":true,"sg":"def read(file):","pa":"catalog","el":27,"fl":3,"r":0.01771}
+{"f":"backend/common.py","n":"origins","q":"origins","k":"function","ln":36,"x":true,"sg":"def origins():","el":46,"fl":1,"r":0.01771}
+{"f":"backend/common.py","n":"allowed","q":"allowed","k":"function","ln":47,"x":true,"sg":"def allowed(connection):","el":59,"fl":2,"r":0.01771}
+{"f":"backend/common.py","n":"Presence","q":"Presence","k":"class","ln":60,"x":true,"sg":"class Presence:","el":92,"fl":3,"r":0.01771}
+{"f":"backend/common.py","n":"__init__","q":"Presence.__init__","k":"method","ln":61,"x":false,"sg":"def __init__(self):","pa":"Presence","el":72,"fl":0,"r":0.01771}
+{"f":"backend/common.py","n":"publish","q":"Presence.publish","k":"method","ln":73,"x":true,"sg":"def publish(self, snapshot):","pa":"Presence","el":77,"fl":1,"r":0.01771}
+{"f":"backend/common.py","n":"read","q":"Presence.read","k":"method","ln":78,"x":true,"sg":"def read(self):","pa":"Presence","el":87,"fl":3,"r":0.01771}
+{"f":"backend/common.py","n":"close","q":"Presence.close","k":"method","ln":88,"x":true,"sg":"def close(self):","pa":"Presence","el":92,"fl":11,"r":0.01771}
+{"f":"backend/common.py","n":"application","q":"application","k":"function","ln":93,"x":true,"sg":"def application(name, lifespan):","el":113,"fl":4,"r":0.01771}
+{"f":"backend/common.py","n":"check_origin","q":"application.check_origin","k":"function","ln":104,"x":true,"sg":"async def check_origin(request: Request, call_next):","pa":"application","el":111,"fl":1,"r":0.01771}
+{"f":"backend/game.py","n":"heartbeat","q":"heartbeat","k":"function","ln":21,"x":true,"sg":"async def heartbeat(state):","el":29,"fl":1,"r":0.01771}
+{"f":"backend/game.py","n":"run_world","q":"run_world","k":"function","ln":31,"x":true,"sg":"async def run_world(state):","el":44,"fl":2,"r":0.01771}
+{"f":"backend/game.py","n":"lifespan","q":"lifespan","k":"function","ln":46,"x":true,"sg":"async def lifespan(app):","el":57,"fl":1,"r":0.01771}
+{"f":"backend/game.py","n":"send_updates","q":"send_updates","k":"function","ln":58,"x":true,"sg":"async def send_updates(socket, resident):","el":71,"fl":1,"r":0.01771}
+{"f":"backend/game.py","n":"receive_inputs","q":"receive_inputs","k":"function","ln":72,"x":true,"sg":"async def receive_inputs(socket, resident):","el":77,"fl":1,"r":0.01771}
+{"f":"backend/game.py","n":"admit","q":"admit","k":"function","ln":78,"x":true,"sg":"async def admit(state, msg):","el":102,"fl":1,"r":0.01771}
+{"f":"backend/game.py","n":"live","q":"live","k":"function","ln":104,"x":true,"sg":"async def live(socket: WebSocket):","el":147,"fl":1,"r":0.01771}
+{"f":"backend/game.py","n":"health","q":"health","k":"function","ln":153,"x":true,"sg":"async def health():","el":155,"fl":1,"r":0.01771}
+{"f":"backend/manage.py","n":"migrate","q":"migrate","k":"function","ln":14,"x":true,"sg":"def migrate(source, store):","el":37,"fl":2,"r":0.01771}
+{"f":"backend/manage.py","n":"main","q":"main","k":"function","ln":38,"x":true,"sg":"def main():","el":60,"fl":1,"r":0.01771}
+{"f":"backend/models.py","n":"Payload","q":"Payload","k":"class","ln":17,"x":true,"sg":"class Payload(BaseModel):","el":20,"fl":1,"r":0.01771}
+{"f":"backend/models.py","n":"Style","q":"Style","k":"class","ln":21,"x":true,"sg":"class Style(Payload):","el":34,"fl":1,"r":0.01771}
+{"f":"backend/models.py","n":"Profile","q":"Profile","k":"class","ln":35,"x":true,"sg":"class Profile(Payload):","el":47,"fl":1,"r":0.01771}
+{"f":"backend/models.py","n":"matching_head","q":"Profile.matching_head","k":"method","ln":41,"x":true,"sg":"def matching_head(self):","pa":"Profile","el":47,"fl":1,"r":0.01771}
+{"f":"backend/models.py","n":"Join","q":"Join","k":"class","ln":48,"x":true,"sg":"class Join(Payload):","el":55,"fl":3,"r":0.01771}
+{"f":"backend/models.py","n":"Input","q":"Input","k":"class","ln":56,"x":true,"sg":"class Input(Payload):","el":63,"fl":3,"r":0.01771}
+{"f":"backend/models.py","n":"Credentials","q":"Credentials","k":"class","ln":64,"x":true,"sg":"class Credentials(Payload):","el":68,"fl":1,"r":0.01771}
+{"f":"backend/models.py","n":"TicketRequest","q":"TicketRequest","k":"class","ln":69,"x":true,"sg":"class TicketRequest(Payload):","el":73,"fl":1,"r":0.01771}
+{"f":"backend/models.py","n":"Admission","q":"Admission","k":"class","ln":74,"x":true,"sg":"class Admission(Payload):","el":79,"fl":1,"r":0.01771}
+{"f":"backend/models.py","n":"StatusChange","q":"StatusChange","k":"class","ln":80,"x":true,"sg":"class StatusChange(Payload):","el":82,"fl":1,"r":0.01771}
+{"f":"backend/store.py","n":"digest","q":"digest","k":"function","ln":77,"x":true,"sg":"def digest(token):","el":80,"fl":1,"r":0.01771}
+{"f":"backend/store.py","n":"uid","q":"uid","k":"function","ln":81,"x":true,"sg":"def uid():","el":84,"fl":1,"r":0.01771}
+{"f":"backend/store.py","n":"now","q":"now","k":"function","ln":85,"x":true,"sg":"def now():","el":88,"fl":3,"r":0.01771}
+{"f":"backend/store.py","n":"visible","q":"visible","k":"function","ln":89,"x":true,"sg":"def visible(row):","el":92,"fl":1,"r":0.01771}
+{"f":"backend/store.py","n":"ProfileStore","q":"ProfileStore","k":"class","ln":93,"x":true,"sg":"class ProfileStore:","el":363,"fl":4,"r":0.01771}
+{"f":"backend/store.py","n":"__init__","q":"ProfileStore.__init__","k":"method","ln":94,"x":false,"sg":"def __init__(self, path, *, initialize=True):","pa":"ProfileStore","el":103,"fl":0,"r":0.01771}
+{"f":"backend/store.py","n":"get","q":"ProfileStore.get","k":"method","ln":104,"x":true,"sg":"def get(self, owner):","pa":"ProfileStore","el":110,"fl":10,"r":0.01771}
+{"f":"backend/store.py","n":"save","q":"ProfileStore.save","k":"method","ln":111,"x":true,"sg":"def save(self, owner, profile):","pa":"ProfileStore","el":121,"fl":0,"r":0.01771}
+{"f":"backend/store.py","n":"authenticate","q":"ProfileStore.authenticate","k":"method","ln":122,"x":true,"sg":"def authenticate(self, credentials, first_profile=None):","pa":"ProfileStore","el":174,"fl":2,"r":0.01771}
+{"f":"backend/store.py","n":"logout","q":"ProfileStore.logout","k":"method","ln":175,"x":true,"sg":"def logout(self, token):","pa":"ProfileStore","el":178,"fl":0,"r":0.01771}
+{"f":"backend/store.py","n":"session","q":"ProfileStore.session","k":"method","ln":179,"x":true,"sg":"def session(self, token):","pa":"ProfileStore","el":212,"fl":2,"r":0.01771}
+{"f":"backend/store.py","n":"select_character","q":"ProfileStore.select_character","k":"method","ln":213,"x":true,"sg":"def select_character(self, auth, token, character_id=None, profile=None):","pa":"ProfileStore","el":233,"fl":2,"r":0.01771}
+{"f":"backend/store.py","n":"update","q":"ProfileStore.update","k":"method","ln":234,"x":true,"sg":"def update(self, auth, profile):","pa":"ProfileStore","el":243,"fl":8,"r":0.01771}
+{"f":"backend/store.py","n":"issue","q":"ProfileStore.issue","k":"method","ln":244,"x":true,"sg":"def issue(self, auth, token, request):","pa":"ProfileStore","el":261,"fl":2,"r":0.01771}
+{"f":"backend/store.py","n":"consume","q":"ProfileStore.consume","k":"method","ln":262,"x":true,"sg":"def consume(self, ticket):","pa":"ProfileStore","el":292,"fl":1,"r":0.01771}
+{"f":"backend/store.py","n":"active_sessions","q":"ProfileStore.active_sessions","k":"method","ln":293,"x":true,"sg":"def active_sessions(self, keys):","pa":"ProfileStore","el":306,"fl":1,"r":0.01771}
+{"f":"backend/store.py","n":"position","q":"ProfileStore.position","k":"method","ln":307,"x":true,"sg":"def position(self, character, x, z):","pa":"ProfileStore","el":312,"fl":1,"r":0.01771}
+{"f":"backend/store.py","n":"dashboard","q":"ProfileStore.dashboard","k":"method","ln":313,"x":true,"sg":"def dashboard(self):","pa":"ProfileStore","el":336,"fl":0,"r":0.01771}
+{"f":"backend/store.py","n":"status","q":"ProfileStore.status","k":"method","ln":337,"x":true,"sg":"def status(self, admin, target, disabled):","pa":"ProfileStore","el":363,"fl":0,"r":0.01771}
+{"f":"backend/world.py","n":"Resident","q":"Resident","k":"class","ln":14,"x":true,"sg":"class Resident:","el":70,"fl":1,"r":0.01771}
+{"f":"backend/world.py","n":"accept","q":"Resident.accept","k":"method","ln":31,"x":true,"sg":"def accept(self, command: Input, now: float):","pa":"Resident","el":40,"fl":3,"r":0.01771}
+{"f":"backend/world.py","n":"advance","q":"Resident.advance","k":"method","ln":41,"x":true,"sg":"def advance(self, now, dt, world):","pa":"Resident","el":56,"fl":2,"r":0.01771}
+{"f":"backend/world.py","n":"snapshot","q":"Resident.snapshot","k":"method","ln":57,"x":true,"sg":"def snapshot(self):","pa":"Resident","el":70,"fl":1,"r":0.01771}
+{"f":"backend/world.py","n":"World","q":"World","k":"class","ln":71,"x":true,"sg":"class World:","el":178,"fl":1,"r":0.01771}
+{"f":"backend/world.py","n":"__init__","q":"World.__init__","k":"method","ln":72,"x":false,"sg":"def __init__(self, data):","pa":"World","el":95,"fl":0,"r":0.01771}
+{"f":"backend/world.py","n":"free","q":"World.free","k":"method","ln":96,"x":true,"sg":"def free(self, x, z):","pa":"World","el":104,"fl":4,"r":0.01771}
+{"f":"backend/world.py","n":"elevation","q":"World.elevation","k":"method","ln":105,"x":true,"sg":"def elevation(self, x, z):","pa":"World","el":122,"fl":2,"r":0.01771}
+{"f":"backend/world.py","n":"join","q":"World.join","k":"method","ln":123,"x":true,"sg":"def join(self, request: Join):","pa":"World","el":146,"fl":0,"r":0.01771}
+{"f":"backend/world.py","n":"summary","q":"World.summary","k":"method","ln":147,"x":true,"sg":"def summary(self):","pa":"World","el":155,"fl":3,"r":0.01771}
+{"f":"backend/world.py","n":"simulate","q":"World.simulate","k":"method","ln":156,"x":true,"sg":"async def simulate(self):","pa":"World","el":178,"fl":2,"r":0.01771}
+{"f":"checks/browser.mjs","n":"cache","q":"cache","k":"constant","ln":3,"x":false,"sg":"const cache=process.env.LOCALAPPDATA+'/ms-playwright'","el":3,"fl":0,"r":0.125154}
+{"f":"checks/browser.mjs","n":"alternatives","q":"alternatives","k":"constant","ln":4,"x":false,"sg":"const alternatives=existsSync(cache)?readdirSync(cache).filter(n=>/^chromium-\\d+$/.test(n)).reverse().map(n=>cache+'/'+n+'/chrome-win64/chrome.exe'):[]","el":4,"fl":0,"r":0.125154}
+{"f":"checks/browser.mjs","n":"executablePath","q":"executablePath","k":"constant","ln":5,"x":false,"sg":"const executablePath=[process.env.CHROME,chromium.executablePath(),...alternatives,'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(v=>v&&ex","el":5,"fl":1,"r":0.125154}
+{"f":"checks/browser.mjs","n":"open","q":"open","k":"function","ln":6,"x":true,"sg":"export async function open(width=1280,height=800){","el":18,"fl":7,"r":0.125154}
+{"f":"checks/browser.mjs","n":"browser","q":"open.browser","k":"constant","ln":7,"x":false,"sg":"const browser=await chromium.launch({executablePath,headless:true,args:['--enable-gpu','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=d3d11","pa":"open","el":7,"fl":0,"r":0.125154}
+{"f":"checks/browser.mjs","n":"page","q":"open.page","k":"constant","ln":8,"x":false,"sg":"const page=await browser.newPage({viewport:{width,height}})","pa":"open","el":8,"fl":0,"r":0.125154}
+{"f":"checks/browser.mjs","n":"errors","q":"open.errors","k":"constant","ln":9,"x":false,"sg":"const errors=[]","pa":"open","el":9,"fl":0,"r":0.125154}
+{"f":"checks/browser.mjs","n":"visit","q":"open.visit","k":"function","ln":12,"x":false,"sg":"async function visit(q=''){","pa":"open","el":16,"fl":0,"r":0.125154}
+{"f":"checks/live.mjs","n":"second","q":"second","k":"constant","ln":21,"x":false,"sg":"const second = await browser.newPage({ viewport: { width: 390, height: 844 } })","el":21,"fl":0,"r":0.025237}
+{"f":"checks/live.mjs","n":"wsUrl","q":"wsUrl","k":"constant","ln":30,"x":false,"sg":"const wsUrl = new URL('/ws/town', page.url())","el":30,"fl":0,"r":0.025237}
+{"f":"checks/live.mjs","n":"id","q":"id","k":"constant","ln":41,"x":false,"sg":"const id = await page.evaluate(() => [...bay.live.people.keys()][0])","el":41,"fl":0,"r":0.025237}
+{"f":"checks/live.mjs","n":"before","q":"before","k":"constant","ln":42,"x":false,"sg":"const before = await page.evaluate((id) => bay.live.people.get(id).target.x, id)","el":42,"fl":0,"r":0.025237}
+{"f":"checks/production.mjs","n":"dir","q":"dir","k":"constant","ln":7,"x":false,"sg":"const dir = mkdtempSync(join(tmpdir(), 'bay-test-'))","el":7,"fl":0,"r":0.01771}
+{"f":"checks/production.mjs","n":"db","q":"db","k":"constant","ln":8,"x":false,"sg":"const db = join(dir, 'test.sqlite3')","el":8,"fl":1,"r":0.01771}
+{"f":"checks/production.mjs","n":"python","q":"python","k":"constant","ln":9,"x":false,"sg":"const python = existsSync('.venv/Scripts/python.exe') ? '.venv/Scripts/python.exe' : 'python'","el":9,"fl":0,"r":0.01771}
+{"f":"checks/production.mjs","n":"server","q":"server","k":"constant","ln":10,"x":false,"sg":"const server = spawn(python, ['preview.py', '--port', '0', '--no-browser', '--stop-on-eof'], {","el":10,"fl":0,"r":0.01771}
+{"f":"checks/production.mjs","n":"exit","q":"exit","k":"constant","ln":15,"x":false,"sg":"const exit = once(server, 'exit')","el":15,"fl":0,"r":0.01771}
+{"f":"checks/production.mjs","n":"lines","q":"lines","k":"constant","ln":16,"x":false,"sg":"const lines = createInterface({ input: server.stdout })","el":16,"fl":0,"r":0.01771}
+{"f":"checks/production.mjs","n":"url","q":"url","k":"constant","ln":19,"x":false,"sg":"const url = line.match(/http:\\/\\/127\\.0\\.0\\.1:\\d+\\//)","el":19,"fl":0,"r":0.01771}
+{"f":"checks/profile.mjs","n":"fps","q":"fps","k":"constant","ln":14,"x":false,"sg":"const fps=await page.evaluate(async()=>{","el":14,"fl":0,"r":0.01771}
+{"f":"checks/profile.mjs","n":"start","q":"start","k":"constant","ln":15,"x":false,"sg":"const start=performance.now()","el":15,"fl":0,"r":0.01771}
+{"f":"checks/profile.mjs","n":"count","q":"count","k":"variable","ln":16,"x":false,"sg":"let count=0","el":16,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"project","q":"project","k":"constant","ln":6,"x":false,"sg":"const project = 'bay-test-' + randomUUID()","el":6,"fl":1,"r":0.01771}
+{"f":"checks/split.mjs","n":"base","q":"base","k":"constant","ln":7,"x":false,"sg":"const base = 'http://127.0.0.1:19080/',","el":7,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"env","q":"env","k":"constant","ln":10,"x":false,"sg":"const env = {","el":10,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"compose","q":"compose","k":"function","ln":21,"x":false,"sg":"const compose = (...args) =>","el":21,"fl":1,"r":0.01771}
+{"f":"checks/split.mjs","n":"player","q":"player","k":"constant","ln":29,"x":false,"sg":"const player = { username: 'traveler', password: randomUUID() },","el":29,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"admin","q":"admin","k":"constant","ln":34,"x":false,"sg":"const admin = await browser.newPage({ viewport: { width: 1400, height: 900 } })","el":34,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"client","q":"client","k":"constant","ln":36,"x":false,"sg":"const client = await browser.newContext()","el":36,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"register","q":"register","k":"function","ln":37,"x":false,"sg":"const register = async (ctx, creds) => {","el":41,"fl":1,"r":0.01771}
+{"f":"checks/split.mjs","n":"r","q":"register.r","k":"constant","ln":38,"x":false,"sg":"const r = await ctx.post(api + '/api/auth/register', { data: creds })","pa":"register","el":38,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"demo","q":"demo","k":"constant","ln":62,"x":false,"sg":"const demo = { username: 'agent_demo', password: randomUUID() }","el":62,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"python","q":"python","k":"constant","ln":64,"x":false,"sg":"const python=existsSync('.venv/Scripts/python.exe')?'.venv/Scripts/python.exe':'python'","el":64,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"check","q":"check","k":"constant","ln":65,"x":false,"sg":"const check=`import asyncio,json,sys","el":65,"fl":0,"r":0.01771}
+{"f":"checks/split.mjs","n":"log","q":"log","k":"constant","ln":73,"x":false,"sg":"const log=execFileSync(python,['-c',check],{windowsHide:true,input:JSON.stringify({...demo,api,url:env.BAY_WS_URL+'/ws/town'})})","el":73,"fl":1,"r":0.01771}
+{"f":"checks/split.mjs","n":"grant","q":"grant","k":"constant","ln":76,"x":false,"sg":"const grant = await (","el":76,"fl":0,"r":0.01771}
+{"f":"checks/test.mjs","n":"read","q":"read","k":"constant","ln":5,"x":false,"sg":"const read=p=>JSON.parse(fs.readFileSync(p))","el":5,"fl":1,"r":0.025237}
+{"f":"checks/test.mjs","n":"limit","q":"limit","k":"function","ln":10,"x":false,"sg":"const limit=({characters:10000,buildings:20000,props:2000,roads:1000})[a.type]","el":10,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"tiles","q":"tiles","k":"constant","ln":13,"x":false,"sg":"const tiles=instances.filter(i=>assets[i.id].type==='roads')","el":13,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"ports","q":"ports","k":"function","ln":15,"x":false,"sg":"const ports=({id,yaw})=>assets[id].links.map(k=>('ENWS'.indexOf(k)+yaw/90+4)%4)","el":15,"fl":1,"r":0.025237}
+{"f":"checks/test.mjs","n":"near","q":"near","k":"constant","ln":18,"x":false,"sg":"const near=tiles.find(t=>t.position[0]===x+[10,0,-10,0][dir]&&t.position[2]===z+[0,-10,0,10][dir])","el":18,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"info","q":"info","k":"constant","ln":29,"x":false,"sg":"const info=await page.evaluate(()=>{","el":29,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"gl","q":"gl","k":"constant","ln":30,"x":false,"sg":"const gl=bay.renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info')","el":30,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"r","q":"r","k":"constant","ln":50,"x":false,"sg":"const r=await page.evaluate(id=>{","el":50,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"glb","q":"glb","k":"constant","ln":51,"x":false,"sg":"const glb=bay.files[id]","el":51,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"diff","q":"diff","k":"constant","ln":70,"x":false,"sg":"const diff=await page.evaluate(()=>{","el":70,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"mx","q":"mx","k":"constant","ln":71,"x":false,"sg":"const mx=bay.previewMixer","el":71,"fl":0,"r":0.025237}
+{"f":"checks/test.mjs","n":"pose","q":"pose","k":"function","ln":72,"x":false,"sg":"const pose=()=>bay.models.top_5.mesh.skeleton.bones.map(b=>b.quaternion.toArray()).flat()","el":72,"fl":1,"r":0.025237}
+{"f":"checks/test.mjs","n":"p","q":"p","k":"constant","ln":74,"x":false,"sg":"const p=pose()","el":74,"fl":0,"r":0.025237}
+{"f":"checks/test_api.py","n":"TownTest","q":"TownTest","k":"class","ln":16,"x":true,"sg":"class TownTest(unittest.TestCase):","el":173,"fl":1,"r":0.01771}
+{"f":"checks/test_api.py","n":"setUp","q":"TownTest.setUp","k":"method","ln":17,"x":true,"sg":"def setUp(self):","pa":"TownTest","el":31,"fl":1,"r":0.01771}
+{"f":"checks/test_api.py","n":"test_catalog_and_saves","q":"TownTest.test_catalog_and_saves","k":"method","ln":32,"x":true,"sg":"def test_catalog_and_saves(self):","pa":"TownTest","el":57,"fl":1,"r":0.01771}
+{"f":"checks/test_api.py","n":"test_live","q":"TownTest.test_live","k":"method","ln":58,"x":true,"sg":"def test_live(self):","pa":"TownTest","el":95,"fl":1,"r":0.01771}
+{"f":"checks/test_api.py","n":"join","q":"TownTest.test_live.join","k":"function","ln":59,"x":true,"sg":"def join(ws, kind):","pa":"TownTest.test_live","el":62,"fl":0,"r":0.01771}
+{"f":"checks/test_api.py","n":"test_accounts_and_roles","q":"TownTest.test_accounts_and_roles","k":"method","ln":96,"x":true,"sg":"def test_accounts_and_roles(self):","pa":"TownTest","el":147,"fl":1,"r":0.01771}
+{"f":"checks/test_api.py","n":"test_legacy_import","q":"TownTest.test_legacy_import","k":"method","ln":148,"x":true,"sg":"def test_legacy_import(self):","pa":"TownTest","el":160,"fl":1,"r":0.01771}
+{"f":"checks/test_api.py","n":"test_movement_rules","q":"TownTest.test_movement_rules","k":"method","ln":161,"x":true,"sg":"def test_movement_rules(self):","pa":"TownTest","el":173,"fl":1,"r":0.01771}
+{"f":"checks/validate.mjs","n":"errors","q":"errors","k":"variable","ln":4,"x":false,"sg":"let errors=0,warnings=0","el":4,"fl":0,"r":0.028436}
+{"f":"checks/validate.mjs","n":"examples","q":"examples","k":"constant","ln":5,"x":false,"sg":"const examples=new Map()","el":5,"fl":0,"r":0.028436}
+{"f":"checks/validate.mjs","n":"result","q":"result","k":"constant","ln":7,"x":false,"sg":"const result=await validateBytes(new Uint8Array(fs.readFileSync(p)))","el":7,"fl":0,"r":0.028436}
+{"f":"examples/agent.py","n":"visit","q":"visit","k":"function","ln":13,"x":true,"sg":"async def visit(url, name, seconds, admission=None):","el":40,"fl":8,"r":0.01771}
+{"f":"examples/client.py","n":"AgentAccount","q":"AgentAccount","k":"class","ln":8,"x":true,"sg":"class AgentAccount:","el":31,"fl":1,"r":0.01771}
+{"f":"examples/client.py","n":"__init__","q":"AgentAccount.__init__","k":"method","ln":9,"x":false,"sg":"def __init__(self, api):","pa":"AgentAccount","el":12,"fl":0,"r":0.01771}
+{"f":"examples/client.py","n":"post","q":"AgentAccount.post","k":"method","ln":13,"x":true,"sg":"def post(self, path, payload):","pa":"AgentAccount","el":21,"fl":4,"r":0.01771}
+{"f":"examples/client.py","n":"login","q":"AgentAccount.login","k":"method","ln":22,"x":true,"sg":"def login(self, username, password):","pa":"AgentAccount","el":24,"fl":0,"r":0.01771}
+{"f":"examples/client.py","n":"admission","q":"AgentAccount.admission","k":"method","ln":25,"x":true,"sg":"def admission(self, character_id=None):","pa":"AgentAccount","el":28,"fl":0,"r":0.01771}
+{"f":"examples/client.py","n":"logout","q":"AgentAccount.logout","k":"method","ln":29,"x":true,"sg":"def logout(self):","pa":"AgentAccount","el":31,"fl":0,"r":0.01771}
+{"f":"packages/protocol/index.ts","n":"Style","q":"Style","k":"interface","ln":1,"x":true,"sg":"export interface Style {","el":13,"fl":1,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"head","q":"Style.head","k":"property","ln":2,"x":false,"sg":"head: number","pa":"Style","el":2,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"hair","q":"Style.hair","k":"property","ln":3,"x":false,"sg":"hair: number","pa":"Style","el":3,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"eyes","q":"Style.eyes","k":"property","ln":4,"x":false,"sg":"eyes: number","pa":"Style","el":4,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"mouth","q":"Style.mouth","k":"property","ln":5,"x":false,"sg":"mouth: number","pa":"Style","el":5,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"top","q":"Style.top","k":"property","ln":6,"x":false,"sg":"top: number","pa":"Style","el":6,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"bottom","q":"Style.bottom","k":"property","ln":7,"x":false,"sg":"bottom: number","pa":"Style","el":7,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"shoe","q":"Style.shoe","k":"property","ln":8,"x":false,"sg":"shoe: number","pa":"Style","el":8,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"extra","q":"Style.extra","k":"property","ln":9,"x":false,"sg":"extra: number","pa":"Style","el":9,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"skin","q":"Style.skin","k":"property","ln":10,"x":false,"sg":"skin: string","pa":"Style","el":10,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"hairColor","q":"Style.hairColor","k":"property","ln":11,"x":false,"sg":"hairColor: string","pa":"Style","el":11,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"cloth","q":"Style.cloth","k":"property","ln":12,"x":false,"sg":"cloth: string","pa":"Style","el":12,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Profile","q":"Profile","k":"type","ln":14,"x":true,"sg":"export type Profile = { id: string; name: string; style: Style }","el":14,"fl":1,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Styles","q":"Styles","k":"type","ln":15,"x":true,"sg":"export type Styles = {","el":15,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Asset","q":"Asset","k":"type","ln":20,"x":true,"sg":"export type Asset = {","el":20,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Instance","q":"Instance","k":"type","ln":28,"x":true,"sg":"export type Instance = {","el":28,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Catalog","q":"Catalog","k":"type","ln":35,"x":true,"sg":"export type Catalog = {","el":35,"fl":3,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Stats","q":"Stats","k":"type","ln":40,"x":true,"sg":"export type Stats = { fps: number; triangles: number; calls: number; loaded: number }","el":40,"fl":3,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Room","q":"Room","k":"type","ln":41,"x":true,"sg":"export type Room = { phase: 'offline' | 'connecting' | 'online'; total?: number; error?: string }","el":41,"fl":2,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Resident","q":"Resident","k":"type","ln":42,"x":true,"sg":"export type Resident = Profile & {","el":42,"fl":1,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"ServerEvent","q":"ServerEvent","k":"type","ln":52,"x":true,"sg":"export type ServerEvent =","el":52,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Account","q":"Account","k":"type","ln":55,"x":true,"sg":"export type Account = {","el":55,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"User","q":"User","k":"type","ln":62,"x":true,"sg":"export type User = Account & {","el":62,"fl":2,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Session","q":"Session","k":"type","ln":66,"x":true,"sg":"export type Session = { user: User | null; guests: boolean }","el":66,"fl":2,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Overview","q":"Overview","k":"type","ln":67,"x":true,"sg":"export type Overview = {","el":67,"fl":1,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Credentials","q":"Credentials","k":"type","ln":73,"x":true,"sg":"export type Credentials = { username: string; password: string }","el":73,"fl":1,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"Window","q":"Window","k":"interface","ln":76,"x":false,"sg":"interface Window {","el":78,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"BAY_CONFIG","q":"Window.BAY_CONFIG","k":"property","ln":77,"x":false,"sg":"BAY_CONFIG?: { api?: string; ws?: string; assets?: string }","pa":"Window","el":77,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"runtime","q":"runtime","k":"constant","ln":80,"x":false,"sg":"const runtime = window.BAY_CONFIG || {}","el":80,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"endpoints","q":"endpoints","k":"constant","ln":81,"x":true,"sg":"export const endpoints = {","el":81,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"request","q":"request","k":"function","ln":86,"x":true,"sg":"export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {","el":99,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"response","q":"request.response","k":"constant","ln":87,"x":false,"sg":"const response = await fetch(new URL('/api/' + path, endpoints.api), {","pa":"request","el":87,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"body","q":"request.body","k":"constant","ln":95,"x":false,"sg":"const body = await response.json().catch(() => null)","pa":"request","el":95,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"send","q":"send","k":"function","ln":100,"x":true,"sg":"export const send = <T>(path: string, body: unknown = {}, method = 'POST') =>","el":100,"fl":7,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"me","q":"me","k":"function","ln":106,"x":true,"sg":"export const me = (signal?: AbortSignal) => request<Session>('auth/me', { signal })","el":106,"fl":0,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"signIn","q":"signIn","k":"function","ln":107,"x":true,"sg":"export const signIn = (data: Credentials, register = false) =>","el":107,"fl":2,"r":0.072467}
+{"f":"packages/protocol/index.ts","n":"signOut","q":"signOut","k":"function","ln":109,"x":true,"sg":"export const signOut = () => send('auth/logout')","el":109,"fl":1,"r":0.072467}
+{"f":"preview.py","n":"main","q":"main","k":"function","ln":13,"x":true,"sg":"def main():","el":46,"fl":1,"r":0.01771}
+{"f":"preview.py","n":"shutdown","q":"main.shutdown","k":"function","ln":39,"x":true,"sg":"def shutdown():","pa":"main","el":42,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"preset","q":"preset","k":"function","ln":7,"x":true,"sg":"def preset(i):","el":8,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"armature","q":"armature","k":"function","ln":9,"x":true,"sg":"def armature():","el":29,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"add","q":"armature.add","k":"function","ln":15,"x":true,"sg":"def add(name,a,b,parent=None):","pa":"armature","el":17,"fl":6,"r":0.01771}
+{"f":"scripts/actors.py","n":"animate","q":"animate","k":"function","ln":30,"x":true,"sg":"def animate(rig):","el":65,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"turn","q":"animate.turn","k":"function","ln":37,"x":true,"sg":"def turn(b,x=0,y=0,z=0):","pa":"animate","el":41,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"face","q":"face","k":"function","ln":66,"x":true,"sg":"def face(i,tone=skins[0]):","el":100,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"eyes","q":"eyes","k":"function","ln":101,"x":true,"sg":"def eyes(i):","el":112,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"mouth","q":"mouth","k":"function","ln":113,"x":true,"sg":"def mouth(i):","el":118,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"hair","q":"hair","k":"function","ln":119,"x":true,"sg":"def hair(i):","el":139,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"torso","q":"torso","k":"function","ln":140,"x":true,"sg":"def torso(i):","el":167,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"lower","q":"lower","k":"function","ln":168,"x":true,"sg":"def lower(i):","el":180,"fl":4,"r":0.01771}
+{"f":"scripts/actors.py","n":"shoe","q":"shoe","k":"function","ln":181,"x":true,"sg":"def shoe(i):","el":189,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"extra","q":"extra","k":"function","ln":190,"x":true,"sg":"def extra(i):","el":213,"fl":1,"r":0.01771}
+{"f":"scripts/actors.py","n":"build","q":"build","k":"function","ln":214,"x":true,"sg":"def build():","el":242,"fl":1,"r":0.01771}
+{"f":"scripts/buildings.py","n":"flowers","q":"flowers","k":"function","ln":8,"x":true,"sg":"def flowers(x,y,z,w):","el":14,"fl":1,"r":0.01771}
+{"f":"scripts/buildings.py","n":"window","q":"window","k":"function","ln":15,"x":true,"sg":"def window(x,z,w,h,frame,kind='',side=1):","el":45,"fl":1,"r":0.01771}
+{"f":"scripts/buildings.py","n":"hip","q":"hip","k":"function","ln":46,"x":true,"sg":"def hip(w,d,z,h,c,trim):","el":58,"fl":1,"r":0.01771}
+{"f":"scripts/buildings.py","n":"awning","q":"awning","k":"function","ln":59,"x":true,"sg":"def awning(x,z,w,c):","el":66,"fl":1,"r":0.01771}
+{"f":"scripts/buildings.py","n":"build_one","q":"build_one","k":"function","ln":67,"x":true,"sg":"def build_one(name):","el":200,"fl":1,"r":0.01771}
+{"f":"scripts/buildings.py","n":"build","q":"build","k":"function","ln":201,"x":true,"sg":"def build():","el":209,"fl":1,"r":0.01771}
+{"f":"scripts/environment.py","n":"bloom","q":"bloom","k":"function","ln":4,"x":true,"sg":"def bloom(x,y,z,c,a=.07):","el":8,"fl":1,"r":0.01771}
+{"f":"scripts/environment.py","n":"prop","q":"prop","k":"function","ln":9,"x":true,"sg":"def prop(name):","el":141,"fl":1,"r":0.01771}
+{"f":"scripts/environment.py","n":"road","q":"road","k":"function","ln":142,"x":true,"sg":"def road(name):","el":206,"fl":1,"r":0.01771}
+{"f":"scripts/environment.py","n":"pt","q":"road.pt","k":"function","ln":195,"x":true,"sg":"def pt(t,r):return (3-r*cos(t),3-r*sin(t))","pa":"road","el":195,"fl":1,"r":0.01771}
+{"f":"scripts/environment.py","n":"build","q":"build","k":"function","ln":207,"x":true,"sg":"def build():","el":216,"fl":1,"r":0.01771}
+{"f":"scripts/geometry.py","n":"ROOT","q":"ROOT","k":"constant","ln":7,"x":true,"sg":"ROOT=Path(__file__).resolve().parents[1]","el":7,"fl":0,"r":0.01771}
+{"f":"scripts/geometry.py","n":"rgb","q":"rgb","k":"function","ln":11,"x":true,"sg":"def rgb(s):","el":12,"fl":1,"r":0.01771}
+{"f":"scripts/geometry.py","n":"reset","q":"reset","k":"function","ln":13,"x":true,"sg":"def reset():","el":22,"fl":6,"r":0.01771}
+{"f":"scripts/geometry.py","n":"group","q":"group","k":"function","ln":23,"x":true,"sg":"def group(name):","el":27,"fl":5,"r":0.01771}
+{"f":"scripts/geometry.py","n":"save","q":"save","k":"function","ln":28,"x":true,"sg":"def save(name,scale=14):","el":37,"fl":1,"r":0.01771}
+{"f":"scripts/geometry.py","n":"export","q":"export","k":"function","ln":38,"x":true,"sg":"def export(cat,name,animated=False):","el":45,"fl":4,"r":0.01771}
+{"f":"scripts/geometry.py","n":"normalize_skin_roots","q":"normalize_skin_roots","k":"function","ln":46,"x":true,"sg":"def normalize_skin_roots(file):","el":62,"fl":1,"r":0.01771}
+{"f":"scripts/geometry.py","n":"paint","q":"paint","k":"function","ln":63,"x":true,"sg":"def paint():","el":74,"fl":1,"r":0.01771}
+{"f":"scripts/geometry.py","n":"cube","q":"cube","k":"function","ln":76,"x":true,"sg":"def cube(w,d,h,r):","el":84,"fl":1,"r":0.01771}
+{"f":"scripts/geometry.py","n":"mat","q":"mat","k":"function","ln":85,"x":true,"sg":"def mat(rot):","el":87,"fl":1,"r":0.01771}
+{"f":"scripts/geometry.py","n":"at","q":"at","k":"function","ln":89,"x":true,"sg":"def at(p=(0,0,0),rot=(0,0,0)):","el":91,"fl":3,"r":0.01771}
+{"f":"scripts/geometry.py","n":"begin","q":"begin","k":"function","ln":92,"x":true,"sg":"def begin(name):","el":95,"fl":8,"r":0.01771}
+{"f":"scripts/geometry.py","n":"bone","q":"bone","k":"function","ln":96,"x":true,"sg":"def bone(name):","el":98,"fl":2,"r":0.01771}
+{"f":"scripts/geometry.py","n":"geo","q":"geo","k":"function","ln":99,"x":true,"sg":"def geo(p,V,F,c,rot=I,smooth=False):","el":107,"fl":3,"r":0.01771}
+{"f":"scripts/geometry.py","n":"end","q":"end","k":"function","ln":108,"x":true,"sg":"def end(rig=None):","el":123,"fl":6,"r":0.01771}
+{"f":"scripts/geometry.py","n":"box","q":"box","k":"function","ln":124,"x":true,"sg":"def box(x,y,z,w,d,h,c,r=0,rot=I):","el":125,"fl":5,"r":0.01771}
+{"f":"scripts/geometry.py","n":"lathe","q":"lathe","k":"function","ln":126,"x":true,"sg":"def lathe(p,rings,c,n=12,rot=I,smooth=True):","el":136,"fl":2,"r":0.01771}
+{"f":"scripts/geometry.py","n":"ball","q":"ball","k":"function","ln":137,"x":true,"sg":"def ball(x,y,z,a,b,h,c,n=12,rot=I,smooth=True):","el":139,"fl":4,"r":0.01771}
+{"f":"scripts/geometry.py","n":"cyl","q":"cyl","k":"function","ln":140,"x":true,"sg":"def cyl(x,y,z,r,h,c,n=12,top=None,rot=I):","el":142,"fl":4,"r":0.01771}
+{"f":"scripts/geometry.py","n":"rod","q":"rod","k":"function","ln":143,"x":true,"sg":"def rod(a,b,r,c,n=8,top=None):","el":145,"fl":4,"r":0.01771}
+{"f":"scripts/geometry.py","n":"path","q":"path","k":"function","ln":146,"x":true,"sg":"def path(points,r,c,n=7):","el":147,"fl":4,"r":0.01771}
+{"f":"scripts/geometry.py","n":"disc","q":"disc","k":"function","ln":148,"x":true,"sg":"def disc(x,y,z,r,h,c,n=16):","el":149,"fl":4,"r":0.01771}
+{"f":"scripts/geometry.py","n":"prism","q":"prism","k":"function","ln":150,"x":true,"sg":"def prism(points,z,h,c):","el":152,"fl":2,"r":0.01771}
+{"f":"scripts/geometry.py","n":"letters","q":"letters","k":"function","ln":153,"x":true,"sg":"def letters(txt,x,y,z,size,c):","el":165,"fl":3,"r":0.01771}
+{"f":"scripts/town.py","n":"write","q":"write","k":"function","ln":6,"x":true,"sg":"def write(p,data):","el":7,"fl":1,"r":0.01771}
+{"f":"scripts/town.py","n":"catalog","q":"catalog","k":"function","ln":8,"x":true,"sg":"def catalog():","el":36,"fl":1,"r":0.01771}
+{"f":"scripts/town.py","n":"layout","q":"layout","k":"function","ln":37,"x":true,"sg":"def layout():","el":104,"fl":1,"r":0.01771}
+{"f":"scripts/town.py","n":"put","q":"layout.put","k":"function","ln":39,"x":true,"sg":"def put(id,x,y,angle=0,z=.112,scale=1,**opts):","pa":"layout","el":40,"fl":3,"r":0.01771}
+{"f":"scripts/town.py","n":"build","q":"build","k":"function","ln":105,"x":true,"sg":"def build():","el":138,"fl":1,"r":0.01771}
+{"f":"vite.config.mjs","n":"admin","q":"admin","k":"constant","ln":5,"x":false,"sg":"const admin = mode === 'admin'","el":5,"fl":0,"r":0.01771}
+{"f":"vite.config.mjs","n":"target","q":"target","k":"constant","ln":6,"x":false,"sg":"const target = process.env.BAY_DEV_API || 'http://127.0.0.1:8000'","el":6,"fl":1,"r":0.01771}
+{"f":"vite.config.mjs","n":"root","q":"root","k":"constant","ln":7,"x":false,"sg":"const root = resolve(admin ? 'apps/admin-web' : 'apps/game-web')","el":7,"fl":0,"r":0.01771}
+{"f":"vite.config.mjs","n":"proxy","q":"proxy","k":"constant","ln":8,"x":false,"sg":"const proxy = {","el":8,"fl":0,"r":0.01771}

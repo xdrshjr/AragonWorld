@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "generation": 3,
+  "engine": "aragon-index/1",
+  "builtAt": "2026-12-13T17:28:43.364Z",
+  "root": "E:/Temp/AragonGTA",
+  "gitHead": "9652ff3",
+  "gitHeadDirty": false,
+  "counts": {
+    "files": 89,
+    "symbols": 1256,
+    "refs": 8880,
+    "imports": 551
+  },
+  "languages": {
+    "js": 2,
+    "tsx": 13,
+    "ts": 6,
+    "py": 49,
+    "mjs": 19
+  },
+  "resolved": {
+    "local": 768,
+    "import": 71,
+    "this": 0,
+    "name": 1625,
+    "none": 6416
+  },
+  "durationMs": 0,
+  "failures": {
+    "timeout": 0,
+    "large": 0,
+    "error": 0,
+    "partial": 2
+  },
+  "unchanged": false,
+  "reparsed": 65,
+  "reused": 24
+}
