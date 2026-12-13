@@ -1,0 +1,26 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 2080 Ti (0x00001E07) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "fps": [
+    144,
+    144,
+    144,
+    144,
+    140,
+    66
+  ],
+  "width": 1920,
+  "height": 1080,
+  "drawCalls": 51,
+  "triangles": 47982,
+  "orbit": {
+    "fps": [
+      144,
+      128,
+      30,
+      37,
+      29
+    ],
+    "drawCalls": 107,
+    "triangles": 293876
+  }
+}

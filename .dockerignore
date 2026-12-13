@@ -1,0 +1,11 @@
+**
+!requirements.txt
+!backend/
+!backend/*.py
+!assets/
+!assets/manifest.json
+!assets/characters/
+!assets/characters/styles.json
+!scenes/
+!scenes/breeze_bay.json
+**/__pycache__/

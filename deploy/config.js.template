@@ -1,0 +1,1 @@
+window.BAY_CONFIG={api:"${BAY_API_URL}",ws:"${BAY_WS_URL}",assets:"${BAY_ASSET_URL}"}

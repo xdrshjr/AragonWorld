@@ -1,0 +1,13 @@
+# Append customized values to each private deploy/.env. Replace sample domains and private IPs.
+BAY_API_URL=https://api.example.com
+BAY_WS_URL=wss://game.example.com
+BAY_ASSET_URL=https://assets.example.com
+BAY_ORIGINS=https://play.example.com,https://admin.example.com
+BAY_SECURE_COOKIE=1
+BAY_ROOM=breeze
+BAY_BIND=127.0.0.1
+# Only the database machine needs DB_BIND set to its own private interface.
+# DB_BIND=10.0.0.12
+# Set both URLs on API and world hosts when Postgres/Redis run on a separate machine.
+# DATABASE_URL=postgresql+psycopg://bay:REPLACE_DB_PASSWORD@10.0.0.12:15432/bay
+# REDIS_URL=redis://:REPLACE_REDIS_PASSWORD@10.0.0.12:16379/0

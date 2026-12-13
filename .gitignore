@@ -1,0 +1,12 @@
+node_modules/
+dist/
+__pycache__/
+*.blend1
+checks/*.jpg
+*.zip
+.venv/
+*.sqlite3*
+.ruff_cache/
+.env
+.local/
+apps/*/dist/

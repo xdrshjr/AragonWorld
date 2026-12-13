@@ -1,0 +1,268 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    14px 'Microsoft YaHei',
+    system-ui,
+    sans-serif;
+  background: #f3f7f6;
+  color: #193b40;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+small {
+  display: block;
+  font: 700 11px system-ui;
+  letter-spacing: 1.8px;
+  color: #688586;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: white;
+}
+.brand small {
+  font-size: 10px;
+  color: #c3e5d9;
+}
+.login {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 56% 1fr;
+  background: white;
+}
+.scenery {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    linear-gradient(175deg, #13374374, transparent 40%, #174644c9),
+    url(/harbor.png) 40% center/cover;
+  padding: 48px;
+  color: white;
+}
+.scenery h1 {
+  font-size: 44px;
+  letter-spacing: 4px;
+}
+.scenery small {
+  color: white;
+  margin-bottom: 8px;
+}
+.login form {
+  width: min(345px, 80%);
+  margin: auto;
+}
+.login form label {
+  display: block;
+  color: #3c595c;
+  margin: 21px 0;
+}
+.login label > input,
+.login .ant-input-affix-wrapper {
+  margin-top: 7px;
+}
+.login h2 {
+  margin: 6px 0 28px;
+  font-size: 28px;
+}
+.login .ant-btn {
+  margin-top: 12px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 211px 1fr;
+  min-height: 100dvh;
+}
+aside {
+  background: #123b40;
+  padding: 30px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+}
+aside .brand {
+  padding-left: 10px;
+}
+aside button {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #cde2dc;
+  margin: 6px 0;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  padding: 14px 18px;
+  width: 100%;
+  cursor: pointer;
+}
+aside button:hover {
+  background: #ffffff14;
+}
+aside button.active {
+  background: #1b786e;
+  color: white;
+}
+aside .anticon {
+  font-size: 18px;
+}
+nav {
+  flex: 1;
+}
+.board {
+  min-width: 0;
+  padding: 32px 3vw;
+  width: 100%;
+  max-width: 1660px;
+  margin: 0 auto;
+}
+.board h1 {
+  font-size: 26px;
+  margin-top: 6px;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header {
+  margin-bottom: 28px;
+}
+article {
+  background: white;
+  border: 1px solid #deeae6;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px #153c3e04;
+  padding: 20px;
+  min-width: 0;
+}
+h3 {
+  font-size: 16px;
+}
+article > h3,
+article > .row {
+  margin-bottom: 18px;
+}
+.metrics,
+.overview,
+.single {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.metrics {
+  grid-template-columns: repeat(4, 1fr);
+}
+.metrics .row {
+  color: #597176;
+  margin-bottom: 8px;
+}
+.metrics .anticon {
+  color: #228f7f;
+  font-size: 20px;
+}
+.metrics strong {
+  font: 700 32px system-ui;
+}
+.overview {
+  grid-template-columns: 1.3fr 1fr;
+}
+.world svg {
+  display: block;
+  width: 100%;
+  max-height: 56vh;
+  border-radius: 10px;
+  background: #bce2e3;
+}
+.person span {
+  display: block;
+  font-size: 11px;
+  color: #688586;
+}
+.legend i {
+  display: inline-block;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  background: #087d70;
+}
+.legend .agent {
+  background: #ee8b30;
+}
+.legend,
+footer {
+  font-size: 12px;
+  color: #638084;
+}
+footer {
+  margin-top: 18px;
+}
+@media (max-width: 1100px) {
+  .overview {
+    grid-template-columns: 100%;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .login,
+  .layout {
+    display: block;
+  }
+  .scenery {
+    height: 28vh;
+    padding: 22px;
+  }
+  .scenery h1 {
+    font-size: 24px;
+  }
+  .login form {
+    margin: 30px auto;
+  }
+  .layout aside {
+    padding: 10px;
+    gap: 9px;
+  }
+  .layout aside > button {
+    position: absolute;
+    right: 10px;
+    top: 0;
+    width: auto;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+  }
+  aside button {
+    white-space: nowrap;
+    padding: 10px;
+  }
+  .board {
+    padding: 15px;
+  }
+  .board h1 {
+    font-size: 20px;
+  }
+  .metrics {
+    gap: 10px;
+  }
+  article {
+    padding: 12px;
+  }
+  .board header {
+    flex-wrap: wrap;
+  }
+}

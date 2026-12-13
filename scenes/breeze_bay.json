@@ -1,0 +1,2711 @@
+{
+  "name": "Breeze Bay",
+  "instances": [
+    {
+      "id": "bend",
+      "position": [
+        -25,
+        0,
+        20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lane",
+      "position": [
+        -25,
+        0,
+        10
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "bend",
+      "position": [
+        -25,
+        0,
+        0
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "plaza",
+      "position": [
+        -25,
+        0,
+        -10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "meadow",
+      "position": [
+        -25,
+        0,
+        -20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "street",
+      "position": [
+        -15,
+        0,
+        20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lawn",
+      "position": [
+        -15,
+        0,
+        10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "street",
+      "position": [
+        -15,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "plaza",
+      "position": [
+        -15,
+        0,
+        -10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "meadow",
+      "position": [
+        -15,
+        0,
+        -20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "zebra",
+      "position": [
+        -5,
+        0,
+        20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "plaza",
+      "position": [
+        -5,
+        0,
+        10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "zebra",
+      "position": [
+        -5,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "plaza",
+      "position": [
+        -5,
+        0,
+        -10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "meadow",
+      "position": [
+        -5,
+        0,
+        -20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "street",
+      "position": [
+        5,
+        0,
+        20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "plaza",
+      "position": [
+        5,
+        0,
+        10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "street",
+      "position": [
+        5,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "plaza",
+      "position": [
+        5,
+        0,
+        -10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "meadow",
+      "position": [
+        5,
+        0,
+        -20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "zebra",
+      "position": [
+        15,
+        0,
+        20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lawn",
+      "position": [
+        15,
+        0,
+        10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "zebra",
+      "position": [
+        15,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "plaza",
+      "position": [
+        15,
+        0,
+        -10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "meadow",
+      "position": [
+        15,
+        0,
+        -20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "bend",
+      "position": [
+        25,
+        0,
+        20
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "lane",
+      "position": [
+        25,
+        0,
+        10
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "bend",
+      "position": [
+        25,
+        0,
+        0
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "plaza",
+      "position": [
+        25,
+        0,
+        -10
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "meadow",
+      "position": [
+        25,
+        0,
+        -20
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "house",
+      "position": [
+        -20,
+        0.112,
+        -10.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "florist",
+      "position": [
+        -10,
+        0.112,
+        -10.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "cafe",
+      "position": [
+        0,
+        0.112,
+        -10.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "post",
+      "position": [
+        10,
+        0.112,
+        -10.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "market",
+      "position": [
+        20,
+        0.112,
+        -10.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        -24,
+        0.112,
+        -3.49
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "planter",
+      "position": [
+        -24,
+        0.112,
+        -5.33
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        -14.65,
+        0.112,
+        -3.49
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "planter",
+      "position": [
+        -14.65,
+        0.112,
+        -5.33
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        -5.21,
+        0.112,
+        -3.49
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "planter",
+      "position": [
+        -5.21,
+        0.112,
+        -5.33
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        5.25,
+        0.112,
+        -3.49
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "planter",
+      "position": [
+        5.25,
+        0.112,
+        -5.33
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        15.01,
+        0.112,
+        -3.49
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "planter",
+      "position": [
+        15.01,
+        0.112,
+        -5.33
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        25.35,
+        0.112,
+        -3.49
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "planter",
+      "position": [
+        25.35,
+        0.112,
+        -5.33
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "oak",
+      "position": [
+        -24.59,
+        0.112,
+        -10.12
+      ],
+      "yaw": 0,
+      "scale": 0.83
+    },
+    {
+      "id": "oak",
+      "position": [
+        -15.74,
+        0.112,
+        -10.12
+      ],
+      "yaw": 0,
+      "scale": 0.83
+    },
+    {
+      "id": "oak",
+      "position": [
+        -4.66,
+        0.112,
+        -10.12
+      ],
+      "yaw": 0,
+      "scale": 0.83
+    },
+    {
+      "id": "palm",
+      "position": [
+        4.39,
+        0.112,
+        -10.12
+      ],
+      "yaw": 0,
+      "scale": 0.83
+    },
+    {
+      "id": "palm",
+      "position": [
+        15.49,
+        0.112,
+        -10.12
+      ],
+      "yaw": 0,
+      "scale": 0.83
+    },
+    {
+      "id": "palm",
+      "position": [
+        25.62,
+        0.112,
+        -10.12
+      ],
+      "yaw": 0,
+      "scale": 0.83
+    },
+    {
+      "id": "mailbox",
+      "position": [
+        -18.32,
+        0.112,
+        -5.79
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "menu",
+      "position": [
+        -1.69,
+        0.112,
+        -5.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "bin",
+      "position": [
+        -6.62,
+        0.112,
+        -5.54
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "arrow",
+      "position": [
+        6.32,
+        0.112,
+        -4.91
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "mailbox",
+      "position": [
+        12.02,
+        0.112,
+        -5.62
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "stop",
+      "position": [
+        23.69,
+        0.112,
+        -4.63
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "hydrant",
+      "position": [
+        -12.99,
+        0.112,
+        -3.51
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "speed",
+      "position": [
+        -21,
+        0.112,
+        -3.62
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "bench",
+      "position": [
+        17.51,
+        0.112,
+        -5.31
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "blossoms",
+      "position": [
+        -12.32,
+        0.112,
+        -5.81
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "planter",
+      "position": [
+        -12.32,
+        0.112,
+        -6.43
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "blossoms",
+      "position": [
+        -7.8,
+        0.112,
+        -5.81
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "planter",
+      "position": [
+        -7.8,
+        0.112,
+        -6.43
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "oak",
+      "position": [
+        -24.8,
+        0.112,
+        -7.238
+      ],
+      "yaw": 0,
+      "scale": 0.664
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -24.8,
+        0.112,
+        -6.855
+      ],
+      "yaw": 0,
+      "scale": 0.864
+    },
+    {
+      "id": "oak",
+      "position": [
+        -15.66,
+        0.112,
+        -7.238
+      ],
+      "yaw": 0,
+      "scale": 0.664
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -15.66,
+        0.112,
+        -6.855
+      ],
+      "yaw": 0,
+      "scale": 0.864
+    },
+    {
+      "id": "oak",
+      "position": [
+        -4.59,
+        0.112,
+        -7.238
+      ],
+      "yaw": 0,
+      "scale": 0.664
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -4.59,
+        0.112,
+        -6.855
+      ],
+      "yaw": 0,
+      "scale": 0.864
+    },
+    {
+      "id": "oak",
+      "position": [
+        4.35,
+        0.112,
+        -7.238
+      ],
+      "yaw": 0,
+      "scale": 0.664
+    },
+    {
+      "id": "shrub",
+      "position": [
+        4.35,
+        0.112,
+        -6.855
+      ],
+      "yaw": 0,
+      "scale": 0.864
+    },
+    {
+      "id": "oak",
+      "position": [
+        15.355,
+        0.112,
+        -7.238
+      ],
+      "yaw": 0,
+      "scale": 0.664
+    },
+    {
+      "id": "shrub",
+      "position": [
+        15.355,
+        0.112,
+        -6.855
+      ],
+      "yaw": 0,
+      "scale": 0.864
+    },
+    {
+      "id": "oak",
+      "position": [
+        25.55,
+        0.112,
+        -7.238
+      ],
+      "yaw": 0,
+      "scale": 0.664
+    },
+    {
+      "id": "shrub",
+      "position": [
+        25.55,
+        0.112,
+        -6.855
+      ],
+      "yaw": 0,
+      "scale": 0.864
+    },
+    {
+      "id": "planter",
+      "position": [
+        -2.856,
+        0.112,
+        -6.51
+      ],
+      "yaw": 0,
+      "scale": 0.93
+    },
+    {
+      "id": "planter",
+      "position": [
+        2.874,
+        0.112,
+        -6.51
+      ],
+      "yaw": 0,
+      "scale": 0.93
+    },
+    {
+      "id": "signal",
+      "position": [
+        -3.086,
+        0.112,
+        3.485
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "signal",
+      "position": [
+        -6.914,
+        0.112,
+        -3.486
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "signal",
+      "position": [
+        16.914,
+        0.112,
+        3.485
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "signal",
+      "position": [
+        13.086,
+        0.112,
+        -3.486
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -23,
+        0.112,
+        -6.25
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -21,
+        0.112,
+        -6.25
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -17,
+        0.112,
+        -6.25
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        -18,
+        0.112,
+        3.62
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "bench",
+      "position": [
+        -16.81,
+        0.112,
+        6.231
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -18.55,
+        0.112,
+        7.12
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "oak",
+      "position": [
+        -17.138,
+        0.112,
+        11.64
+      ],
+      "yaw": 0,
+      "scale": 1.25
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -18.513,
+        0.112,
+        12.73
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "blossoms",
+      "position": [
+        -17.317,
+        0.112,
+        13.875
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "rock",
+      "position": [
+        -18.87,
+        0.112,
+        10.23
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        -12,
+        0.112,
+        3.62
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "bench",
+      "position": [
+        -13.19,
+        0.112,
+        6.231
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -11.45,
+        0.112,
+        7.12
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "oak",
+      "position": [
+        -12.862,
+        0.112,
+        11.64
+      ],
+      "yaw": 0,
+      "scale": 1.25
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -11.487,
+        0.112,
+        12.73
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "blossoms",
+      "position": [
+        -12.683,
+        0.112,
+        13.875
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "rock",
+      "position": [
+        -11.13,
+        0.112,
+        10.23
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "arrow",
+      "position": [
+        -15,
+        0.112,
+        14.49
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        12,
+        0.112,
+        3.62
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "bench",
+      "position": [
+        13.19,
+        0.112,
+        6.231
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        11.45,
+        0.112,
+        7.12
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "oak",
+      "position": [
+        12.862,
+        0.112,
+        11.64
+      ],
+      "yaw": 0,
+      "scale": 1.25
+    },
+    {
+      "id": "shrub",
+      "position": [
+        11.487,
+        0.112,
+        12.73
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "blossoms",
+      "position": [
+        12.683,
+        0.112,
+        13.875
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "rock",
+      "position": [
+        11.13,
+        0.112,
+        10.23
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        18,
+        0.112,
+        3.62
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "bench",
+      "position": [
+        16.81,
+        0.112,
+        6.231
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        18.55,
+        0.112,
+        7.12
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "oak",
+      "position": [
+        17.138,
+        0.112,
+        11.64
+      ],
+      "yaw": 0,
+      "scale": 1.25
+    },
+    {
+      "id": "shrub",
+      "position": [
+        18.513,
+        0.112,
+        12.73
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "blossoms",
+      "position": [
+        17.317,
+        0.112,
+        13.875
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "rock",
+      "position": [
+        18.87,
+        0.112,
+        10.23
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "arrow",
+      "position": [
+        15,
+        0.112,
+        14.49
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "table",
+      "position": [
+        -6.7,
+        0.112,
+        7.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "parasol",
+      "position": [
+        -6.7,
+        0.112,
+        7.65
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "chair",
+      "position": [
+        -7.642,
+        0.112,
+        7.65
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "chair",
+      "position": [
+        -5.758,
+        0.112,
+        7.65
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "table",
+      "position": [
+        -6.7,
+        0.112,
+        12.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "parasol",
+      "position": [
+        -6.7,
+        0.112,
+        12.65
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "chair",
+      "position": [
+        -7.642,
+        0.112,
+        12.65
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "chair",
+      "position": [
+        -5.758,
+        0.112,
+        12.65
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "bollard",
+      "position": [
+        -6.7,
+        0.112,
+        5.575
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "table",
+      "position": [
+        -2.2,
+        0.112,
+        7.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "parasol",
+      "position": [
+        -2.2,
+        0.112,
+        7.65
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "chair",
+      "position": [
+        -3.142,
+        0.112,
+        7.65
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "chair",
+      "position": [
+        -1.258,
+        0.112,
+        7.65
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "table",
+      "position": [
+        -2.2,
+        0.112,
+        12.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "parasol",
+      "position": [
+        -2.2,
+        0.112,
+        12.65
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "chair",
+      "position": [
+        -3.142,
+        0.112,
+        12.65
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "chair",
+      "position": [
+        -1.258,
+        0.112,
+        12.65
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "bollard",
+      "position": [
+        -2.2,
+        0.112,
+        5.575
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "table",
+      "position": [
+        2.2,
+        0.112,
+        7.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "parasol",
+      "position": [
+        2.2,
+        0.112,
+        7.65
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "chair",
+      "position": [
+        1.258,
+        0.112,
+        7.65
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "chair",
+      "position": [
+        3.142,
+        0.112,
+        7.65
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "table",
+      "position": [
+        2.2,
+        0.112,
+        12.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "parasol",
+      "position": [
+        2.2,
+        0.112,
+        12.65
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "chair",
+      "position": [
+        1.258,
+        0.112,
+        12.65
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "chair",
+      "position": [
+        3.142,
+        0.112,
+        12.65
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "bollard",
+      "position": [
+        2.2,
+        0.112,
+        5.575
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "table",
+      "position": [
+        6.7,
+        0.112,
+        7.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "parasol",
+      "position": [
+        6.7,
+        0.112,
+        7.65
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "chair",
+      "position": [
+        5.758,
+        0.112,
+        7.65
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "chair",
+      "position": [
+        7.642,
+        0.112,
+        7.65
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "table",
+      "position": [
+        6.7,
+        0.112,
+        12.65
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "parasol",
+      "position": [
+        6.7,
+        0.112,
+        12.65
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "chair",
+      "position": [
+        5.758,
+        0.112,
+        12.65
+      ],
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "id": "chair",
+      "position": [
+        7.642,
+        0.112,
+        12.65
+      ],
+      "yaw": -90,
+      "scale": 1
+    },
+    {
+      "id": "bollard",
+      "position": [
+        6.7,
+        0.112,
+        5.575
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "cover",
+      "position": [
+        -20,
+        0.012,
+        1.464
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        -20,
+        0.112,
+        16.41
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -23,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -20,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -17,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "cover",
+      "position": [
+        -10,
+        0.012,
+        1.464
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        -10,
+        0.112,
+        16.41
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -13,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -10,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -7,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "cover",
+      "position": [
+        0,
+        0.012,
+        1.464
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        0,
+        0.112,
+        16.41
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        -3,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        0,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        3,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "cover",
+      "position": [
+        10,
+        0.012,
+        1.464
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        10,
+        0.112,
+        16.41
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        7,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        10,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        13,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "cover",
+      "position": [
+        20,
+        0.012,
+        1.464
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "lamp",
+      "position": [
+        20,
+        0.112,
+        16.41
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        17,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        20,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "fence",
+      "position": [
+        23,
+        0.112,
+        24.365
+      ],
+      "yaw": 180,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -29.117,
+        0.112,
+        18
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -29.117,
+        0.112,
+        12
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -29.117,
+        0.112,
+        6
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -29.117,
+        0.112,
+        0
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -29.117,
+        0.112,
+        -6
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -29.117,
+        0.112,
+        -12
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -29.117,
+        0.112,
+        -18
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        29.117,
+        0.112,
+        18
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        29.117,
+        0.112,
+        12
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        29.117,
+        0.112,
+        6
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        29.117,
+        0.112,
+        0
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        29.117,
+        0.112,
+        -6
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        29.117,
+        0.112,
+        -12
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        29.117,
+        0.112,
+        -18
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -27.43,
+        0.112,
+        -21.1937
+      ],
+      "yaw": 0,
+      "scale": 1.27
+    },
+    {
+      "id": "oak",
+      "position": [
+        -27.43,
+        0.112,
+        -17.3899
+      ],
+      "yaw": 0,
+      "scale": 1.02
+    },
+    {
+      "id": "grass",
+      "position": [
+        -27.43,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -26.43,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        -24.23,
+        0.112,
+        -21.3353
+      ],
+      "yaw": 0,
+      "scale": 1.39
+    },
+    {
+      "id": "oak",
+      "position": [
+        -24.23,
+        0.112,
+        -16.4168
+      ],
+      "yaw": 0,
+      "scale": 0.86
+    },
+    {
+      "id": "grass",
+      "position": [
+        -24.23,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -23.23,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        -21.03,
+        0.112,
+        -21.5815
+      ],
+      "yaw": 0,
+      "scale": 1.22
+    },
+    {
+      "id": "oak",
+      "position": [
+        -21.03,
+        0.112,
+        -17.5241
+      ],
+      "yaw": 0,
+      "scale": 0.74
+    },
+    {
+      "id": "grass",
+      "position": [
+        -21.03,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -20.03,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -17.83,
+        0.112,
+        -21.0076
+      ],
+      "yaw": 0,
+      "scale": 0.96
+    },
+    {
+      "id": "oak",
+      "position": [
+        -17.83,
+        0.112,
+        -17.0706
+      ],
+      "yaw": 0,
+      "scale": 0.9
+    },
+    {
+      "id": "grass",
+      "position": [
+        -17.83,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -16.83,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        -14.63,
+        0.112,
+        -20.4559
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "oak",
+      "position": [
+        -14.63,
+        0.112,
+        -16.7349
+      ],
+      "yaw": 0,
+      "scale": 1.01
+    },
+    {
+      "id": "grass",
+      "position": [
+        -14.63,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -13.63,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        -11.43,
+        0.112,
+        -21.3665
+      ],
+      "yaw": 0,
+      "scale": 0.9
+    },
+    {
+      "id": "oak",
+      "position": [
+        -11.43,
+        0.112,
+        -17.3924
+      ],
+      "yaw": 0,
+      "scale": 0.75
+    },
+    {
+      "id": "grass",
+      "position": [
+        -11.43,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -10.43,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        -8.23,
+        0.112,
+        -21.1871
+      ],
+      "yaw": 0,
+      "scale": 0.88
+    },
+    {
+      "id": "oak",
+      "position": [
+        -8.23,
+        0.112,
+        -16.3823
+      ],
+      "yaw": 0,
+      "scale": 1.0
+    },
+    {
+      "id": "grass",
+      "position": [
+        -8.23,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -7.23,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        -5.03,
+        0.112,
+        -20.6934
+      ],
+      "yaw": 0,
+      "scale": 0.94
+    },
+    {
+      "id": "oak",
+      "position": [
+        -5.03,
+        0.112,
+        -17.6277
+      ],
+      "yaw": 0,
+      "scale": 1.0
+    },
+    {
+      "id": "grass",
+      "position": [
+        -5.03,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -4.03,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        -1.83,
+        0.112,
+        -20.7901
+      ],
+      "yaw": 0,
+      "scale": 1.42
+    },
+    {
+      "id": "oak",
+      "position": [
+        -1.83,
+        0.112,
+        -17.0648
+      ],
+      "yaw": 0,
+      "scale": 0.93
+    },
+    {
+      "id": "grass",
+      "position": [
+        -1.83,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        -0.83,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        1.37,
+        0.112,
+        -20.6878
+      ],
+      "yaw": 0,
+      "scale": 1.4
+    },
+    {
+      "id": "oak",
+      "position": [
+        1.37,
+        0.112,
+        -17.2571
+      ],
+      "yaw": 0,
+      "scale": 1.03
+    },
+    {
+      "id": "grass",
+      "position": [
+        1.37,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        2.37,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        4.57,
+        0.112,
+        -21.5214
+      ],
+      "yaw": 0,
+      "scale": 0.99
+    },
+    {
+      "id": "oak",
+      "position": [
+        4.57,
+        0.112,
+        -16.8387
+      ],
+      "yaw": 0,
+      "scale": 0.76
+    },
+    {
+      "id": "grass",
+      "position": [
+        4.57,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        5.57,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        7.77,
+        0.112,
+        -20.6163
+      ],
+      "yaw": 0,
+      "scale": 0.84
+    },
+    {
+      "id": "oak",
+      "position": [
+        7.77,
+        0.112,
+        -16.7627
+      ],
+      "yaw": 0,
+      "scale": 0.91
+    },
+    {
+      "id": "grass",
+      "position": [
+        7.77,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        8.77,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        10.97,
+        0.112,
+        -20.4441
+      ],
+      "yaw": 0,
+      "scale": 1.23
+    },
+    {
+      "id": "oak",
+      "position": [
+        10.97,
+        0.112,
+        -16.8091
+      ],
+      "yaw": 0,
+      "scale": 0.81
+    },
+    {
+      "id": "grass",
+      "position": [
+        10.97,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        11.97,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        14.17,
+        0.112,
+        -21.4304
+      ],
+      "yaw": 0,
+      "scale": 1.11
+    },
+    {
+      "id": "oak",
+      "position": [
+        14.17,
+        0.112,
+        -16.7811
+      ],
+      "yaw": 0,
+      "scale": 0.86
+    },
+    {
+      "id": "grass",
+      "position": [
+        14.17,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        15.17,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        17.37,
+        0.112,
+        -21.2926
+      ],
+      "yaw": 0,
+      "scale": 0.84
+    },
+    {
+      "id": "oak",
+      "position": [
+        17.37,
+        0.112,
+        -17.6184
+      ],
+      "yaw": 0,
+      "scale": 0.71
+    },
+    {
+      "id": "grass",
+      "position": [
+        17.37,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        18.37,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "palm",
+      "position": [
+        20.57,
+        0.112,
+        -21.3473
+      ],
+      "yaw": 0,
+      "scale": 1.34
+    },
+    {
+      "id": "oak",
+      "position": [
+        20.57,
+        0.112,
+        -16.4029
+      ],
+      "yaw": 0,
+      "scale": 0.97
+    },
+    {
+      "id": "grass",
+      "position": [
+        20.57,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        21.57,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        23.77,
+        0.112,
+        -20.8831
+      ],
+      "yaw": 0,
+      "scale": 1.17
+    },
+    {
+      "id": "oak",
+      "position": [
+        23.77,
+        0.112,
+        -16.3915
+      ],
+      "yaw": 0,
+      "scale": 0.72
+    },
+    {
+      "id": "grass",
+      "position": [
+        23.77,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        24.77,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "pine",
+      "position": [
+        26.97,
+        0.112,
+        -20.6589
+      ],
+      "yaw": 0,
+      "scale": 1.41
+    },
+    {
+      "id": "oak",
+      "position": [
+        26.97,
+        0.112,
+        -16.6296
+      ],
+      "yaw": 0,
+      "scale": 0.96
+    },
+    {
+      "id": "grass",
+      "position": [
+        26.97,
+        0.112,
+        -15.94
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "shrub",
+      "position": [
+        27.97,
+        0.112,
+        -15.66
+      ],
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "id": "Mia",
+      "position": [
+        1.35,
+        0.112,
+        -4.61
+      ],
+      "yaw": 21,
+      "scale": 1,
+      "walkRadius": 0
+    },
+    {
+      "id": "Coco",
+      "position": [
+        -3.26,
+        0.112,
+        -4.42
+      ],
+      "yaw": 26,
+      "scale": 1,
+      "walkRadius": 0
+    },
+    {
+      "id": "Pip",
+      "position": [
+        -9.751,
+        0.112,
+        -4.63
+      ],
+      "yaw": -17,
+      "scale": 1,
+      "walkRadius": 0
+    },
+    {
+      "id": "Kai",
+      "position": [
+        9.118,
+        0.112,
+        -4.19
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "walkRadius": 2.413
+    },
+    {
+      "id": "Leo",
+      "position": [
+        -1,
+        0.112,
+        4.44
+      ],
+      "yaw": 90,
+      "scale": 1,
+      "walkRadius": 4.68
+    },
+    {
+      "id": "Mochi",
+      "position": [
+        -1.26,
+        0.112,
+        -4.384
+      ],
+      "yaw": 38,
+      "scale": 1,
+      "walkRadius": 0
+    }
+  ]
+}

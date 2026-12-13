@@ -1,0 +1,2041 @@
+{
+  "units": "metres",
+  "axes": "Y up, +Z front, north -Z, yaw in degrees about Y",
+  "wardrobe": "assets/characters/Wardrobe.glb",
+  "styles": "assets/characters/styles.json",
+  "assets": {
+    "cafe": {
+      "id": "cafe",
+      "label": "海风咖啡馆",
+      "type": "buildings",
+      "file": "assets/buildings/cafe.glb",
+      "triangles": 12140,
+      "bounds": [
+        [
+          -4.082,
+          0,
+          -4.082
+        ],
+        [
+          4.082,
+          6.89,
+          5.1448
+        ]
+      ],
+      "size": [
+        8.164,
+        6.89,
+        9.2268
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          7.2,
+          6.89,
+          7.05
+        ]
+      },
+      "interaction": {
+        "action": "socialize",
+        "point": [
+          0,
+          0,
+          4.42
+        ]
+      }
+    },
+    "market": {
+      "id": "market",
+      "label": "阳光便利店",
+      "type": "buildings",
+      "file": "assets/buildings/market.glb",
+      "triangles": 9460,
+      "bounds": [
+        [
+          -5,
+          0,
+          -4.0005
+        ],
+        [
+          5,
+          5.3165,
+          4.42
+        ]
+      ],
+      "size": [
+        10,
+        5.3165,
+        8.4205
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          9.2,
+          5.3165,
+          7.05
+        ]
+      },
+      "interaction": {
+        "action": "shop",
+        "point": [
+          0,
+          0,
+          4.42
+        ]
+      }
+    },
+    "house": {
+      "id": "house",
+      "label": "蓝湾住宅",
+      "type": "buildings",
+      "file": "assets/buildings/house.glb",
+      "triangles": 19828,
+      "bounds": [
+        [
+          -4.082,
+          0,
+          -4.082
+        ],
+        [
+          4.082,
+          8.82,
+          4.616
+        ]
+      ],
+      "size": [
+        8.164,
+        8.82,
+        8.698
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          7.2,
+          8.82,
+          7.05
+        ]
+      },
+      "interaction": {
+        "action": "visit",
+        "point": [
+          0,
+          0,
+          4.42
+        ]
+      }
+    },
+    "post": {
+      "id": "post",
+      "label": "海鸥邮局",
+      "type": "buildings",
+      "file": "assets/buildings/post.glb",
+      "triangles": 12344,
+      "bounds": [
+        [
+          -5.082,
+          0,
+          -4.082
+        ],
+        [
+          5.082,
+          8.9877,
+          4.282
+        ]
+      ],
+      "size": [
+        10.164,
+        8.9877,
+        8.364
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          9.2,
+          8.9877,
+          7.05
+        ]
+      },
+      "interaction": {
+        "action": "mail",
+        "point": [
+          0,
+          0,
+          4.42
+        ]
+      }
+    },
+    "florist": {
+      "id": "florist",
+      "label": "花语花店",
+      "type": "buildings",
+      "file": "assets/buildings/florist.glb",
+      "triangles": 15092,
+      "bounds": [
+        [
+          -4.082,
+          0,
+          -3.082
+        ],
+        [
+          4.082,
+          6.7,
+          4.0235
+        ]
+      ],
+      "size": [
+        8.164,
+        6.7,
+        7.1055
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          7.2,
+          6.7,
+          5.05
+        ]
+      },
+      "interaction": {
+        "action": "trade",
+        "point": [
+          0,
+          0,
+          3.42
+        ]
+      }
+    },
+    "street": {
+      "id": "street",
+      "label": "直路",
+      "type": "roads",
+      "file": "assets/roads/street.glb",
+      "triangles": 456,
+      "bounds": [
+        [
+          -5.0,
+          -0.182,
+          -5
+        ],
+        [
+          5,
+          0.132,
+          5
+        ]
+      ],
+      "size": [
+        10.0,
+        0.314,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "E",
+        "W"
+      ],
+      "surface": "road",
+      "walkPoints": [
+        [
+          -4,
+          0.11,
+          -4
+        ],
+        [
+          -4,
+          0.11,
+          4
+        ],
+        [
+          4,
+          0.11,
+          -4
+        ],
+        [
+          4,
+          0.11,
+          4
+        ]
+      ]
+    },
+    "lane": {
+      "id": "lane",
+      "label": "中线直路",
+      "type": "roads",
+      "file": "assets/roads/lane.glb",
+      "triangles": 456,
+      "bounds": [
+        [
+          -5.0,
+          -0.182,
+          -5
+        ],
+        [
+          5,
+          0.132,
+          5
+        ]
+      ],
+      "size": [
+        10.0,
+        0.314,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "E",
+        "W"
+      ],
+      "surface": "road",
+      "walkPoints": [
+        [
+          -4,
+          0.11,
+          -4
+        ],
+        [
+          -4,
+          0.11,
+          4
+        ],
+        [
+          4,
+          0.11,
+          -4
+        ],
+        [
+          4,
+          0.11,
+          4
+        ]
+      ]
+    },
+    "bend": {
+      "id": "bend",
+      "label": "弯道",
+      "type": "roads",
+      "file": "assets/roads/bend.glb",
+      "triangles": 828,
+      "bounds": [
+        [
+          -5,
+          -0.182,
+          -5
+        ],
+        [
+          5,
+          0.132,
+          5
+        ]
+      ],
+      "size": [
+        10,
+        0.314,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "N",
+        "E"
+      ],
+      "surface": "road",
+      "walkPoints": [
+        [
+          -4,
+          0.11,
+          -4
+        ],
+        [
+          -4,
+          0.11,
+          4
+        ],
+        [
+          4,
+          0.11,
+          -4
+        ],
+        [
+          4,
+          0.11,
+          4
+        ]
+      ]
+    },
+    "cross": {
+      "id": "cross",
+      "label": "十字路口",
+      "type": "roads",
+      "file": "assets/roads/cross.glb",
+      "triangles": 444,
+      "bounds": [
+        [
+          -5.0,
+          -0.182,
+          -5
+        ],
+        [
+          5,
+          0.132,
+          5
+        ]
+      ],
+      "size": [
+        10.0,
+        0.314,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
+      "surface": "road",
+      "walkPoints": [
+        [
+          -4,
+          0.11,
+          -4
+        ],
+        [
+          -4,
+          0.11,
+          4
+        ],
+        [
+          4,
+          0.11,
+          -4
+        ],
+        [
+          4,
+          0.11,
+          4
+        ]
+      ]
+    },
+    "tee": {
+      "id": "tee",
+      "label": "丁字路口",
+      "type": "roads",
+      "file": "assets/roads/tee.glb",
+      "triangles": 432,
+      "bounds": [
+        [
+          -5.0,
+          -0.182,
+          -5
+        ],
+        [
+          5,
+          0.132,
+          5
+        ]
+      ],
+      "size": [
+        10.0,
+        0.314,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "N",
+        "E",
+        "W"
+      ],
+      "surface": "road",
+      "walkPoints": [
+        [
+          -4,
+          0.11,
+          -4
+        ],
+        [
+          -4,
+          0.11,
+          4
+        ],
+        [
+          4,
+          0.11,
+          -4
+        ],
+        [
+          4,
+          0.11,
+          4
+        ]
+      ]
+    },
+    "zebra": {
+      "id": "zebra",
+      "label": "斑马线",
+      "type": "roads",
+      "file": "assets/roads/zebra.glb",
+      "triangles": 540,
+      "bounds": [
+        [
+          -5.0,
+          -0.182,
+          -5
+        ],
+        [
+          5,
+          0.132,
+          5
+        ]
+      ],
+      "size": [
+        10.0,
+        0.314,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "E",
+        "W"
+      ],
+      "surface": "road",
+      "walkPoints": [
+        [
+          -4,
+          0.11,
+          -4
+        ],
+        [
+          -4,
+          0.11,
+          4
+        ],
+        [
+          4,
+          0.11,
+          -4
+        ],
+        [
+          4,
+          0.11,
+          4
+        ],
+        [
+          0,
+          0.11,
+          -4
+        ],
+        [
+          0,
+          0.11,
+          4
+        ]
+      ]
+    },
+    "end": {
+      "id": "end",
+      "label": "道路尽头",
+      "type": "roads",
+      "file": "assets/roads/end.glb",
+      "triangles": 408,
+      "bounds": [
+        [
+          -5,
+          -0.182,
+          -5
+        ],
+        [
+          5,
+          0.132,
+          5
+        ]
+      ],
+      "size": [
+        10,
+        0.314,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "E"
+      ],
+      "surface": "road",
+      "walkPoints": [
+        [
+          -4,
+          0.11,
+          -4
+        ],
+        [
+          -4,
+          0.11,
+          4
+        ],
+        [
+          4,
+          0.11,
+          -4
+        ],
+        [
+          4,
+          0.11,
+          4
+        ]
+      ]
+    },
+    "walk": {
+      "id": "walk",
+      "label": "人行小径",
+      "type": "roads",
+      "file": "assets/roads/walk.glb",
+      "triangles": 252,
+      "bounds": [
+        [
+          -5,
+          -0.025,
+          -5
+        ],
+        [
+          5,
+          0.12,
+          5
+        ]
+      ],
+      "size": [
+        10,
+        0.145,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "E",
+        "W"
+      ],
+      "surface": "footpath",
+      "walkPoints": [
+        [
+          0,
+          0.11,
+          0
+        ]
+      ]
+    },
+    "corner": {
+      "id": "corner",
+      "label": "转角小径",
+      "type": "roads",
+      "file": "assets/roads/corner.glb",
+      "triangles": 252,
+      "bounds": [
+        [
+          -5,
+          -0.025,
+          -5
+        ],
+        [
+          5,
+          0.12,
+          5
+        ]
+      ],
+      "size": [
+        10,
+        0.145,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "N",
+        "E"
+      ],
+      "surface": "footpath",
+      "walkPoints": [
+        [
+          0,
+          0.11,
+          0
+        ]
+      ]
+    },
+    "plaza": {
+      "id": "plaza",
+      "label": "广场砖",
+      "type": "roads",
+      "file": "assets/roads/plaza.glb",
+      "triangles": 780,
+      "bounds": [
+        [
+          -5,
+          -0.0955,
+          -5
+        ],
+        [
+          5,
+          0.112,
+          5
+        ]
+      ],
+      "size": [
+        10,
+        0.2075,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [
+        "N",
+        "E",
+        "S",
+        "W"
+      ],
+      "surface": "footpath",
+      "walkPoints": [
+        [
+          0,
+          0.11,
+          0
+        ]
+      ]
+    },
+    "lawn": {
+      "id": "lawn",
+      "label": "草坪",
+      "type": "roads",
+      "file": "assets/roads/lawn.glb",
+      "triangles": 120,
+      "bounds": [
+        [
+          -5,
+          -0.092,
+          -5
+        ],
+        [
+          5,
+          0.1125,
+          5
+        ]
+      ],
+      "size": [
+        10,
+        0.2045,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [],
+      "surface": "footpath",
+      "walkPoints": [
+        [
+          0,
+          0.11,
+          0
+        ]
+      ]
+    },
+    "meadow": {
+      "id": "meadow",
+      "label": "花草地",
+      "type": "roads",
+      "file": "assets/roads/meadow.glb",
+      "triangles": 948,
+      "bounds": [
+        [
+          -5,
+          -0.092,
+          -5
+        ],
+        [
+          5,
+          0.332,
+          5
+        ]
+      ],
+      "size": [
+        10,
+        0.424,
+        10
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null,
+      "links": [],
+      "surface": "footpath",
+      "walkPoints": [
+        [
+          0,
+          0.11,
+          0
+        ]
+      ]
+    },
+    "oak": {
+      "id": "oak",
+      "label": "果树",
+      "type": "props",
+      "file": "assets/props/oak.glb",
+      "triangles": 1460,
+      "bounds": [
+        [
+          -1.5316,
+          0,
+          -1.5575
+        ],
+        [
+          1.6727,
+          4.275,
+          1.5575
+        ]
+      ],
+      "size": [
+        3.2043,
+        4.275,
+        3.115
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.34
+      }
+    },
+    "pine": {
+      "id": "pine",
+      "label": "松树",
+      "type": "props",
+      "file": "assets/props/pine.glb",
+      "triangles": 216,
+      "bounds": [
+        [
+          -1.314,
+          0,
+          -1.2497
+        ],
+        [
+          1.314,
+          5.077,
+          1.2497
+        ]
+      ],
+      "size": [
+        2.628,
+        5.077,
+        2.4994
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.34
+      }
+    },
+    "palm": {
+      "id": "palm",
+      "label": "棕榈",
+      "type": "props",
+      "file": "assets/props/palm.glb",
+      "triangles": 648,
+      "bounds": [
+        [
+          -1.8582,
+          0,
+          -1.5953
+        ],
+        [
+          1.6961,
+          3.399,
+          1.784
+        ]
+      ],
+      "size": [
+        3.5543,
+        3.399,
+        3.3793
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.34
+      }
+    },
+    "shrub": {
+      "id": "shrub",
+      "label": "灌木",
+      "type": "props",
+      "file": "assets/props/shrub.glb",
+      "triangles": 258,
+      "bounds": [
+        [
+          -0.7383,
+          -0.1394,
+          -0.3358
+        ],
+        [
+          0.76,
+          0.5534,
+          0.3358
+        ]
+      ],
+      "size": [
+        1.4983,
+        0.6928,
+        0.6716
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          1.4983,
+          0.6928,
+          0.6716
+        ]
+      }
+    },
+    "blossoms": {
+      "id": "blossoms",
+      "label": "花丛",
+      "type": "props",
+      "file": "assets/props/blossoms.glb",
+      "triangles": 1266,
+      "bounds": [
+        [
+          -0.7383,
+          -0.0216,
+          -0.3358
+        ],
+        [
+          0.76,
+          0.5119,
+          0.3358
+        ]
+      ],
+      "size": [
+        1.4983,
+        0.5335,
+        0.6716
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null
+    },
+    "grass": {
+      "id": "grass",
+      "label": "草簇",
+      "type": "props",
+      "file": "assets/props/grass.glb",
+      "triangles": 128,
+      "bounds": [
+        [
+          -0.2076,
+          -0.0265,
+          -0.239
+        ],
+        [
+          0.2743,
+          0.2306,
+          0.1844
+        ]
+      ],
+      "size": [
+        0.4819,
+        0.2571,
+        0.4234
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null
+    },
+    "lamp": {
+      "id": "lamp",
+      "label": "街灯",
+      "type": "props",
+      "file": "assets/props/lamp.glb",
+      "triangles": 476,
+      "bounds": [
+        [
+          -0.49,
+          -0.001,
+          -0.49
+        ],
+        [
+          0.49,
+          4.2188,
+          0.49
+        ]
+      ],
+      "size": [
+        0.98,
+        4.2198,
+        0.98
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.98,
+          4.2198,
+          0.98
+        ]
+      }
+    },
+    "bench": {
+      "id": "bench",
+      "label": "长椅",
+      "type": "props",
+      "file": "assets/props/bench.glb",
+      "triangles": 840,
+      "bounds": [
+        [
+          -1,
+          0.0306,
+          -0.3465
+        ],
+        [
+          1,
+          1.0218,
+          0.303
+        ]
+      ],
+      "size": [
+        2,
+        0.9912,
+        0.6495
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          2,
+          0.9912,
+          0.6495
+        ]
+      },
+      "interaction": {
+        "action": "sit",
+        "point": [
+          0,
+          0,
+          0.823
+        ]
+      }
+    },
+    "bin": {
+      "id": "bin",
+      "label": "垃圾桶",
+      "type": "props",
+      "file": "assets/props/bin.glb",
+      "triangles": 420,
+      "bounds": [
+        [
+          -0.371,
+          0.009,
+          -0.371
+        ],
+        [
+          0.371,
+          1.069,
+          0.371
+        ]
+      ],
+      "size": [
+        0.742,
+        1.06,
+        0.742
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.742,
+          1.06,
+          0.742
+        ]
+      },
+      "interaction": {
+        "action": "discard",
+        "point": [
+          0,
+          0,
+          0.891
+        ]
+      }
+    },
+    "mailbox": {
+      "id": "mailbox",
+      "label": "信箱",
+      "type": "props",
+      "file": "assets/props/mailbox.glb",
+      "triangles": 296,
+      "bounds": [
+        [
+          -0.2705,
+          0.0015,
+          -0.3705
+        ],
+        [
+          0.323,
+          1.7005,
+          0.4105
+        ]
+      ],
+      "size": [
+        0.5935,
+        1.699,
+        0.781
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.5935,
+          1.699,
+          0.781
+        ]
+      },
+      "interaction": {
+        "action": "mail",
+        "point": [
+          0,
+          0,
+          0.9305
+        ]
+      }
+    },
+    "hydrant": {
+      "id": "hydrant",
+      "label": "消防栓",
+      "type": "props",
+      "file": "assets/props/hydrant.glb",
+      "triangles": 332,
+      "bounds": [
+        [
+          -0.341,
+          0.0015,
+          -0.218
+        ],
+        [
+          0.341,
+          0.9158,
+          0.218
+        ]
+      ],
+      "size": [
+        0.682,
+        0.9143,
+        0.436
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.682,
+          0.9143,
+          0.436
+        ]
+      }
+    },
+    "stop": {
+      "id": "stop",
+      "label": "巴士站",
+      "type": "props",
+      "file": "assets/props/stop.glb",
+      "triangles": 764,
+      "bounds": [
+        [
+          -0.423,
+          0,
+          -0.136
+        ],
+        [
+          0.423,
+          2.735,
+          0.146
+        ]
+      ],
+      "size": [
+        0.846,
+        2.735,
+        0.282
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.846,
+          2.735,
+          0.282
+        ]
+      },
+      "interaction": {
+        "action": "wait",
+        "point": [
+          0,
+          0,
+          0.666
+        ]
+      }
+    },
+    "signal": {
+      "id": "signal",
+      "label": "信号灯",
+      "type": "props",
+      "file": "assets/props/signal.glb",
+      "triangles": 376,
+      "bounds": [
+        [
+          -0.215,
+          0,
+          -0.16
+        ],
+        [
+          0.215,
+          3.0165,
+          0.199
+        ]
+      ],
+      "size": [
+        0.43,
+        3.0165,
+        0.359
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.43,
+          3.0165,
+          0.359
+        ]
+      }
+    },
+    "arrow": {
+      "id": "arrow",
+      "label": "指路牌",
+      "type": "props",
+      "file": "assets/props/arrow.glb",
+      "triangles": 828,
+      "bounds": [
+        [
+          -0.756,
+          0,
+          -0.136
+        ],
+        [
+          0.756,
+          2.591,
+          0.153
+        ]
+      ],
+      "size": [
+        1.512,
+        2.591,
+        0.289
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          1.512,
+          2.591,
+          0.289
+        ]
+      }
+    },
+    "speed": {
+      "id": "speed",
+      "label": "限速牌",
+      "type": "props",
+      "file": "assets/props/speed.glb",
+      "triangles": 436,
+      "bounds": [
+        [
+          -0.423,
+          0,
+          -0.136
+        ],
+        [
+          0.423,
+          2.735,
+          0.136
+        ]
+      ],
+      "size": [
+        0.846,
+        2.735,
+        0.272
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.846,
+          2.735,
+          0.272
+        ]
+      }
+    },
+    "bollard": {
+      "id": "bollard",
+      "label": "路桩",
+      "type": "props",
+      "file": "assets/props/bollard.glb",
+      "triangles": 296,
+      "bounds": [
+        [
+          -0.102,
+          0,
+          -0.102
+        ],
+        [
+          0.102,
+          0.8688,
+          0.102
+        ]
+      ],
+      "size": [
+        0.204,
+        0.8688,
+        0.204
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.204,
+          0.8688,
+          0.204
+        ]
+      }
+    },
+    "parasol": {
+      "id": "parasol",
+      "label": "遮阳伞",
+      "type": "props",
+      "file": "assets/props/parasol.glb",
+      "triangles": 660,
+      "bounds": [
+        [
+          -1.3424,
+          0,
+          -1.3424
+        ],
+        [
+          1.3424,
+          2.8429,
+          1.3424
+        ]
+      ],
+      "size": [
+        2.6848,
+        2.8429,
+        2.6848
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          2.6848,
+          2.8429,
+          2.6848
+        ]
+      }
+    },
+    "table": {
+      "id": "table",
+      "label": "圆桌",
+      "type": "props",
+      "file": "assets/props/table.glb",
+      "triangles": 304,
+      "bounds": [
+        [
+          -0.648,
+          0.0005,
+          -0.648
+        ],
+        [
+          0.648,
+          0.8775,
+          0.648
+        ]
+      ],
+      "size": [
+        1.296,
+        0.877,
+        1.296
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          1.296,
+          0.877,
+          1.296
+        ]
+      },
+      "interaction": {
+        "action": "eat",
+        "point": [
+          0,
+          0,
+          1.1680000000000001
+        ]
+      }
+    },
+    "chair": {
+      "id": "chair",
+      "label": "椅子",
+      "type": "props",
+      "file": "assets/props/chair.glb",
+      "triangles": 840,
+      "bounds": [
+        [
+          -0.285,
+          0.0306,
+          -0.3465
+        ],
+        [
+          0.285,
+          1.0218,
+          0.303
+        ]
+      ],
+      "size": [
+        0.57,
+        0.9912,
+        0.6495
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.57,
+          0.9912,
+          0.6495
+        ]
+      },
+      "interaction": {
+        "action": "sit",
+        "point": [
+          0,
+          0,
+          0.823
+        ]
+      }
+    },
+    "menu": {
+      "id": "menu",
+      "label": "菜单牌",
+      "type": "props",
+      "file": "assets/props/menu.glb",
+      "triangles": 508,
+      "bounds": [
+        [
+          -0.474,
+          0.008,
+          -0.4515
+        ],
+        [
+          0.474,
+          1.335,
+          0.4537
+        ]
+      ],
+      "size": [
+        0.948,
+        1.327,
+        0.9052
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          0.948,
+          1.327,
+          0.9052
+        ]
+      },
+      "interaction": {
+        "action": "read",
+        "point": [
+          0,
+          0,
+          0.9737
+        ]
+      }
+    },
+    "planter": {
+      "id": "planter",
+      "label": "花箱",
+      "type": "props",
+      "file": "assets/props/planter.glb",
+      "triangles": 1482,
+      "bounds": [
+        [
+          -0.7985,
+          -0.001,
+          -0.3358
+        ],
+        [
+          0.7985,
+          0.9219,
+          0.3358
+        ]
+      ],
+      "size": [
+        1.597,
+        0.9229,
+        0.6716
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          1.597,
+          0.9229,
+          0.6716
+        ]
+      }
+    },
+    "fence": {
+      "id": "fence",
+      "label": "木栅栏",
+      "type": "props",
+      "file": "assets/props/fence.glb",
+      "triangles": 744,
+      "bounds": [
+        [
+          -1,
+          0.019,
+          -0.1295
+        ],
+        [
+          1,
+          1.0955,
+          0.1039
+        ]
+      ],
+      "size": [
+        2,
+        1.0765,
+        0.2334
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          2,
+          1.0765,
+          0.2334
+        ]
+      }
+    },
+    "rock": {
+      "id": "rock",
+      "label": "岩石",
+      "type": "props",
+      "file": "assets/props/rock.glb",
+      "triangles": 132,
+      "bounds": [
+        [
+          -0.4748,
+          -0.2832,
+          -0.389
+        ],
+        [
+          0.792,
+          0.6272,
+          0.389
+        ]
+      ],
+      "size": [
+        1.2668,
+        0.9104,
+        0.778
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "box": [
+          1.2668,
+          0.9104,
+          0.778
+        ]
+      }
+    },
+    "cover": {
+      "id": "cover",
+      "label": "井盖",
+      "type": "props",
+      "file": "assets/props/cover.glb",
+      "triangles": 212,
+      "bounds": [
+        [
+          -0.382,
+          0,
+          -0.382
+        ],
+        [
+          0.382,
+          0.0255,
+          0.382
+        ]
+      ],
+      "size": [
+        0.764,
+        0.0255,
+        0.764
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": null
+    },
+    "Leo": {
+      "id": "Leo",
+      "label": "Leo",
+      "type": "characters",
+      "file": "assets/characters/Leo.glb",
+      "triangles": 7648,
+      "bounds": [
+        [
+          -0.41,
+          0.003,
+          -0.3568
+        ],
+        [
+          0.41,
+          1.495,
+          0.34
+        ]
+      ],
+      "size": [
+        0.82,
+        1.492,
+        0.6968
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.3
+      },
+      "style": {
+        "head": 0,
+        "hair": 0,
+        "eyes": 0,
+        "mouth": 0,
+        "top": 0,
+        "bottom": 0,
+        "shoe": 0,
+        "extra": -1,
+        "skin": "ffcea5",
+        "hairColor": "6c392b",
+        "cloth": "447fc5"
+      },
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Wave"
+      ]
+    },
+    "Mia": {
+      "id": "Mia",
+      "label": "Mia",
+      "type": "characters",
+      "file": "assets/characters/Mia.glb",
+      "triangles": 8972,
+      "bounds": [
+        [
+          -0.4877,
+          0.003,
+          -0.3568
+        ],
+        [
+          0.4877,
+          1.495,
+          0.34
+        ]
+      ],
+      "size": [
+        0.9754,
+        1.492,
+        0.6968
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.3
+      },
+      "style": {
+        "head": 0,
+        "hair": 1,
+        "eyes": 0,
+        "mouth": 0,
+        "top": 1,
+        "bottom": 2,
+        "shoe": 1,
+        "extra": 0,
+        "skin": "f1ac78",
+        "hairColor": "b45636",
+        "cloth": "ffc441"
+      },
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Wave"
+      ]
+    },
+    "Kai": {
+      "id": "Kai",
+      "label": "Kai",
+      "type": "characters",
+      "file": "assets/characters/Kai.glb",
+      "triangles": 8984,
+      "bounds": [
+        [
+          -0.428,
+          0.003,
+          -0.397
+        ],
+        [
+          0.428,
+          1.647,
+          0.563
+        ]
+      ],
+      "size": [
+        0.856,
+        1.644,
+        0.96
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.3
+      },
+      "style": {
+        "head": 0,
+        "hair": 2,
+        "eyes": 0,
+        "mouth": 0,
+        "top": 2,
+        "bottom": 1,
+        "shoe": 2,
+        "extra": 1,
+        "skin": "bd7956",
+        "hairColor": "352a31",
+        "cloth": "478672"
+      },
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Wave"
+      ]
+    },
+    "Mochi": {
+      "id": "Mochi",
+      "label": "Mochi",
+      "type": "characters",
+      "file": "assets/characters/Mochi.glb",
+      "triangles": 6968,
+      "bounds": [
+        [
+          -0.39,
+          0.003,
+          -0.415
+        ],
+        [
+          0.39,
+          1.6136,
+          0.357
+        ]
+      ],
+      "size": [
+        0.78,
+        1.6106,
+        0.772
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.3
+      },
+      "style": {
+        "head": 1,
+        "hair": -1,
+        "eyes": 0,
+        "mouth": 0,
+        "top": 3,
+        "bottom": 3,
+        "shoe": 0,
+        "extra": 2,
+        "skin": "fff1d6",
+        "hairColor": "f4bc5b",
+        "cloth": "f98994"
+      },
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Wave"
+      ]
+    },
+    "Coco": {
+      "id": "Coco",
+      "label": "Coco",
+      "type": "characters",
+      "file": "assets/characters/Coco.glb",
+      "triangles": 7756,
+      "bounds": [
+        [
+          -0.4734,
+          0.003,
+          -0.415
+        ],
+        [
+          0.4734,
+          1.4624,
+          0.357
+        ]
+      ],
+      "size": [
+        0.9468,
+        1.4594,
+        0.772
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.3
+      },
+      "style": {
+        "head": 2,
+        "hair": -1,
+        "eyes": 0,
+        "mouth": 0,
+        "top": 4,
+        "bottom": 0,
+        "shoe": 1,
+        "extra": 3,
+        "skin": "d99154",
+        "hairColor": "8c5266",
+        "cloth": "f7b348"
+      },
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Wave"
+      ]
+    },
+    "Pip": {
+      "id": "Pip",
+      "label": "Pip",
+      "type": "characters",
+      "file": "assets/characters/Pip.glb",
+      "triangles": 7640,
+      "bounds": [
+        [
+          -0.361,
+          0.003,
+          -0.317
+        ],
+        [
+          0.361,
+          1.8024,
+          0.357
+        ]
+      ],
+      "size": [
+        0.722,
+        1.7994,
+        0.674
+      ],
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "collider": {
+        "radius": 0.3
+      },
+      "style": {
+        "head": 3,
+        "hair": -1,
+        "eyes": 0,
+        "mouth": 0,
+        "top": 5,
+        "bottom": 2,
+        "shoe": 2,
+        "extra": 4,
+        "skin": "fffaf0",
+        "hairColor": "45302c",
+        "cloth": "6ec6ae"
+      },
+      "animations": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Wave"
+      ]
+    }
+  }
+}

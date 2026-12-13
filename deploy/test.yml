@@ -1,0 +1,16 @@
+# Only used by checks/split.mjs, with its own database and random Compose project.
+services:
+  postgres:
+    ports: !override []
+  redis:
+    ports: !override []
+  api:
+    ports: !override ["127.0.0.1:19082:8000"]
+  game:
+    ports: !override ["127.0.0.1:19083:8001"]
+  play:
+    ports: !override ["127.0.0.1:19080:80"]
+  admin:
+    ports: !override ["127.0.0.1:19081:80"]
+  assets:
+    ports: !override ["127.0.0.1:19084:80"]

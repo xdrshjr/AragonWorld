@@ -1,0 +1,62 @@
+.accountBtn {
+  position: fixed;
+  top: 95px;
+  right: 24px;
+  z-index: 3;
+  max-width: 200px;
+  overflow: hidden;
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  background: #092f3c52;
+  display: grid;
+  place-items: center;
+  z-index: 6;
+}
+.accountBox {
+  position: relative;
+  padding: 26px;
+  width: min(355px, 92vw);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.accountBox h2 {
+  margin: 12px 0 19px;
+}
+.accountBox small {
+  letter-spacing: 2px;
+}
+.accountBox button {
+  width: 100%;
+  margin: 5px 0;
+}
+.accountBox .dismiss {
+  width: auto;
+  position: absolute;
+  right: 8px;
+  top: 3px;
+  font-size: 20px;
+}
+.accountBox input {
+  font: inherit;
+  display: block;
+  margin: 6px 0 16px;
+  padding: 12px;
+  background: white;
+  width: 100%;
+  border: 1px solid #cadfd8;
+  border-radius: 12px;
+  color: #214646;
+}
+.accountBox p {
+  color: #99332b;
+}
+@media (max-width: 760px) {
+  .accountBtn {
+    right: 10px;
+    top: 74px;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}

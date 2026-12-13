@@ -1,0 +1,112 @@
+{
+  "presets": {
+    "Leo": {
+      "head": 0,
+      "hair": 0,
+      "eyes": 0,
+      "mouth": 0,
+      "top": 0,
+      "bottom": 0,
+      "shoe": 0,
+      "extra": -1,
+      "skin": "ffcea5",
+      "hairColor": "6c392b",
+      "cloth": "447fc5"
+    },
+    "Mia": {
+      "head": 0,
+      "hair": 1,
+      "eyes": 0,
+      "mouth": 0,
+      "top": 1,
+      "bottom": 2,
+      "shoe": 1,
+      "extra": 0,
+      "skin": "f1ac78",
+      "hairColor": "b45636",
+      "cloth": "ffc441"
+    },
+    "Kai": {
+      "head": 0,
+      "hair": 2,
+      "eyes": 0,
+      "mouth": 0,
+      "top": 2,
+      "bottom": 1,
+      "shoe": 2,
+      "extra": 1,
+      "skin": "bd7956",
+      "hairColor": "352a31",
+      "cloth": "478672"
+    },
+    "Mochi": {
+      "head": 1,
+      "hair": -1,
+      "eyes": 0,
+      "mouth": 0,
+      "top": 3,
+      "bottom": 3,
+      "shoe": 0,
+      "extra": 2,
+      "skin": "fff1d6",
+      "hairColor": "f4bc5b",
+      "cloth": "f98994"
+    },
+    "Coco": {
+      "head": 2,
+      "hair": -1,
+      "eyes": 0,
+      "mouth": 0,
+      "top": 4,
+      "bottom": 0,
+      "shoe": 1,
+      "extra": 3,
+      "skin": "d99154",
+      "hairColor": "8c5266",
+      "cloth": "f7b348"
+    },
+    "Pip": {
+      "head": 3,
+      "hair": -1,
+      "eyes": 0,
+      "mouth": 0,
+      "top": 5,
+      "bottom": 2,
+      "shoe": 2,
+      "extra": 4,
+      "skin": "fffaf0",
+      "hairColor": "45302c",
+      "cloth": "6ec6ae"
+    }
+  },
+  "skins": [
+    "ffcea5",
+    "f1ac78",
+    "bd7956",
+    "814d3a"
+  ],
+  "colors": {
+    "head": [
+      "ffcea5",
+      "fff1d6",
+      "d99154",
+      "fffaf0"
+    ],
+    "hair": [
+      "6c392b",
+      "b45636",
+      "352a31",
+      "f4bc5b",
+      "8c5266",
+      "45302c"
+    ],
+    "top": [
+      "447fc5",
+      "ffc441",
+      "478672",
+      "f98994",
+      "f7b348",
+      "6ec6ae"
+    ]
+  }
+}
