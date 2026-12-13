@@ -1,0 +1,138 @@
+.journey .daybar button,
+.journey .daybar #deepseek {
+  padding-inline: 7px;
+  gap: 4px;
+  font-size: 12px;
+}
+.daybar #market {
+  background: #fce1a6;
+  color: #78451b;
+  position: relative;
+  max-width: 115px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.daybar #market[aria-expanded='true'] {
+  background: #ffcb72;
+}
+#market sup {
+  position: absolute;
+  right: -5px;
+  top: -4px;
+  background: #bc5028;
+  color: white;
+  padding: 2px 6px;
+  border-radius: 15px;
+}
+#market svg {
+  width: 18px;
+  height: 17px;
+}
+.marketBox {
+  font-size: 13px;
+}
+.marketBox .purse {
+  margin: 6px 0;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  background: #fce7bb;
+  color: #72421d;
+  border-radius: 16px;
+  gap: 6px;
+}
+.purse div {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.purse strong {
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.energyBar {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  grid-column: span 2;
+}
+.energyBar i {
+  border-radius: 5px;
+  background: #c389362d;
+  height: 5px;
+}
+.energyBar i.full {
+  background: #218875;
+}
+.marketLine,
+.marketTabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: space-between;
+}
+.marketLine + .marketLine {
+  margin-top: 6px;
+}
+.marketLine button:not(.active) {
+  background: #fffaec;
+}
+.marketLine b {
+  color: #97501d;
+}
+.marketBox .marketTabs {
+  margin: 9px 0 12px;
+  gap: 4px;
+}
+.marketTabs button {
+  flex: 1;
+  padding: 9px 6px;
+}
+.marketTabs button:not(.active) {
+  background: #e3ede3;
+}
+.marketBox button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.marketBox small {
+  font-size: 12px;
+  line-height: 1.6;
+  display: block;
+  letter-spacing: 0;
+  color: #4d6e62;
+  margin: 4px 0;
+}
+.marketBox .listing,
+.marketBox .offer {
+  margin: 8px 0;
+  border-radius: 14px;
+  background: #eaf3e6;
+  padding: 12px;
+}
+.marketBox .offer {
+  background: #ffe9bd;
+}
+.listing summary {
+  line-height: 1.6;
+}
+.listing code {
+  user-select: text;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.marketBox p.marketNote {
+  border-left: 3px solid #198a74;
+  padding: 5px 9px;
+  background: #fff6dc;
+}
+@media (max-width: 345px) {
+  .daybar #market svg,
+  .daybar #daybook span {
+    display: none;
+  }
+  .journey .daybar button {
+    padding-inline: 4px;
+  }
+}

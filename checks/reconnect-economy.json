@@ -1,0 +1,11 @@
+{
+  "world": "loopback SQLite",
+  "clients": 5,
+  "attempts": 500,
+  "verified_wallets": 500,
+  "within_10s": 500,
+  "p50_ms": 199.35,
+  "p95_ms": 339.8,
+  "max_ms": 409.5,
+  "max_position_delta_m": 0.328
+}

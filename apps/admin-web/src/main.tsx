@@ -12,6 +12,8 @@ import {
   UserOutlined,
   GlobalOutlined,
   CloudOutlined,
+  FlagOutlined,
+  WalletOutlined,
 } from '@ant-design/icons'
 import {
   me,
@@ -19,12 +21,16 @@ import {
   signOut,
   request,
   send,
+  systemResident,
   type Overview,
   type User,
   type Account,
   type Catalog,
 } from '../../../packages/protocol'
 import './admin.css'
+import { Npcs } from './Npcs'
+import { Agents } from './Agents'
+import { EconomyPanel } from './EconomyPanel'
 
 const tabs = [
   ['概览', AppstoreOutlined],
@@ -32,6 +38,11 @@ const tabs = [
   ['账号与角色', TeamOutlined],
   ['在线 Agent', RobotOutlined],
   ['操作记录', HistoryOutlined],
+  ['小镇日程', EnvironmentOutlined],
+  ['举报审核', FlagOutlined],
+  ['经济与订单', WalletOutlined],
+  ['全天托管', RobotOutlined],
+  ['NPC 管理', TeamOutlined],
 ] as const
 const date = (t: number) => new Date(t * 1000).toLocaleString('zh-CN', { hour12: false })
 const brand = (
@@ -203,7 +214,13 @@ function Presence({ rows }: { rows: Residents }) {
               <div className="person">
                 <strong>{name}</strong>
                 <span>
-                  {r.kind === 'agent' ? 'Agent' : '玩家'} · {r.id}
+                  {r.kind === 'agent' ? 'Agent' : '玩家'} · {r.id} {r.riding ? '· 悬浮板 ' : ''}
+                  {r.control === 'deepseek'
+                    ? '· DeepSeek'
+                    : r.kind === 'player' && r.control !== 'manual'
+                      ? '· 托管'
+                      : ''}{' '}
+                  {r.intent}
                 </span>
               </div>
             ),
@@ -238,8 +255,13 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
     const timer = setInterval(refresh, 2500)
     return () => clearInterval(timer)
   }, [])
-  const rows = data?.world.residents ?? [],
-    agents = rows.filter((r) => r.kind === 'agent')
+  const rows = [
+      ...(data?.world.residents ?? []),
+      ...(data?.world.life?.npcs ?? []).filter((n) => !n.paused).map(systemResident),
+    ],
+    agents = rows.filter(
+      (r) => r.kind === 'agent' || ['deepseek', 'remote', 'autonomous'].includes(r.control),
+    )
   async function toggle(u: Account) {
     try {
       await send('admin/accounts/' + u.id, { disabled: !u.disabled }, 'PUT')
@@ -247,6 +269,25 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
     } catch (e) {
       setError((e as Error).message)
     }
+  }
+  async function review(id: string, status: string) {
+    try {
+      await send('admin/reports/' + id, { status }, 'PUT')
+      await refresh()
+    } catch (e) {
+      setError((e as Error).message)
+    }
+  }
+  function identify(id: string) {
+    const character = data?.characters.find((c) => c.id === id)
+    const account = data?.accounts.find((a) => a.id === character?.owner)
+    return (
+      <div>
+        {character?.name ?? '—'} · #{id.slice(0, 6)}
+        <br />
+        <small>{account?.username}</small>
+      </div>
+    )
   }
   return (
     <div className="layout">
@@ -268,7 +309,7 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
       <main className="board">
         <header>
           <div>
-            <small>管理中心　 /　 V0.2</small>
+            <small>管理中心　 /　 V0.9.1</small>
             <h1>{tabs[tab][0]}</h1>
           </div>
           <div className="row">
@@ -362,6 +403,130 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
               </article>
             )}
             {tab === 3 && <Presence rows={agents} />}
+            {tab === 5 && (
+              <>
+                <article>
+                  <h3>
+                    海风镇　{data.world.life?.time ?? '—'}　
+                    <Tag color={data.world.deepseek ? 'blue' : 'default'}>
+                      {data.world.deepseek ? 'DeepSeek 已配置' : 'DeepSeek 未配置'}
+                    </Tag>
+                  </h3>
+                  {data.world.life?.shops.map((s) => (
+                    <Tag key={s.id} color={s.open ? 'green' : 'default'}>
+                      {s.name} · {s.open ? '营业中' : '打烊'}　{s.hours}
+                    </Tag>
+                  ))}
+                  <Table
+                    rowKey="id"
+                    size="small"
+                    pagination={false}
+                    dataSource={data.world.life?.npcs ?? []}
+                    columns={[
+                      { title: '居民', dataIndex: 'name' },
+                      { title: '日程', dataIndex: 'status' },
+                      {
+                        title: '地点',
+                        render: (_, n) => (n.action === 'Walk' ? '前往' : '') + n.where,
+                      },
+                      { title: '坐标', render: (_, n) => n.x.toFixed(1) + ' / ' + n.z.toFixed(1) },
+                    ]}
+                  />
+                </article>
+                <article style={{ marginTop: 16 }}>
+                  <h3>近期居民对话与模型动作</h3>
+                  <Table
+                    rowKey="id"
+                    size="small"
+                    dataSource={data.events}
+                    columns={[
+                      { title: '时间', dataIndex: 'created', render: (v) => date(v / 1000) },
+                      {
+                        title: '角色',
+                        render: (_, e) =>
+                          data.characters.find((c) => c.id === e.character)?.name ?? '—',
+                      },
+                      { title: '事件', dataIndex: 'event' },
+                      { title: '变化', dataIndex: 'detail' },
+                    ]}
+                  />
+                </article>
+              </>
+            )}
+            {tab === 6 && (
+              <article>
+                <h3>角色举报 · 待审核优先，最多 100 条</h3>
+                <p>
+                  仅展示举报人提交的说明。审核结论会保留处理人和时间，如需停用账号，请到「账号与角色」操作。
+                </p>
+                <Table
+                  rowKey="id"
+                  scroll={{ x: 860 }}
+                  dataSource={data.reports ?? []}
+                  columns={[
+                    { title: '提交时间', dataIndex: 'created', render: date },
+                    { title: '举报人', dataIndex: 'reporter', render: identify },
+                    {
+                      title: '被举报角色',
+                      render: (_, r) => (
+                        <>
+                          {identify(r.target)}
+                          <Tag>
+                            {(
+                              {
+                                agent: '独立 Agent',
+                                player: '玩家',
+                                offline: '离线',
+                                waiting: '等待托管',
+                              } as Record<string, string>
+                            )[r.kind] ?? 'Agent 托管'}
+                          </Tag>
+                        </>
+                      ),
+                    },
+                    {
+                      title: '说明',
+                      dataIndex: 'reason',
+                      width: '27%',
+                      render: (v) => <span style={{ overflowWrap: 'anywhere' }}>{v}</span>,
+                    },
+                    {
+                      title: '审核状态',
+                      render: (_, r) =>
+                        r.reviewed ? (
+                          <>
+                            <Tag color="green">{r.status}</Tag>
+                            {r.reviewer}
+                            <br />
+                            {date(r.reviewed)}
+                          </>
+                        ) : (
+                          <Tag color="gold">待审核</Tag>
+                        ),
+                    },
+                    {
+                      title: '操作',
+                      render: (_, r) =>
+                        !r.reviewed &&
+                        ['已处理', '未采纳'].map((status) => (
+                          <Popconfirm
+                            key={status}
+                            title={'确认将举报标为「' + status + '」？'}
+                            okText="确定"
+                            cancelText="取消"
+                            onConfirm={() => review(r.id, status)}
+                          >
+                            <Button>{status}</Button>
+                          </Popconfirm>
+                        )),
+                    },
+                  ]}
+                />
+              </article>
+            )}
+            {tab === 8 && <Agents />}
+            {tab === 9 && <Npcs settings={() => setTab(8)} />}
+            {tab === 7 && <EconomyPanel data={data} />}
             {tab === 4 && (
               <article>
                 <h3>最近 50 条账号操作</h3>

@@ -5,6 +5,8 @@ import {
   type Instance,
   type Style,
   type Stats,
+  type Citizen,
+  type HomeView,
 } from '../../../packages/protocol'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 type Hooks = {
@@ -20,7 +22,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
 import { createAvatar } from './avatar.js'
-import { createResidents } from './residents.js'
+import { createResidents, nameplate } from './residents.js'
 
 export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks: Hooks) {
   const { manifest, styles, map } = catalog
@@ -54,6 +56,67 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     display = new T.Group(),
     cast = new T.Group()
   scene.add(world, display, cast)
+  const apartment = new T.Group()
+  scene.add(apartment)
+  apartment.visible = false
+  let owner: string | null = null
+  let revision = -1
+  const walls: Record<string, T.Object3D> = {}
+  const furniture: Record<string, T.Mesh> = {}
+  const eye = new T.Vector3(),
+    forward = new T.Vector3(),
+    sight = new T.Ray()
+  const boxBounds = new T.Box3()
+  function room(view?: HomeView) {
+    const next = view?.owner ?? null
+    const changed = owner !== next
+    if (changed) {
+      owner = next
+      revision = -1
+      cached = false
+      controls.enablePan = !owner
+      controls.maxPolarAngle = owner ? 1.18 : 1.515
+      controls.minZoom = owner ? 0.72 : 0.25
+      controls.maxZoom = owner ? 2.5 : 16
+      renderer.shadowMap.autoUpdate = true
+      apartment.visible = !!owner
+      world.visible = mode === 'town' && !owner
+      for (const m of mixers) m.root.visible = !owner
+      scene.background = new T.Color(owner ? 0x8ac5be : 0xc4e4db)
+      sunPhase = -1
+    }
+    if (owner && view?.layout && revision !== view.revision) {
+      revision = view.revision
+      for (const [key, m] of Object.entries(furniture)) {
+        const spec = view.layout[key]
+        m.visible = !!spec
+        if (spec) {
+          m.position.set(spec[0], 0.031, spec[1])
+          m.rotation.y = (spec[2] * Math.PI) / 2
+          m.updateMatrixWorld()
+        }
+      }
+    }
+    return changed
+  }
+  function cutaway() {
+    if (!owner || !live.local) return
+    camera.getWorldDirection(forward).negate()
+    walls.Back.visible = forward.z > -0.03
+    walls.East.visible = forward.x < 0.03
+    walls.West.visible = forward.x > -0.03
+    eye.copy(live.local.position)
+    eye.y += 1.08
+    sight.set(eye, forward)
+    for (const mesh of Object.values(furniture)) {
+      if (!mesh.visible) continue
+      boxBounds.setFromObject(mesh)
+      const mat = mesh.material as T.MeshStandardMaterial
+      const fade = sight.intersectsBox(boxBounds)
+      mat.opacity = fade ? 0.23 : 1
+      mat.depthWrite = !fade
+    }
+  }
 
   const sheet = hooks.sheet
   let mode = 'town',
@@ -65,7 +128,77 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     clip = 'Idle',
     item = 'cafe',
     category = 'buildings'
-  const mixers: { root: T.Group; x: number; mixer: T.AnimationMixer; walkRadius?: number }[] = []
+  const mixers: {
+    root: T.Group
+    id: string
+    x: number
+    z: number
+    y: number
+    angle: number
+    action: string
+    mixer: T.AnimationMixer
+    walkRadius?: number
+    target?: Citizen
+    bubble?: T.Sprite
+  }[] = []
+  let sunPhase = -1
+  function citizens(
+    rows: Citizen[],
+    clock = '12:00',
+    messages: import('../../../packages/protocol').Message[] = [],
+  ) {
+    const [h, m] = (owner ? '12:00' : clock).split(':').map(Number)
+    const daylight =
+      Math.round(
+        20 * T.MathUtils.clamp(Math.min((h + m / 60 - 5) / 3, (21 - h - m / 60) / 3), 0, 1),
+      ) / 20
+    if (daylight !== sunPhase) {
+      sunPhase = daylight
+      sky.intensity = 1.18 + 0.73 * daylight
+      sun.intensity = 0.73 + 1.3 * daylight
+      sun.color.setHex(0xa6bfee).lerp(new T.Color(0xfff0d6), daylight)
+      sky.color.setHex(0xc4d4ff).lerp(new T.Color(0xfff8ed), daylight)
+      cached = false
+    }
+    for (const m of mixers) {
+      const next = rows.find((n) => n.id === m.id)
+      m.root.visible = !owner && !next?.indoor
+      if (next && !m.target) m.root.position.set(next.x, next.y, next.z)
+      if (!next) {
+        m.root.position.set(m.x, m.y, m.z)
+        m.root.rotation.y = m.angle
+      }
+      const line = messages.filter((v) => v.uid === 'npc:' + m.id && v.bubble).at(-1)
+      if (m.bubble?.userData.id !== line?.id) {
+        if (m.bubble) {
+          m.root.remove(m.bubble)
+          m.bubble.material.map?.dispose()
+          m.bubble.material.dispose()
+          m.bubble = undefined
+        }
+        if (line && next) {
+          m.bubble = nameplate(
+            {
+              name: next.name,
+              kind: 'agent',
+              control: 'autonomous',
+              style: styles.presets[m.id as keyof typeof styles.presets],
+            },
+            false,
+            line.text,
+          )
+          m.bubble.userData.id = line.id
+          m.root.add(m.bubble)
+        }
+      }
+      m.target = next
+      const clip = next?.action ?? (m.walkRadius ? 'Walk' : 'Idle')
+      if (clip !== m.action) {
+        m.action = clip
+        play(m.mixer, m.id, clip)
+      }
+    }
+  }
   let loaded = 0
   const flat = new T.PlaneGeometry(1, 1)
   const shadowTexture = (() => {
@@ -101,6 +234,8 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     camera.top = height / 2
     camera.bottom = -height / 2
     camera.clearViewOffset()
+    if (owner && innerWidth > 980)
+      camera.setViewOffset(innerWidth, innerHeight, -140, 0, innerWidth, innerHeight)
     if (mode !== 'town' && !sheet) {
       if (innerWidth > 760)
         camera.setViewOffset(innerWidth, innerHeight, -147, 0, innerWidth, innerHeight)
@@ -135,7 +270,9 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     resize()
   }
   function home() {
-    if (mode === 'town' && live?.local) {
+    if (mode === 'town' && owner) {
+      frame([0, 0.85, 0], [0.45, 0.91, 1], Math.max(10.45, (13.4 * innerHeight) / innerWidth), 12)
+    } else if (mode === 'town' && live?.local) {
       const { x, z } = live.local.position
       frame([x, 1.12, z], [0.41, 0.695, 1], innerWidth <= 760 ? 15.5 : 11.8, 41)
     } else if (mode === 'town')
@@ -179,13 +316,21 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     instance.receiveShadow = true
     group.add(instance)
   }
+  const active = new WeakMap<T.AnimationMixer, T.AnimationAction>()
   function play(mixer: T.AnimationMixer, id: string, actionName: string) {
-    mixer.stopAllAction()
     const animation = T.AnimationClip.findByName(files[id].animations, actionName)
     if (!animation) return
     const action = mixer.clipAction(animation)
     if (actionName === 'Wave') action.setLoop(T.LoopOnce, 1)
-    action.reset().play()
+    const previous = active.get(mixer)
+    if (previous && previous !== action && mixer !== preview?.mixer) {
+      previous.fadeOut(0.15)
+      action.reset().fadeIn(0.15).play()
+    } else {
+      mixer.stopAllAction()
+      action.reset().play()
+    }
+    active.set(mixer, action)
   }
   function town(instances: Instance[]) {
     block(60.44, 0.987, 50.44, -0.587, 0xd79b6b)
@@ -219,7 +364,17 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
         contact(root, 0, 0, 0, 0.88, 0.69)
         const mixer = new T.AnimationMixer(character)
         play(mixer, id, walkRadius ? 'Walk' : 'Idle')
-        mixers.push({ root, x, mixer, walkRadius })
+        mixers.push({
+          root,
+          id,
+          x,
+          y,
+          z,
+          angle: root.rotation.y,
+          action: walkRadius ? 'Walk' : 'Idle',
+          mixer,
+          walkRadius,
+        })
       } else {
         src.updateMatrixWorld(true)
         src.traverse((m) => {
@@ -364,7 +519,7 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
   renderer.info.autoReset = false
   function draw() {
     renderer.info.reset()
-    if (mode !== 'town' || sheet || performance.now() - changed < 180) {
+    if (owner || mode !== 'town' || sheet || performance.now() - changed < 180) {
       renderer.render(scene, camera)
       return
     }
@@ -400,9 +555,16 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     last = t
     time += dt
     if (mode === 'town')
-      for (const { root, x, mixer, walkRadius: r } of mixers) {
+      for (const { root, x, mixer, walkRadius: r, target } of mixers) {
         mixer.update(dt)
-        if (r) {
+        if (target) {
+          const f = 1 - Math.exp(-15 * dt)
+          root.position.x += (target.x - root.position.x) * f
+          root.position.y += (target.y - root.position.y) * f
+          root.position.z += (target.z - root.position.z) * f
+          const angle = target.yaw - root.rotation.y
+          root.rotation.y += Math.atan2(Math.sin(angle), Math.cos(angle)) * f
+        } else if (r) {
           const f = ((time * 1.17) / r + 1) % 4
           root.position.x = x + r * (1 - Math.abs(f - 2))
           root.rotation.y =
@@ -414,6 +576,7 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     controls.update()
     if (mode === 'town' && live.local) {
       camera.updateMatrixWorld()
+      cutaway()
       live.labels()
     }
     draw()
@@ -435,6 +598,42 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     frameId = requestAnimationFrame(loop)
   }
 
+  function point(move: (x: number, z: number) => void) {
+    const ray = new T.Raycaster(),
+      plane = new T.Plane(new T.Vector3(0, 1, 0), -0.112)
+    let tap: PointerEvent | undefined
+    const down = (event: PointerEvent) => {
+      tap = event.isPrimary && event.button === 0 ? event : undefined
+    }
+    const drag = (event: PointerEvent) => {
+      if (tap && Math.hypot(tap.clientX - event.clientX, tap.clientY - event.clientY) > 6)
+        tap = undefined
+    }
+    const up = (event: PointerEvent) => {
+      drag(event)
+      if (tap?.pointerId !== event.pointerId) return
+      tap = undefined
+      const rect = canvas.getBoundingClientRect()
+      ray.setFromCamera(
+        new T.Vector2(
+          (2 * (event.clientX - rect.left)) / rect.width - 1,
+          1 - (2 * (event.clientY - rect.top)) / rect.height,
+        ),
+        camera,
+      )
+      plane.constant = owner ? -0.055 : -0.112
+      const dest = ray.ray.intersectPlane(plane, new T.Vector3())
+      if (dest) move(dest.x, dest.z)
+    }
+    canvas.addEventListener('pointerdown', down)
+    canvas.addEventListener('pointermove', drag)
+    canvas.addEventListener('pointerup', up)
+    return () => {
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('pointermove', drag)
+      canvas.removeEventListener('pointerup', up)
+    }
+  }
   function zoom(factor: number) {
     cached = false
     camera.zoom = T.MathUtils.clamp(camera.zoom * factor, 0.25, 16)
@@ -468,7 +667,11 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
   }
   async function init() {
     const loader = new GLTFLoader()
-    const entries = [...Object.values(assets), { id: 'Wardrobe', file: manifest.wardrobe }]
+    const entries = [
+      ...Object.values(assets),
+      { id: 'Wardrobe', file: manifest.wardrobe },
+      { id: 'Harbor', file: 'assets/interior/harbor.glb' },
+    ]
     await Promise.all(
       entries.map(async ({ id, file }) => {
         const glb = await loader.loadAsync(new URL('/' + file, endpoints.assets).href)
@@ -500,7 +703,18 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
           if (!disposed) hooks.finished()
         })
     })
-    live = createResidents(cast, make, play, controls, camera)
+    const kit = files.Harbor.scene
+    for (const m of [...kit.children]) {
+      if (m.name === 'board') continue
+      apartment.add(m)
+      if (['Back', 'West', 'East'].includes(m.name)) walls[m.name] = m
+      else if (m.name !== 'Floor' && m instanceof T.Mesh) {
+        m.material = m.material.clone()
+        m.material.transparent = true
+        furniture[m.name] = m
+      }
+    }
+    live = createResidents(cast, make, play, controls, camera, kit.getObjectByName('board')!)
     change('town')
     if (sheet) gallery(sheet)
     ready = true
@@ -515,6 +729,7 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     look,
     home,
     zoom,
+    point,
     frame,
     controls,
     results,
@@ -523,6 +738,9 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     scene,
     display,
     mixers,
+    presets: styles.presets,
+    citizens,
+    room,
     get models() {
       return preview?.models
     },
@@ -533,7 +751,7 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
       return live
     },
     get state() {
-      return { ready, mode, clip, currentId, outfit, item, loaded }
+      return { ready, mode, clip, currentId, outfit, item, loaded, indoor: !!owner, revision }
     },
   }
 }

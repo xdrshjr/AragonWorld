@@ -1,5 +1,6 @@
 """Account data, legacy profiles, and atomic game admissions (SQLite / PostgreSQL)."""
 
+import json
 from hashlib import sha256
 from pathlib import Path
 import secrets
@@ -41,6 +42,117 @@ characters = sa.Table(
     C("payload", sa.Text, nullable=False),
     C("x", sa.Float),
     C("z", sa.Float),
+    C("created", sa.BigInteger, nullable=False),
+)
+homes = sa.Table(
+    "bay_homes",
+    metadata,
+    C("owner", sa.ForeignKey("bay_characters.id"), primary_key=True),
+    C("revision", sa.Integer, nullable=False),
+    C("layout", sa.JSON, nullable=False),
+)
+wallets = sa.Table(
+    "bay_wallets",
+    metadata,
+    C("character", sa.ForeignKey("bay_characters.id"), primary_key=True),
+    C("coins", sa.Integer, nullable=False, default=0),
+    C("energy", sa.Integer, nullable=False, default=0),
+    C("bag", sa.JSON, nullable=False, default=dict),
+    C("job", sa.JSON),
+    C("day", sa.Integer, nullable=False, default=0),
+    C("completed", sa.Integer, nullable=False, default=0),
+    sa.CheckConstraint("coins >= 0 AND energy BETWEEN 0 AND 12"),
+)
+stock = sa.Table(
+    "bay_stock",
+    metadata,
+    C("day", sa.Integer, primary_key=True),
+    C("item", sa.String, primary_key=True),
+    C("remaining", sa.Integer, nullable=False),
+    sa.CheckConstraint("remaining >= 0"),
+)
+entries = sa.Table(
+    "bay_transactions",
+    metadata,
+    C("id", sa.Integer, primary_key=True),
+    C("order_id", sa.String, nullable=False, index=True),
+    C("character", sa.ForeignKey("bay_characters.id"), nullable=False),
+    C("kind", sa.String, nullable=False),
+    C("request", sa.String, nullable=False),
+    C("payload", sa.String, nullable=False),
+    C("action", sa.String, nullable=False),
+    C("created", sa.BigInteger, nullable=False, index=True),
+    C("ok", sa.Boolean, nullable=False),
+    C("result", sa.String, nullable=False),
+    C("amount", sa.Integer, nullable=False),
+    C("balance", sa.Integer, nullable=False),
+    C("item", sa.String),
+    C("quantity", sa.Integer, nullable=False),
+    C("energy", sa.Integer, nullable=False),
+    sa.UniqueConstraint("character", "request"),
+    sa.Index("bay_book", "character", "id"),
+)
+relations = sa.Table(
+    "bay_relations",
+    metadata,
+    C("sender", sa.ForeignKey("bay_characters.id"), primary_key=True),
+    C("recipient", sa.ForeignKey("bay_characters.id"), primary_key=True, index=True),
+    C("kind", sa.String, nullable=False),
+    C("status", sa.String, nullable=False),
+)
+letters = sa.Table(
+    "bay_letters",
+    metadata,
+    C("id", sa.Integer, primary_key=True),
+    C("sender", sa.ForeignKey("bay_characters.id"), nullable=False),
+    C("recipient", sa.ForeignKey("bay_characters.id"), nullable=False),
+    C("kind", sa.String, nullable=False),
+    C("created", sa.BigInteger, nullable=False),
+    C("body", sa.Text, nullable=False),
+    C("unread", sa.Boolean, nullable=False, default=True),
+    sa.Index("bay_letters_pair", "recipient", "sender", "id"),
+)
+reports = sa.Table(
+    "bay_reports",
+    metadata,
+    C("id", sa.String, primary_key=True),
+    C("reporter", sa.ForeignKey("bay_characters.id"), nullable=False),
+    C("target", sa.ForeignKey("bay_characters.id"), nullable=False),
+    C("kind", sa.String, nullable=False),
+    C("created", sa.BigInteger, nullable=False),
+    C("reason", sa.Text, nullable=False),
+    C("status", sa.String, nullable=False, default="待审核"),
+    C("reviewer", sa.String),
+    C("reviewed", sa.BigInteger),
+    sa.Index("bay_report_queue", "status", "created"),
+)
+journals = sa.Table(
+    "bay_journals",
+    metadata,
+    C("character", sa.ForeignKey("bay_characters.id"), primary_key=True),
+    C("entries", sa.Text, nullable=False),
+)
+life_events = sa.Table(
+    "bay_life_events",
+    metadata,
+    C("id", sa.String, primary_key=True),
+    C("character", sa.ForeignKey("bay_characters.id"), nullable=False),
+    C("created", sa.BigInteger, nullable=False, index=True),
+    C("event", sa.String, nullable=False),
+    C("detail", sa.Text, nullable=False),
+)
+checkpoints = sa.Table(
+    "bay_checkpoints",
+    metadata,
+    C("character", sa.ForeignKey("bay_characters.id"), primary_key=True),
+    C("payload", sa.Text, nullable=False),
+)
+rewards = sa.Table(
+    "bay_rewards",
+    metadata,
+    C("character", sa.ForeignKey("bay_characters.id"), primary_key=True),
+    C("task", sa.String, primary_key=True),
+    C("place", sa.String, nullable=False),
     C("created", sa.BigInteger, nullable=False),
 )
 sessions = sa.Table(
@@ -90,6 +202,9 @@ def visible(row):
     return {k: row[k] for k in ("id", "username", "admin", "disabled", "created")}
 
 
+SYSTEM_OWNER = "system:town"
+
+
 class ProfileStore:
     def __init__(self, path, *, initialize=True):
         if isinstance(path, Path) or "://" not in str(path):
@@ -100,6 +215,110 @@ class ProfileStore:
         self.engine = sa.create_engine(url, pool_pre_ping=True)
         if initialize:
             metadata.create_all(self.engine)
+            from .agency_store import initialize
+
+            initialize(self.engine)
+
+    def load_home(self, key):
+        with self.engine.connect() as c:
+            row = c.execute(sa.select(homes).where(homes.c.owner == key)).first()
+            return (row.revision, row.layout) if row else (0, None)
+
+    def save_home(self, key, revision, layout):
+        with self.engine.begin() as c:
+            if not revision:
+                from sqlalchemy.dialects.postgresql import insert as pg_insert
+                from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
+                insert = (
+                    sqlite_insert if self.engine.dialect.name == "sqlite" else pg_insert
+                )
+                statement = (
+                    insert(homes)
+                    .values(owner=key, revision=1, layout=layout)
+                    .on_conflict_do_nothing(index_elements=["owner"])
+                )
+            else:
+                statement = (
+                    homes.update()
+                    .where(homes.c.owner == key, homes.c.revision == revision)
+                    .values(revision=revision + 1, layout=layout)
+                )
+            # psycopg may report -1 for a successful INSERT ON CONFLICT.
+            return c.scalar(statement.returning(homes.c.revision)) == revision + 1
+
+    def load_progress(self, character):
+        with self.engine.connect() as c:
+            row = c.execute(
+                sa.select(
+                    characters.c.x,
+                    characters.c.z,
+                    checkpoints.c.payload,
+                    journals.c.entries,
+                )
+                .outerjoin(checkpoints, checkpoints.c.character == characters.c.id)
+                .outerjoin(journals, journals.c.character == characters.c.id)
+                .where(characters.c.id == character)
+            ).one()
+            stamps = c.scalar(
+                sa.select(sa.func.count())
+                .select_from(rewards)
+                .where(rewards.c.character == character)
+            )
+            return dict(
+                x=row.x,
+                z=row.z,
+                history=json.loads(row.entries or "[]"),
+                stamps=stamps,
+                **json.loads(row.payload or "{}"),
+            )
+
+    def save_progress(self, records):
+        """Commit both sides of an outing and its ledger entries as a unit."""
+        from sqlalchemy.dialects.postgresql import insert as pg_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
+        insert = sqlite_insert if self.engine.dialect.name == "sqlite" else pg_insert
+        balances = {}
+        with self.engine.begin() as c:
+            for character, record in records.items():
+                for event in record.get("events", []):
+                    c.execute(
+                        insert(life_events)
+                        .values(character=character, **event)
+                        .on_conflict_do_nothing(index_elements=["id"])
+                    )
+                c.execute(
+                    characters.update()
+                    .where(characters.c.id == character)
+                    .values(x=record["x"], z=record["z"])
+                )
+                for table, key, value in (
+                    (checkpoints, "payload", record["state"]),
+                    (journals, "entries", record["history"]),
+                ):
+                    data = {
+                        key: json.dumps(
+                            value, ensure_ascii=False, separators=(",", ":")
+                        )
+                    }
+                    c.execute(
+                        insert(table)
+                        .values(character=character, **data)
+                        .on_conflict_do_update(index_elements=["character"], set_=data)
+                    )
+                if record["award"]:
+                    c.execute(
+                        insert(rewards)
+                        .values(character=character, **record["award"])
+                        .on_conflict_do_nothing(index_elements=["character", "task"])
+                    )
+                    balances[character] = c.scalar(
+                        sa.select(sa.func.count())
+                        .select_from(rewards)
+                        .where(rewards.c.character == character)
+                    )
+        return balances
 
     def get(self, owner):
         with self.engine.connect() as c:
@@ -304,18 +523,14 @@ class ProfileStore:
                 )
             )
 
-    def position(self, character, x, z):
-        with self.engine.begin() as c:
-            c.execute(
-                characters.update().where(characters.c.id == character).values(x=x, z=z)
-            )
-
     def dashboard(self):
         with self.engine.connect() as c:
             accounts = [
                 visible(r)
                 for r in c.execute(
-                    sa.select(users).order_by(users.c.created.desc())
+                    sa.select(users)
+                    .where(users.c.id != SYSTEM_OWNER)
+                    .order_by(users.c.created.desc())
                 ).mappings()
             ]
             avatars = [
@@ -324,7 +539,9 @@ class ProfileStore:
                     owner=r.owner,
                     name=Profile.model_validate_json(r.payload).name,
                 )
-                for r in c.execute(sa.select(characters)).mappings()
+                for r in c.execute(
+                    sa.select(characters).where(characters.c.owner != SYSTEM_OWNER)
+                ).mappings()
             ]
             logs = [
                 dict(r)
@@ -332,7 +549,42 @@ class ProfileStore:
                     sa.select(audit).order_by(audit.c.created.desc()).limit(50)
                 ).mappings()
             ]
-            return dict(accounts=accounts, characters=avatars, logs=logs)
+            events = [
+                dict(r)
+                for r in c.execute(
+                    sa.select(life_events)
+                    .order_by(life_events.c.created.desc())
+                    .limit(50)
+                ).mappings()
+            ]
+            queue = [
+                dict(r)
+                for r in c.execute(
+                    sa.select(reports)
+                    .order_by(
+                        (reports.c.status == "待审核").desc(), reports.c.created.desc()
+                    )
+                    .limit(100)
+                ).mappings()
+            ]
+            return dict(
+                accounts=accounts,
+                characters=avatars,
+                logs=logs,
+                events=events,
+                reports=queue,
+            )
+
+    def review(self, admin, report_id, status):
+        with self.engine.begin() as c:
+            result = c.execute(
+                reports.update()
+                .where(reports.c.id == report_id, reports.c.status == "待审核")
+                .values(status=status, reviewer=admin["username"], reviewed=now())
+            )
+            if result.rowcount != 1:
+                raise HTTPException(409, "举报不存在或已处理")
+            return {"status": status}
 
     def status(self, admin, target, disabled):
         with self.engine.begin() as c:
@@ -341,7 +593,7 @@ class ProfileStore:
                 .mappings()
                 .first()
             )
-            if not person:
+            if not person or target == SYSTEM_OWNER:
                 raise HTTPException(404, "找不到用户")
             if person.admin:
                 raise HTTPException(403, "不能修改管理员状态")

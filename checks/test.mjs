@@ -21,7 +21,7 @@ for(const tile of tiles.filter(t=>assets[t.id].surface==='road'))for(const dir o
 const {browser,page,visit,errors}=await open(1920,1080)
 try{
  await visit()
- assert.equal(await page.evaluate(()=>bay.state.loaded),48)
+ assert.equal(await page.evaluate(()=>bay.state.loaded),49)
  await page.evaluate(async()=>{
    bay.results.splice(0)
    while(bay.results.length<7)await new Promise(requestAnimationFrame)

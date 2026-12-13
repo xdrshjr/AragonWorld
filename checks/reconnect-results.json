@@ -1,0 +1,10 @@
+{
+  "world": "loopback SQLite",
+  "clients": 5,
+  "attempts": 500,
+  "within_10s": 500,
+  "p50_ms": 188.3,
+  "p95_ms": 306.1,
+  "max_ms": 444.3,
+  "max_position_delta_m": 0.26
+}

@@ -1,0 +1,79 @@
+.npc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.npc-board .row,
+.npc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.npc-board h3,
+.npc-edit h3 {
+  margin: 0;
+}
+.npc-board .ant-tag {
+  margin: 0;
+}
+.npc-tools {
+  margin-top: 16px;
+}
+.npc-tools .ant-select {
+  min-width: 154px;
+}
+.npc-grid b {
+  font-size: 16px;
+}
+.npc-focus {
+  border-radius: 12px;
+  background: #eff8f6;
+  padding: 14px;
+  min-height: 56px;
+  overflow-wrap: anywhere;
+}
+.npc-focus small {
+  display: block;
+  margin-top: 6px;
+}
+.npc-board small,
+.npc-edit small,
+.npc-grid dt {
+  color: #58767a;
+  font-size: 13px;
+}
+.npc-grid dl > div {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+  gap: 4px;
+}
+.npc-grid dd {
+  margin: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.npc-edit {
+  display: grid;
+  gap: 18px;
+}
+.npc-edit label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.npc-edit .ant-select,
+.npc-edit .ant-input-number {
+  width: 100%;
+}
+.npc-pair {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.npc-edit .ant-timeline {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}

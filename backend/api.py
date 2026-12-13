@@ -8,8 +8,11 @@ import os
 import secrets
 import json
 
-from .models import Profile, TicketRequest, StatusChange, Credentials
+from .models import Profile, TicketRequest, StatusChange, Credentials, ReportDecision
 from .store import ProfileStore, lifetime
+from .ledger import overview
+from . import agency_store as agency, npcs
+from typing import Literal
 from .common import Presence, application, catalog, database
 
 router = APIRouter(prefix="/api")
@@ -78,7 +81,7 @@ def health(req: Request):
         "status": "ok",
         "online": len(state["residents"]),
         "world_available": bool(state["at"]),
-        "version": "0.2.0",
+        "version": "0.9.1",
     }
 
 
@@ -181,14 +184,103 @@ def ticket(req: Request, body: TicketRequest, user=Depends(auth)):
     return req.app.state.store.issue(user, token(req), body)
 
 
+@router.get("/admin/economy")
+def economy(req: Request, order: str = "", user=Depends(admin)):
+    return overview(req.app.state.store.engine, order)
+
+
 @router.get("/admin/overview")
 def dashboard(req: Request, user=Depends(admin)):
     return {**req.app.state.store.dashboard(), "world": live(req)}
 
 
+@router.put("/admin/reports/{report_id}")
+def review(req: Request, report_id: str, change: ReportDecision, user=Depends(admin)):
+    return req.app.state.store.review(user, report_id, change.status)
+
+
 @router.put("/admin/accounts/{account_id}")
 def status(req: Request, account_id: str, change: StatusChange, user=Depends(admin)):
     return req.app.state.store.status(user, account_id, change.disabled)
+
+
+def owned(character_id: str, user=Depends(auth)):
+    if not any(row["character_id"] == character_id for row in user["characters"]):
+        raise HTTPException(404, "角色不存在")
+    return character_id
+
+
+@router.get("/characters/{character_id}/{section}")
+def agent_info(
+    req: Request,
+    section: Literal["agent", "memories", "relationships", "life-report"],
+    q: str = "",
+    offset: int = 0,
+    k=Depends(owned),
+):
+    return agency.report(req.app.state.store.engine, k, section, q[:80], max(0, offset))
+
+
+@router.put("/characters/{character_id}/agent")
+def agent_policy(req: Request, body: agency.Policy, k=Depends(owned)):
+    engine = req.app.state.store.engine
+    agency.save_policy(engine, k, body)
+    return agency.report(engine, k, "agent")
+
+
+@router.put("/characters/{character_id}/memories/{mid}")
+def revise(req: Request, mid: str, body: agency.Edit, k=Depends(owned)):
+    return agency.edit(req.app.state.store.engine, k, mid, body)
+
+
+@router.delete("/characters/{character_id}/memories/{mid}")
+def forget(req: Request, mid: str, k=Depends(owned)):
+    return agency.edit(req.app.state.store.engine, k, mid, None)
+
+
+@router.get("/admin/agents")
+def agents(req: Request, user=Depends(admin)):
+    return {
+        **agency.metrics(req.app.state.store.engine),
+        "roster": live(req).get("agents", []),
+        "local": hasattr(req.app.state, "guests"),
+    }
+
+
+@router.put("/admin/agents")
+def configure_agents(req: Request, body: agency.Options, user=Depends(admin)):
+    if body.models and hasattr(req.app.state, "guests"):
+        raise HTTPException(422, "单机版仅使用本地自动调度")
+    agency.control(req.app.state.store.engine, user, body)
+    return agents(req, user)
+
+
+@router.get("/admin/npcs")
+def npc_roster(req: Request, user=Depends(admin)):
+    return {
+        **npcs.overview(req.app.state.store.engine, live(req)),
+        "local": hasattr(req.app.state, "guests"),
+    }
+
+
+@router.post("/admin/npcs/control")
+def npc_control(req: Request, body: npcs.Control, user=Depends(admin)):
+    return npcs.update(req.app.state.store.engine, user, body)
+
+
+@router.get("/admin/npcs/{key}")
+def npc_detail(req: Request, key: npcs.Preset, user=Depends(admin)):
+    return npcs.overview(req.app.state.store.engine, live(req), key)
+
+
+@router.put("/admin/npcs/{key}")
+def npc_edit(req: Request, key: npcs.Preset, body: npcs.Settings, user=Depends(admin)):
+    return npcs.update(
+        req.app.state.store.engine,
+        user,
+        npcs.Control(action="permissions", ids=[key]),
+        body,
+    )
 
 
 def register_api(app):

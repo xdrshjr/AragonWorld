@@ -1,0 +1,283 @@
+.daybar {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px;
+  margin-bottom: 6px;
+}
+.daybar span {
+  color: #c7841a;
+  font-size: 19px;
+  line-height: 15px;
+}
+.daybar #daybook {
+  font-variant-numeric: tabular-nums;
+}
+.daybar #deepseek {
+  background: #365980;
+  color: white;
+  padding-inline: 16px;
+}
+.daybar #deepseek:hover {
+  background: #234361;
+}
+.trip .aiForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.aiForm textarea {
+  border: 1px solid #97b9ad;
+  resize: vertical;
+  min-height: 78px;
+  width: 100%;
+  border-radius: 12px;
+  background: #f6fcf9;
+  color: #204942;
+  font: inherit;
+  line-height: 1.65;
+  padding: 10px;
+}
+.aiForm small {
+  letter-spacing: 0;
+  font-size: 11px;
+}
+.trip .aiForm button:not(.active) {
+  background: #e4f0ed;
+  justify-content: flex-start;
+  white-space: normal;
+  text-align: left;
+}
+.trip .aiForm button:not(.active):hover {
+  background: #c8e7dd;
+}
+.neighbours {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.neighbours button:not(.active) {
+  background: #e5efdf;
+}
+.shopList {
+  display: grid;
+  margin-top: 8px;
+}
+.trip .shopList button {
+  justify-content: space-between;
+  border-bottom: 1px solid #23452b16;
+  border-radius: 0;
+  padding: 10px 3px;
+}
+.shopList time {
+  color: #66766e;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.shopList strong {
+  width: 46px;
+  text-align: left;
+}
+.shopList span {
+  font-weight: 500;
+  color: #82603f;
+}
+.shopList .opened {
+  color: #087970;
+  font-weight: bold;
+}
+.remember {
+  padding: 11px;
+  border-radius: 15px;
+  background: #ffedc8;
+  margin: 9px 0;
+}
+.remember button {
+  background: #fff9e8;
+}
+.mission .neighborPrompt {
+  margin: auto;
+  padding-inline: 19px;
+}
+.progress small {
+  overflow-wrap: anywhere;
+  max-width: min(320px, 50vw);
+  line-height: 1.5;
+}
+.stamp-book {
+  margin: 10px 0;
+  padding: 14px 16px;
+  border-radius: 13px;
+  background: #f5e4b9;
+  color: #754923;
+}
+.stamp-book span {
+  float: right;
+  font-weight: 800;
+}
+.stamp-book div {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.journey,
+.mission {
+  position: fixed;
+  z-index: 3;
+  font-size: 14px;
+  color: #204942;
+}
+.journey {
+  left: 24px;
+  top: 98px;
+  width: min(322px, calc(100vw - 20px));
+}
+.shortcuts,
+.tripButtons,
+.tripTitle,
+.trip label,
+.trip form,
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.shortcuts {
+  padding: 5px;
+}
+.journey button,
+.mission button {
+  padding: 10px 11px;
+  font-size: 13px;
+  justify-content: center;
+}
+.shortcuts #outing:not(.active) {
+  background: #ffe2ac;
+  color: #774426;
+}
+.trip {
+  padding: 10px 16px 14px;
+  margin-top: 8px;
+  max-height: calc(100dvh - 276px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tripTitle {
+  font-size: 16px;
+}
+.tripTitle button {
+  font-size: 21px;
+  padding: 2px 9px;
+}
+.street {
+  display: block;
+  width: 100%;
+  margin: 8px auto;
+  max-height: 26dvh;
+}
+.trip label {
+  margin: 6px 0;
+}
+.trip p {
+  margin: 7px 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.trip select,
+.trip input {
+  padding: 8px 10px;
+  background: #e4eee7;
+  border: none;
+  border-radius: 10px;
+  color: #20524e;
+  min-width: 0;
+  width: 76%;
+  font-size: 14px;
+}
+.trip time {
+  color: #987544;
+  margin-right: 7px;
+}
+.tripButtons button {
+  width: 50%;
+}
+.tripButtons button + button,
+.trip #allow,
+.progress #cancel {
+  background: #ffe1aa;
+  color: #764325;
+}
+.trip #navigate {
+  width: 100%;
+  margin-top: 4px;
+}
+.trip summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.trip form {
+  margin: 8px 0;
+}
+.mission {
+  bottom: 94px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 20px);
+  width: max-content;
+  pointer-events: none;
+}
+.progress {
+  padding: 7px 8px 7px 15px;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.progress small {
+  margin-top: 3px;
+  letter-spacing: 0;
+  font-size: 11px;
+}
+.toast {
+  background: #183e3ce8;
+  color: white;
+  padding: 10px 16px;
+  text-align: center;
+  border-radius: 18px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 6px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .journey {
+    top: 74px;
+    left: 10px;
+  }
+  .journey:has(.trip) {
+    z-index: 5;
+  }
+  .mission {
+    bottom: 192px;
+  }
+  .trip {
+    max-height: calc(100dvh - 251px);
+  }
+  .trip input {
+    font-size: 16px;
+  }
+  .progress {
+    font-size: 13px;
+  }
+}
+@media (max-height: 530px) {
+  .trip {
+    max-height: calc(100dvh - 190px);
+  }
+  .mission {
+    bottom: 76px;
+    left: auto;
+    right: 10px;
+    transform: none;
+    max-width: 45vw;
+  }
+}

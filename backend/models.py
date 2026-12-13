@@ -75,7 +75,127 @@ class Admission(Payload):
     type: Literal["join"]
     v: Literal[2]
     ticket: str = Field(min_length=30, max_length=128)
+    attach: bool = False
+
+
+class Command(Payload):
+    type: Literal[
+        "navigate",
+        "meet",
+        "delegate",
+        "interact",
+        "say",
+        "cancel",
+        "takeover",
+        "handoff",
+        "allow",
+        "emote",
+        "think",
+        "talk",
+        "counter",
+    ]
+    npc: str | None = Field(default=None, max_length=20)
+    choice: Literal["coffee", "mail"] | None = None
+    place: str | None = Field(default=None, max_length=32)
+    partner: str | None = Field(default=None, max_length=32)
+    x: float | None = None
+    z: float | None = None
+    text: (
+        Annotated[
+            str,
+            StringConstraints(
+                strip_whitespace=True,
+                min_length=1,
+                max_length=80,
+                pattern=r"^[^\p{Cc}\r\n]+$",
+            ),
+        ]
+        | None
+    ) = None
+    request: str | None = Field(default=None, min_length=1, max_length=64)
+    task: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 class StatusChange(Payload):
     disabled: bool
+
+
+class HomeCommand(Payload):
+    type: Literal["home"]
+    action: Literal[
+        "go", "enter", "exit", "invite", "dismiss", "move", "stow", "ride", "park"
+    ]
+    target: (
+        Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")] | Preset | None
+    ) = None
+    item: str | None = Field(default=None, max_length=20)
+    x: float | None = Field(default=None, ge=-5, le=5, multiple_of=0.5)
+    z: float | None = Field(default=None, ge=-4, le=4, multiple_of=0.5)
+    turn: int = Field(default=0, ge=0, le=3)
+    revision: int | None = Field(default=None, ge=0)
+    request: str | None = Field(default=None, min_length=1, max_length=64)
+
+
+class EconomyCommand(Payload):
+    type: Literal["economy"]
+    action: Literal[
+        "start",
+        "pickup",
+        "deliver",
+        "cancel",
+        "buy",
+        "use",
+        "offer",
+        "withdraw",
+        "accept",
+    ]
+    request: str = Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")
+    ref: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+    target: (
+        Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")] | Preset | None
+    ) = None
+    item: str | None = Field(default=None, max_length=24)
+    quantity: int = Field(default=1, ge=1, le=10)
+    price: int | None = Field(default=None, ge=1, le=99)
+
+
+class SocialCommand(Payload):
+    type: Literal["social"]
+    action: Literal[
+        "request",
+        "accept",
+        "decline",
+        "remove",
+        "block",
+        "unblock",
+        "message",
+        "open",
+        "close",
+        "report",
+        "invite",
+        "join",
+        "reject",
+        "leave",
+        "commission",
+    ]
+    target: (
+        Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")] | Preset | None
+    ) = None
+    text: (
+        Annotated[
+            str,
+            StringConstraints(
+                strip_whitespace=True,
+                min_length=1,
+                max_length=160,
+                pattern=r"^[^\p{C}]+$",
+            ),
+        ]
+        | None
+    ) = None
+    place: str | None = Field(default=None, max_length=32)
+    request: str | None = Field(default=None, min_length=1, max_length=64)
+
+
+class ReportDecision(Payload):
+    status: Literal["已处理", "未采纳"]

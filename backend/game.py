@@ -9,11 +9,23 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 from redis.exceptions import RedisError
+from sqlalchemy.exc import SQLAlchemyError
 
 from .common import application, allowed, catalog, Presence, database
-from .models import Input, Join, Admission
+from .models import (
+    Input,
+    Join,
+    Admission,
+    Command,
+    SocialCommand,
+    EconomyCommand,
+    HomeCommand,
+)
 from .store import ProfileStore
 from .world import World
+from .brain import secret
+from .director import Director
+from .recovery import Recovery
 
 router = APIRouter()
 
@@ -30,7 +42,14 @@ async def heartbeat(state):
 @asynccontextmanager
 async def run_world(state):
     state.world = World(state.data)
+    state.world.housing.prepare_lanes()
+    state.world.brain.key = secret()
+    state.world.recovery = Recovery(state.world, state.store)
+    state.world.director = Director(state.world)
+    state.world.director.allow_models = not hasattr(state, "guests")
+    await state.world.director.start()
     tasks = [
+        asyncio.create_task(state.world.director.run()),
         asyncio.create_task(state.world.simulate()),
         asyncio.create_task(heartbeat(state)),
     ]
@@ -40,6 +59,7 @@ async def run_world(state):
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        await state.world.director.close()
 
 
 @asynccontextmanager
@@ -55,24 +75,88 @@ async def lifespan(app):
         app.state.store.engine.dispose()
 
 
-async def send_updates(socket, resident):
+async def send_updates(socket, resident, queue, session):
+    sent_view = None
+    sent_wallet = None
+    sent_home = None
     deadline = time.monotonic() + 2
     while True:
-        packet = await resident.outbox.get()
-        if resident.session and time.monotonic() >= deadline:
+        packet = await queue.get()
+        if packet is None:
+            await socket.close(code=4002)
+            return
+        if session and time.monotonic() >= deadline:
             if not await asyncio.to_thread(
-                socket.app.state.store.active_sessions, [resident.session]
+                socket.app.state.store.active_sessions, [session]
             ):
                 await socket.close(code=4001)
                 return
             deadline = time.monotonic() + 2
+        # Add private deltas after coalescing snapshots. The remote control
+        # socket receives only the original gameplay frame.
+        if isinstance(packet, tuple):
+            packet, view, wallet, home = packet
+            if view is not sent_view or wallet is not sent_wallet or home != sent_home:
+                frame = json.loads(packet)
+                if home != sent_home:
+                    frame["self"]["home"] = home
+                    sent_home = home
+                if view is not sent_view:
+                    frame["self"]["social"] = view
+                if wallet is not sent_wallet:
+                    frame["self"]["economy"] = wallet
+                packet = json.dumps(frame, ensure_ascii=False, separators=(",", ":"))
+                sent_view = view
+                sent_wallet = wallet
         await asyncio.wait_for(socket.send_text(packet), 5)
 
 
-async def receive_inputs(socket, resident):
+async def receive_inputs(socket, resident, queue):
+    remote = queue is not resident.outbox
     while True:
         msg = await socket.receive_text()
-        resident.accept(Input.model_validate_json(msg), time.monotonic())
+        payload = json.loads(msg)
+        if not remote and payload == {"type": "depart"}:
+            return "leave"
+        model = (
+            {
+                "input": Input,
+                "social": SocialCommand,
+                "economy": EconomyCommand,
+                "home": HomeCommand,
+            }.get(payload.get("type"), Command)
+            if isinstance(payload, dict) and isinstance(payload.get("type"), str)
+            else Command
+        )
+        command = model.model_validate(payload)
+        world = socket.app.state.world
+        async with world.lock:
+            if remote and resident.activity.remote is not queue:
+                return
+            if world.recovery.retry:
+                await socket.close(code=1013)
+                return
+            if world.director and not world.director.drive(resident, command, remote):
+                continue
+            if isinstance(command, (SocialCommand, EconomyCommand, HomeCommand)):
+                service = {
+                    "economy": world.economy,
+                    "social": world.social,
+                    "home": world.housing,
+                }[command.type]
+                change = asyncio.create_task(
+                    service.act(resident, command, time.monotonic(), remote)
+                )
+                try:
+                    await asyncio.shield(change)
+                except asyncio.CancelledError:
+                    # Keep the world lock until an in-flight SQL commit and its cache update agree.
+                    await change
+                    raise
+            else:
+                world.actions.act(resident, command, time.monotonic(), remote)
+            if world.director:
+                world.director.observe(resident, command)
 
 
 async def admit(state, msg):
@@ -81,11 +165,30 @@ async def admit(state, msg):
     if not isinstance(payload, dict):
         raise ValueError("Expected join message")
     if getattr(state, "guests", False) and "ticket" not in payload:
-        return world.join(Join.model_validate_json(msg))
-    grant = await asyncio.to_thread(
-        state.store.consume, Admission.model_validate_json(msg).ticket
-    )
-    if not grant or any(p.character == grant["id"] for p in world.residents.values()):
+        actor = world.join(Join.model_validate_json(msg))
+        return actor, actor.outbox, None
+    admission = Admission.model_validate_json(msg)
+    grant = await asyncio.to_thread(state.store.consume, admission.ticket)
+    if not grant:
+        raise ValueError("Invalid admission")
+    if admission.attach:
+        actor = next(
+            (p for p in world.residents.values() if p.character == grant["id"]), None
+        )
+        if grant["kind"] != "agent" or not actor or actor.activity.control != "waiting":
+            raise ValueError("No active delegation")
+        a = actor.activity
+        a.remote = asyncio.Queue(maxsize=1)
+        a.control = "remote"
+        a.intent = "等待 Agent 指令"
+        a.note("Python Agent 已接管", True)
+        return actor, a.remote, grant["session"]
+    if world.director:
+        existing = await world.director.reconnect(grant)
+        if existing:
+            return existing, existing.outbox, existing.session
+    data = await asyncio.to_thread(state.store.load_progress, grant["id"])
+    if any(p.character == grant["id"] for p in world.residents.values()):
         raise ValueError("Invalid admission or already online")
     from .models import Profile
 
@@ -95,9 +198,18 @@ async def admit(state, msg):
     )
     actor.session = grant["session"]
     actor.character = grant["id"]
-    if grant["x"] is not None and world.free(grant["x"], grant["z"]):
-        actor.x, actor.z = grant["x"], grant["z"]
-    return actor
+    try:
+        await world.social.connect(actor)
+        await world.economy.connect(actor)
+        world.recovery.restore(actor, data)
+        if world.director:
+            await world.director.bind(actor)
+    except Exception:
+        world.economy.disconnect(actor)
+        world.social.disconnect(actor)
+        world.recovery.remove(actor)
+        raise
+    return actor, actor.outbox, actor.session
 
 
 @router.websocket("/ws/town")
@@ -108,20 +220,37 @@ async def live(socket: WebSocket):
     await socket.accept()
     state = socket.app.state
     resident = None
+    explicit = False
     tasks = set()
     try:
         msg = await asyncio.wait_for(socket.receive_text(), 10)
-        resident = await admit(state, msg)
-        await socket.send_json({"type": "welcome", "v": 2, "uid": resident.uid})
+        async with state.world.lock:
+            if state.world.recovery.retry and not await state.world.recovery.flush():
+                raise OverflowError("Storage temporarily unavailable")
+            resident, queue, session = await admit(state, msg)
+        await socket.send_json(
+            {
+                "type": "welcome",
+                "v": 2,
+                "uid": resident.uid,
+                "places": list(state.world.actions.nav.places.values()),
+            }
+        )
         tasks = {
-            asyncio.create_task(send_updates(socket, resident)),
-            asyncio.create_task(receive_inputs(socket, resident)),
+            asyncio.create_task(send_updates(socket, resident, queue, session)),
+            asyncio.create_task(receive_inputs(socket, resident, queue)),
         }
         finished, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for task in finished:
-            task.result()
-    except WebSocketDisconnect:
-        pass
+            if task.result() == "leave":
+                explicit = True
+                await socket.close(code=1000, reason="leave")
+    except WebSocketDisconnect as err:
+        explicit = explicit or err.reason == "leave"
+    except SQLAlchemyError:
+        logging.exception("Game storage unavailable")
+        with suppress(WebSocketDisconnect, RuntimeError):
+            await socket.close(code=1013)
     except (
         ValidationError,
         ValueError,
@@ -136,13 +265,36 @@ async def live(socket: WebSocket):
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         if resident:
-            try:
-                if resident.character:
-                    await asyncio.to_thread(
-                        state.store.position, resident.character, resident.x, resident.z
-                    )
-            finally:
-                state.world.residents.pop(resident.uid, None)
+            world = state.world
+            async with world.lock:
+                if queue is not resident.outbox:
+                    if resident.activity.remote is queue:
+                        a = resident.activity
+                        if a.intent or a.meeting or a.route:
+                            world.actions.finish(resident, "Agent 已离线，已交还控制权")
+                        else:
+                            a.control = "manual"
+                            a.remote = None
+                elif not (
+                    world.director
+                    and resident.character
+                    and await world.director.detach(resident, explicit)
+                ):
+                    world.housing.disconnect(resident)
+                    world.economy.disconnect(resident)
+                    world.social.disconnect(resident)
+                    if resident.activity.mission:
+                        world.actions.finish(resident, "已离线，DeepSeek 托管结束")
+                    if explicit or not resident.character:
+                        world.actions.disconnect(resident)
+                    else:
+                        world.recovery.pause(resident)
+                    try:
+                        await world.recovery.flush(force=True)
+                    finally:
+                        world.recovery.remove(resident)
+                        if world.director:
+                            await world.director.unbind(resident)
 
 
 app = application("Breeze Bay World", lifespan)

@@ -1,0 +1,66 @@
+{
+  "scenario": "Synthetic, seven town days, 16 light and 8 intensive accounts",
+  "baseline_supply_16": {
+    "player_first": {
+      "player": {
+        "requested": 112,
+        "bought": 112,
+        "wages": 6144,
+        "balance": 5136
+      },
+      "agent": {
+        "requested": 112,
+        "bought": 0,
+        "wages": 8064,
+        "balance": 8064
+      },
+      "agent_balance_share": 0.6109
+    },
+    "agent_first": {
+      "player": {
+        "requested": 112,
+        "bought": 0,
+        "wages": 5376,
+        "balance": 5376
+      },
+      "agent": {
+        "requested": 112,
+        "bought": 112,
+        "wages": 8832,
+        "balance": 7824
+      },
+      "agent_balance_share": 0.5927
+    }
+  },
+  "daily_supply": 32,
+  "player_first": {
+    "player": {
+      "requested": 112,
+      "bought": 112,
+      "wages": 6144,
+      "balance": 5136
+    },
+    "agent": {
+      "requested": 112,
+      "bought": 112,
+      "wages": 8832,
+      "balance": 7824
+    },
+    "agent_balance_share": 0.6037
+  },
+  "agent_first": {
+    "player": {
+      "requested": 112,
+      "bought": 112,
+      "wages": 6144,
+      "balance": 5136
+    },
+    "agent": {
+      "requested": 112,
+      "bought": 112,
+      "wages": 8832,
+      "balance": 7824
+    },
+    "agent_balance_share": 0.6037
+  }
+}

@@ -21,6 +21,7 @@ import { Header, Controls, Library, Wardrobe, Nickname } from './Panels'
 import { createEngine } from './engine'
 import './style.css'
 import './account.css'
+import { Adventure } from './Adventure'
 
 const sheet = new URLSearchParams(location.search).get('sheet')
 
@@ -140,7 +141,7 @@ function App() {
     try {
       const first = await admission(data, Boolean(account.user))
       if (engine.current?.state.mode !== 'town') return
-      link.current = connect(renderer, first, (state) => {
+      link.current = connect(renderer, first, account.user?.active, (state) => {
         setRoom(state)
         if (state.error) setError(state.error)
       })
@@ -216,13 +217,22 @@ function App() {
               ) : (
                 <>
                   <b />
-                  {room.phase === 'online' ? room.total + ' 人在线' : '连接中…'}
+                  <span role="status">
+                    {room.phase === 'online'
+                      ? room.total + ' 人在线'
+                      : room.phase === 'reconnecting'
+                        ? '正在重连 · 第 ' + room.attempt + ' 次'
+                        : '连接中…'}
+                  </span>
                   <button id="leave" onClick={leave}>
                     离开
                   </button>
                 </>
               )}
             </div>
+          )}
+          {room.town && (
+            <Adventure town={room.town} send={(command) => link.current?.command(command)} />
           )}
           {joining && (
             <form className="join glass" onSubmit={join}>

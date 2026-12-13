@@ -1,9 +1,10 @@
 """Run with blender -b --factory-startup --python-exit-code 1 -P checks/reimport.py."""
-import bpy, json
+import bpy
+import json
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 assets=json.loads((root/'assets/manifest.json').read_text(encoding='utf8'))['assets']
-for name in ['buildings','characters','props','roads','breeze_bay']:
+for name in ['buildings','characters','props','roads','breeze_bay','harbor_loft']:
     bpy.ops.wm.open_mainfile(filepath=str(root/'blender'/(name+'.blend')))
     sc=bpy.context.scene
     assert any(o.type=='MESH' for o in sc.objects)
@@ -19,8 +20,12 @@ for f in (root/'assets').glob('*/*.glb'):
     if f.stem=='Wardrobe':
         assert len(meshes)==34
         continue
+    if f.stem=='harbor':
+        assert {m.name for m in meshes}=={'Floor','West','East','Back','sofa','bed','plant','shelf','pouf','lamp','table','desk','board'}
+        continue
     info=assets[f.stem]
     assert info['triangles']==sum(len(o.data.loop_triangles) for o in meshes),f
     if info['type']=='characters':
         assert len(bpy.data.actions)>=4 and all(m.vertex_groups for m in meshes),f
-print('PASS: five Blender projects and all 48 GLB files')
+assert len(list((root/'assets').glob('*/*.glb')))==49
+print('PASS: six Blender projects and all 49 GLB files')

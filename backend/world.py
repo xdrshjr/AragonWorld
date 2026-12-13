@@ -8,6 +8,12 @@ from dataclasses import dataclass, field
 from uuid import uuid4
 
 from .models import Input, Join, Profile
+from .activities import Activity, Activities
+from .life import TownLife
+from .brain import Brain
+from .social import Social
+from .economy import Economy
+from .housing import Housing, DOOR
 
 
 @dataclass
@@ -26,11 +32,17 @@ class Resident:
     wave_until: float = 0
     move_until: float = 0
     character: str | None = None
+    room: str | None = None
+    riding: bool = False
     session: str | None = None
+    autonomous: bool = False
+    grace: float = 0
+    epoch: int = 0
+    activity: Activity = field(default_factory=Activity)
 
     def accept(self, command: Input, now: float):
         length = max(1, math.hypot(command.x, command.z))
-        speed = (4.2 if command.run else 2.1) / length
+        speed = (6.3 if self.riding else 4.2 if command.run else 2.1) / length
         self.dx, self.dz = command.x * speed, command.z * speed
         self.move_until = now + 0.45
         if command.wave and self.wave_until <= now:
@@ -54,17 +66,22 @@ class Resident:
             self.motion = "Run" if math.hypot(self.dx, self.dz) > 2.2 else "Walk"
         self.y = world.elevation(self.x, self.z)
 
-    def snapshot(self):
+    def snapshot(self, masked=False):
         return dict(
             uid=self.uid,
             character_id=self.character,
+            indoor=bool(self.room),
+            riding=self.riding,
+            hidden=masked,
             kind=self.kind,
             **self.profile.model_dump(),
-            x=round(self.x, 3),
+            x=DOOR[0] if masked else round(self.x, 3),
             y=self.y,
-            z=round(self.z, 3),
-            yaw=round(self.facing, 4),
-            action=self.motion,
+            z=DOOR[1] if masked else round(self.z, 3),
+            yaw=0 if masked else round(self.facing, 4),
+            action="Idle" if masked else self.motion,
+            control="autonomous" if self.autonomous else self.activity.control,
+            intent="在室内" if masked else self.activity.intent,
         )
 
 
@@ -92,6 +109,16 @@ class World:
             self.obstacles.append(
                 (x, z, w * obj["scale"] + 0.24, d * obj["scale"] + 0.24)
             )
+
+        self.actions = Activities(self, data)
+        self.life = TownLife(self.actions.nav, data)
+        self.brain = Brain(self, "")
+        self.social = Social(self)
+        self.economy = Economy(self)
+        self.housing = Housing(self)
+        self.lock = asyncio.Lock()
+        self.recovery = None
+        self.director = None
 
     def free(self, x, z):
         return (
@@ -135,7 +162,8 @@ class World:
         ]
         for x, z in locations:
             if self.free(x, z) and all(
-                math.hypot(p.x - x, p.z - z) > 1.6 for p in self.residents.values()
+                p.room or math.hypot(p.x - x, p.z - z) > 1.6
+                for p in self.residents.values()
             ):
                 break
         else:
@@ -146,9 +174,12 @@ class World:
 
     def summary(self):
         return dict(
+            agents=self.director.overview() if self.director else [],
+            life=self.life.snapshot(),
+            deepseek=bool(self.brain.key),
             at=time.time(),
             residents=[
-                {k: v for k, v in r.snapshot().items() if k != "style"}
+                {k: v for k, v in r.snapshot(bool(r.room)).items() if k != "style"}
                 for r in self.residents.values()
             ],
         )
@@ -159,19 +190,94 @@ class World:
             await asyncio.sleep(1 / 15)
             now = time.monotonic()
             dt, last = min(now - last, 0.1), now
-            if not self.residents:
+            if (
+                not self.director
+                and not self.residents
+                and not (self.recovery and self.recovery.retry)
+            ):
+                self.life.update()
                 continue
-            for resident in self.residents.values():
-                resident.advance(now, dt, self)
+            async with self.lock:
+                if self.recovery and self.recovery.retry:
+                    if now < self.recovery.next_save:
+                        continue
+                    if not await self.recovery.flush():
+                        continue
+                self.tick(now, dt)
+                if not self.recovery or await self.recovery.flush():
+                    self.publish(now)
+
+    def tick(self, now, dt):
+        self.social.expire(now)
+        self.housing.tick(now)
+        self.economy.tick()
+        self.life.update()
+        if self.director:
+            self.director.locals_tick(now, dt)
+        for resident in list(self.residents.values()):
+            self.brain.update(resident, now)
+            if not self.actions.walk(resident, now, dt):
+                resident.advance(now, dt, self.housing.space(resident))
+        self.actions.update(now)
+
+    def publish(self, now):
+        groups = {}
+        for client in self.residents.values():
+            if self.director and client.character and not client.session:
+                continue
+            a = client.activity
+            if a.meeting and a.meeting.guide and client.uid == a.meeting.guest:
+                continue
+            if client.room not in groups:
+                groups[client.room] = [
+                    r.snapshot(r.room != client.room)
+                    if r.room
+                    else {**r.snapshot(), "hidden": bool(client.room)}
+                    for r in self.actions.people.values()
+                    if r.uid not in self.actions.citizens
+                    or (client.room and r.room == client.room)
+                ]
             payload = json.dumps(
                 dict(
                     v=2,
                     type="state",
-                    residents=[r.snapshot() for r in self.residents.values()],
+                    residents=groups[client.room],
+                    self={
+                        **a.private(now, client.uid),
+                        **(
+                            self.director.private(client)
+                            if self.director and client.character
+                            else {}
+                        ),
+                    },
+                    life=self.life.snapshot(),
+                    deepseek=bool(self.brain.key),
                 ),
                 separators=(",", ":"),
+                ensure_ascii=False,
             )
-            for client in self.residents.values():
-                if client.outbox.full():
-                    client.outbox.get_nowait()
-                client.outbox.put_nowait(payload)
+            for queue in (client.outbox, a.remote):
+                if queue is None:
+                    continue
+                if queue.full():
+                    queue.get_nowait()
+                if queue is client.outbox and client.character:
+                    # Keep the matching private views even when a slow socket
+                    # skips frames or a transfer happens during session checks.
+                    queue.put_nowait(
+                        (
+                            payload,
+                            self.social.views.get(client.character),
+                            self.economy.views.get(client.character),
+                            self.housing.view(client),
+                        )
+                    )
+                elif queue is a.remote:
+                    reduced = json.loads(payload)
+                    for field in ("agency", "memory", "history"):
+                        reduced["self"].pop(field, None)
+                    queue.put_nowait(
+                        json.dumps(reduced, ensure_ascii=False, separators=(",", ":"))
+                    )
+                else:
+                    queue.put_nowait(payload)

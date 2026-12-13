@@ -111,7 +111,8 @@ i {
   font: bold 13px system-ui;
   padding: 12px 17px;
 }
-b {
+#fps b,
+.presence b {
   height: 8px;
   width: 8px;
   border-radius: 50%;

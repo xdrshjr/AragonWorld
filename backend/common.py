@@ -91,18 +91,18 @@ class Presence:
 
 
 def application(name, lifespan):
-    server = FastAPI(title=name, version="0.2.0", lifespan=lifespan)
+    server = FastAPI(title=name, version="0.9.1", lifespan=lifespan)
     server.add_middleware(
         CORSMiddleware,
         allow_origins=origins(),
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "X-Bay-Client"],
     )
 
     @server.middleware("http")
     async def check_origin(request: Request, call_next):
-        if request.method in ("POST", "PUT") and not allowed(request):
+        if request.method in ("POST", "PUT", "DELETE") and not allowed(request):
             return JSONResponse({"detail": "来源不允许"}, 403)
         response = await call_next(request)
         if request.url.path.startswith("/api/"):

@@ -37,7 +37,9 @@ class TownTest(unittest.TestCase):
         data = dict(id="Pip", name="小雨", style=data["styles"]["presets"]["Pip"])
         self.assertEqual(self.client.put("/api/profile", json=data).json(), data)
         owner = self.client.cookies.get("bay_owner")
-        self.assertEqual(ProfileStore(self.db).get(owner).model_dump(), data)
+        reader = ProfileStore(self.db)
+        self.addCleanup(reader.engine.dispose)
+        self.assertEqual(reader.get(owner).model_dump(), data)
         self.assertEqual(
             self.client.put("/api/profile", json={**data, "name": " "}).status_code, 422
         )
@@ -93,6 +95,78 @@ class TownTest(unittest.TestCase):
                 b.receive_json()
             self.assertEqual(ctx.exception.code, 1008)
 
+    def leave(self, socket):
+        # Wait for the asynchronous final save before TestClient cancels the scope.
+        socket.close()
+        for _ in range(100):
+            if not app.state.world.residents:
+                return
+            time.sleep(0.02)
+        self.fail("Character did not leave")
+
+    def test_agent_attachment_and_takeover(self):
+        import secrets
+
+        c = self.client
+        c.post(
+            "/api/auth/register",
+            json={"username": "traveler", "password": secrets.token_hex(16)},
+        )
+
+        def join(socket, kind="player"):
+            grant = c.post("/api/tickets", json={"kind": kind}).json()
+            socket.send_json(
+                dict(type="join", v=2, ticket=grant["ticket"], attach=kind == "agent")
+            )
+            return socket.receive_json()["uid"]
+
+        def until(socket, predicate):
+            for _ in range(20):
+                state = socket.receive_json()
+                if predicate(state["self"]):
+                    return state
+            self.fail("Expected activity state")
+
+        with c.websocket_connect("/ws/town") as player:
+            uid = join(player)
+            with c.websocket_connect("/ws/town") as denied:
+                with self.assertRaises(WebSocketDisconnect):
+                    join(denied, "agent")
+            player.send_json({"type": "allow"})
+            until(player, lambda a: a["control"] == "waiting")
+            with c.websocket_connect("/ws/town") as agent:
+                self.assertEqual(join(agent, "agent"), uid)
+                agent.send_json(dict(type="navigate", place="bench4"))
+                moving = until(
+                    player, lambda a: a["control"] == "remote" and a["route"]
+                )
+                self.assertEqual(len(moving["residents"]), 1)
+                player.send_json({"type": "takeover"})
+                stopped = until(player, lambda a: a["control"] == "manual")
+                self.assertFalse(stopped["self"]["route"])
+                with self.assertRaises(WebSocketDisconnect) as closed:
+                    for _ in range(12):
+                        agent.receive_json()
+                self.assertEqual(closed.exception.code, 4002)
+                self.assertEqual(
+                    player.receive_json()["residents"][0]["x"],
+                    stopped["residents"][0]["x"],
+                )
+            player.send_json(dict(type="delegate", place="bench1"))
+            until(player, lambda a: a["control"] == "helper")
+            self.leave(player)
+        with c.websocket_connect("/ws/town") as again:
+            join(again)
+            state = again.receive_json()
+            self.assertEqual(len(state["residents"]), 2)
+            self.assertEqual(state["self"]["control"], "helper")
+            self.assertEqual(state["self"]["place"], "bench1")
+            self.assertTrue(state["self"]["route"])
+            history = str(state["self"]["history"])
+            self.assertIn("离线", history)
+            self.assertIn("收回控制权", history)
+            self.leave(again)
+
     def test_accounts_and_roles(self):
         from backend.store import users
 
@@ -120,6 +194,7 @@ class TownTest(unittest.TestCase):
             self.assertEqual(person["character_id"], user["active"])
             self.assertEqual(person["kind"], "agent")
             self.assertEqual(person["name"], "绿茶")
+            self.leave(ws)
         with c.websocket_connect("/ws/town") as ws:
             ws.send_json(packet)
             with self.assertRaises(WebSocketDisconnect):
@@ -144,6 +219,62 @@ class TownTest(unittest.TestCase):
         )
         self.assertEqual(len(c.get("/api/admin/overview").json()["logs"]), 1)
         self.assertEqual(c.post("/api/auth/login", json=creds).status_code, 401)
+
+    def test_citizen_admin(self):
+        import secrets
+        from backend.store import users
+
+        c = self.client
+        path = "/api/admin/npcs"
+        self.assertEqual(c.get(path).status_code, 401)
+        admin = c.post(
+            "/api/auth/register",
+            json={"username": "operator", "password": secrets.token_hex(16)},
+        ).json()
+        self.assertEqual(c.get(path).status_code, 403)
+        with app.state.store.engine.begin() as db:
+            db.execute(
+                users.update().where(users.c.id == admin["id"]).values(admin=True)
+            )
+        roster = c.get(path).json()
+        self.assertEqual(len(roster["rows"]), 6)
+        self.assertTrue(roster["local"])
+        self.assertEqual(
+            c.put(
+                "/api/admin/agents",
+                json={"models": True, "dayCost": 1, "inputPrice": 1, "outputPrice": 1},
+            ).status_code,
+            422,
+        )
+        policy = c.get(path + "/Mia").json()["policy"]
+        policy.update(
+            persona="爱看书",
+            wish="交朋友",
+            profession="vendor",
+            workplace="market",
+            daily=25,
+        )
+        self.assertEqual(c.put(path + "/Mia", json=policy).status_code, 200)
+        self.assertEqual(c.put(path + "/Mia", json=policy).status_code, 409)
+        self.assertEqual(c.get(path + "/Mia").json()["policy"]["daily"], 25)
+        self.assertEqual(c.get("/api/characters/Mia/memories").status_code, 404)
+        self.assertEqual(
+            c.post(
+                path + "/control", json={"action": "pause", "ids": [admin["active"]]}
+            ).status_code,
+            422,
+        )
+        self.assertEqual(
+            c.post(
+                path + "/control",
+                json={
+                    "action": "permissions",
+                    "ids": ["Kai"],
+                    "changes": {"enabled": False},
+                },
+            ).status_code,
+            422,
+        )
 
     def test_legacy_import(self):
         from backend.manage import migrate

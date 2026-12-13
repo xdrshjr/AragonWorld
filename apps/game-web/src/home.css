@@ -1,0 +1,92 @@
+.roomTitle {
+  padding-left: 10px;
+}
+#exit-home {
+  background: #ffe1a6;
+  color: #73351f;
+}
+#housing:not(.active) {
+  background: #d4ede4;
+  color: #175349;
+}
+#housing sup {
+  padding: 2px 5px;
+  color: white;
+  background: #b04c29;
+  border-radius: 20px;
+}
+.homeBox {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.homeBox small {
+  font-size: 12px;
+  color: #436459;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.homeBox .wide {
+  width: 100%;
+  margin-top: 4px;
+}
+.homeBox button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.homeRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  padding: 5px 0;
+}
+.homeRow button {
+  flex-shrink: 0;
+}
+.homeTicket,
+.boardTicket {
+  margin: 7px 0;
+  padding: 10px 13px;
+  background: #e3f0dc;
+  border-radius: 16px;
+}
+.homeTicket span {
+  font-variant-numeric: tabular-nums;
+  color: #55796b;
+}
+.boardTicket {
+  background: #dff0f1;
+  color: #215761;
+}
+.boardTicket button,
+.homeRow button:not(.active) {
+  background: #fff8eb;
+}
+.decor svg {
+  display: block;
+  margin: 8px auto 2px;
+  max-height: 25dvh;
+  max-width: 100%;
+  aspect-ratio: 1.25;
+  background: #f8e4bc;
+  border: 3px solid #906848;
+  border-radius: 9px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.decor select {
+  width: 77%;
+}
+.homeNote {
+  color: #276f66;
+  font-size: 12px;
+}
+#park {
+  pointer-events: auto;
+}
+@media (max-width: 355px) {
+  .journey .shortcuts button {
+    padding-inline: 5px;
+  }
+}

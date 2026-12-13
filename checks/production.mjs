@@ -32,8 +32,20 @@ try {
       break
     await new Promise((r) => setTimeout(r, 100))
   }
-  await import('./test.mjs')
-  await import('./live.mjs')
+  if (process.argv.includes('--live-agent')) await import('./agent-live.mjs')
+  else if (process.argv.includes('--social')) await import('./social.mjs')
+  else if (process.argv.includes('--economy')) await import('./economy.mjs')
+  else if (process.argv.includes('--autonomy')) await import('./autonomy.mjs')
+  else if (process.argv.includes('--home')) await import('./home.mjs')
+  else {
+    await import('./test.mjs')
+    await import('./live.mjs')
+    await import('./outing.mjs')
+    await import('./social.mjs')
+    await import('./economy.mjs')
+    await import('./home.mjs')
+    await import('./autonomy.mjs')
+  }
 } finally {
   server.stdin.end()
   await exit

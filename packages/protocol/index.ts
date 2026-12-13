@@ -38,8 +38,253 @@ export type Catalog = {
   map: { instances: Instance[] }
 }
 export type Stats = { fps: number; triangles: number; calls: number; loaded: number }
-export type Room = { phase: 'offline' | 'connecting' | 'online'; total?: number; error?: string }
+export type Place = {
+  id: string
+  name: string
+  kind: 'cafe' | 'bench' | 'mailbox'
+  x: number
+  z: number
+}
+export type Message = { id: string; uid: string; name: string; text: string; bubble: boolean }
+export type Citizen = {
+  profession?: string
+  driver?: string
+  paused?: boolean
+  indoor?: boolean
+  riding?: boolean
+  id: string
+  name: string
+  x: number
+  y: number
+  z: number
+  status: string
+  where: string
+  action: string
+  yaw: number
+}
+export type Life = {
+  time: string
+  npcs: Citizen[]
+  shops: { id: string; name: string; x: number; z: number; hours: string; open: boolean }[]
+}
+export type Contact = {
+  name: string
+  status: 'friend' | 'incoming' | 'outgoing' | 'blocked'
+  unread: number
+  origin: 'agent' | 'player' | 'auto' | null
+}
+export type SocialView = {
+  contacts: Record<string, Contact>
+  invites: string[]
+  sent: string | null
+  team: [string, string] | null
+  thread: {
+    peer: string
+    lines: {
+      id: number
+      sender: string
+      kind: 'agent' | 'player' | 'auto'
+      created: number
+      body: string
+    }[]
+  } | null
+}
+export type SocialAction =
+  | 'request'
+  | 'accept'
+  | 'decline'
+  | 'remove'
+  | 'block'
+  | 'unblock'
+  | 'message'
+  | 'open'
+  | 'close'
+  | 'report'
+  | 'invite'
+  | 'join'
+  | 'reject'
+  | 'leave'
+  | 'commission'
+export type Offer = {
+  id: string
+  seller: string
+  buyer: string
+  item: string
+  price: number
+  expires: number
+  kind: string
+}
+export type Goods = Record<
+  string,
+  { name: string; shop: string; price: number; energy: number; supply: number; kiosk?: boolean }
+>
+export type Entry = {
+  id: number
+  order_id: string
+  character: string
+  kind: string
+  action: string
+  created: number
+  ok: boolean
+  result: string
+  amount: number
+  balance: number
+  item: string | null
+  quantity: number
+  energy: number
+}
+export type Economy = {
+  bag: Record<string, number>
+  coins: number
+  energy: number
+  limit: number
+  completed: number
+  capacity: number
+  job: { key: string; id: string; picked: boolean } | null
+  jobs: Record<string, { title: string; start: string; end: string; pay: number }>
+  goods: Goods
+  stock: Record<string, number>
+  offer: Offer | null
+  history: Entry[]
+  reply: { request: string; ok: boolean; text: string } | null
+}
+export type MarketSummary = {
+  holders: number
+  coins: number
+  richest: number
+  goods: Goods
+  stock: Record<string, number>
+  stats: { kind: string; action: string; ok: boolean; total: number; amount: number }[]
+  entries: Entry[]
+}
+export type Order = {
+  action:
+    | 'start'
+    | 'pickup'
+    | 'deliver'
+    | 'cancel'
+    | 'buy'
+    | 'use'
+    | 'offer'
+    | 'withdraw'
+    | 'accept'
+  item?: string
+  ref?: string
+  target?: string
+  quantity?: number
+  price?: number
+}
+export type Placement = [number, number, number]
+export type HomeView = {
+  owner: string | null
+  invited: string | null
+  door: [number, number]
+  sent: string[]
+  visitors: string[]
+  revision: number
+  layout: Record<string, Placement> | null
+  sizes: Record<string, [number, number]> | null
+}
+export type HomeAction = {
+  type: 'home'
+  action: 'enter' | 'go' | 'exit' | 'ride' | 'park' | 'invite' | 'dismiss' | 'move' | 'stow'
+  target?: string
+  item?: string
+  x?: number
+  z?: number
+  turn?: number
+  revision?: number
+  request?: string
+  task?: never
+}
+export type Activity = {
+  home?: HomeView
+  economy?: Economy
+  social?: SocialView
+  coop: boolean
+  signed: boolean
+  route: [number, number][]
+  place: string | null
+  control: 'manual' | 'helper' | 'waiting' | 'remote' | 'deepseek' | 'autonomous'
+  agency?: {
+    enabled: boolean
+    paused: boolean
+    thinking: boolean
+    epoch: number
+    goal: { goal?: string; reason?: string }
+  }
+  memory: Record<string, { count: number; line: string; choice: string; suggestion: string }>
+  plan: string[]
+  intent: string
+  notice: string
+  sequence: number
+  meeting: boolean
+  ready: boolean
+  invitation: string | null
+  task: string | null
+  paused: boolean
+  stamps: number
+  last_award: { task: string; place: string; created: number } | null
+  receipts: Record<string, string>
+  messages: Message[]
+  history: { at: number; text: string }[]
+}
+export type Town = {
+  uid: string
+  places: Place[]
+  residents: Resident[]
+  self: Activity
+  life: Life
+  deepseek: boolean
+}
+export type Command =
+  | HomeAction
+  | (Order & { type: 'economy'; request: string; task?: never })
+  | {
+      type: 'social'
+      action: SocialAction
+      target?: string
+      text?: string
+      place?: string
+      request?: string
+      task?: never
+    }
+  | {
+      type:
+        | 'navigate'
+        | 'interact'
+        | 'cancel'
+        | 'takeover'
+        | 'handoff'
+        | 'allow'
+        | 'delegate'
+        | 'meet'
+        | 'say'
+        | 'emote'
+        | 'think'
+        | 'talk'
+        | 'counter'
+      npc?: string
+      choice?: 'coffee' | 'mail'
+      place?: string
+      partner?: string
+      x?: number
+      z?: number
+      text?: string
+      task?: string
+      request?: string
+    }
+export type Room = {
+  phase: 'offline' | 'connecting' | 'online' | 'reconnecting'
+  attempt?: number
+  total?: number
+  error?: string
+  town?: Town
+}
 export type Resident = Profile & {
+  hidden: boolean
+  indoor: boolean
+  riding: boolean
   character_id: string | null
   uid: string
   kind: 'player' | 'agent'
@@ -48,10 +293,25 @@ export type Resident = Profile & {
   z: number
   yaw: number
   action: string
+  control: Activity['control']
+  intent: string
+}
+export function systemResident(n: Citizen): Omit<Resident, 'style'> {
+  return {
+    ...n,
+    uid: 'npc:' + n.id,
+    character_id: n.id,
+    kind: 'agent',
+    hidden: !!n.indoor,
+    indoor: !!n.indoor,
+    riding: !!n.riding,
+    control: 'autonomous',
+    intent: [n.profession, n.driver, n.status].filter(Boolean).join(' · '),
+  }
 }
 export type ServerEvent =
-  | { type: 'welcome'; uid: string; v: 2 }
-  | { type: 'state'; residents: Resident[]; v: 2 }
+  | { type: 'welcome'; uid: string; v: 2; places: Place[] }
+  | { type: 'state'; residents: Resident[]; v: 2; self: Activity; life: Life; deepseek: boolean }
 export type Account = {
   id: string
   username: string
@@ -65,9 +325,26 @@ export type User = Account & {
 }
 export type Session = { user: User | null; guests: boolean }
 export type Overview = {
+  reports: {
+    id: string
+    reporter: string
+    target: string
+    kind: string
+    created: number
+    reason: string
+    status: string
+    reviewer: string | null
+    reviewed: number | null
+  }[]
   accounts: Account[]
   characters: { id: string; name: string; owner: string }[]
-  world: { at: number | null; residents: Omit<Resident, 'style'>[] }
+  world: {
+    at: number | null
+    residents: Omit<Resident, 'style'>[]
+    life?: Life
+    deepseek?: boolean
+  }
+  events: { id: string; character: string; created: number; event: string; detail: string }[]
   logs: { id: string; created: number; actor: string; target: string; event: string }[]
 }
 export type Credentials = { username: string; password: string }
@@ -83,6 +360,14 @@ export const endpoints = {
   ws: runtime.ws || import.meta.env.VITE_WS_URL || location.origin,
   assets: runtime.assets || import.meta.env.VITE_ASSET_URL || location.origin,
 }
+export class ResponseError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(new URL('/api/' + path, endpoints.api), {
     credentials: 'include',
@@ -94,7 +379,10 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   })
   const body = await response.json().catch(() => null)
   if (!response.ok)
-    throw new Error(typeof body?.detail === 'string' ? body.detail : '服务暂时不可用')
+    throw new ResponseError(
+      response.status,
+      typeof body?.detail === 'string' ? body.detail : '服务暂时不可用',
+    )
   return body
 }
 export const send = <T>(path: string, body: unknown = {}, method = 'POST') =>

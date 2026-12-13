@@ -6,7 +6,7 @@ x-common: &common
   BAY_SECURE_COOKIE: ${BAY_SECURE_COOKIE:-0}
   BAY_ROOM: ${BAY_ROOM:-breeze}
 x-app: &app
-  image: aragon-api:0.2.0
+  image: aragon-api:0.9.1
   build:
     context: ..
     dockerfile: deploy/backend.Dockerfile
@@ -59,6 +59,10 @@ services:
       retries: 20
   game:
     <<: *app
+    environment:
+      <<: *common
+      BAY_AGENT_KEY_FILE: /run/bay/deepseek.key
+    volumes: ["../.local/agent:/run/bay:ro"]
     command: ["python","-m","uvicorn","backend.game:app","--host","0.0.0.0","--port","8001","--ws-max-size","4096"]
     ports: ["${BAY_BIND:-127.0.0.1}:18083:8001"]
     depends_on:

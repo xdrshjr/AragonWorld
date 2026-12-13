@@ -7,6 +7,9 @@ services:
   api:
     ports: !override ["127.0.0.1:19082:8000"]
   game:
+    volumes: !override []
+    environment:
+      BAY_AGENT_DISABLED: "1"
     ports: !override ["127.0.0.1:19083:8001"]
   play:
     ports: !override ["127.0.0.1:19080:80"]

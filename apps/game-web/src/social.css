@@ -1,0 +1,149 @@
+.journey .shortcuts button {
+  padding-inline: 7px;
+}
+#social {
+  position: relative;
+}
+#social sup {
+  position: absolute;
+  right: -3px;
+  top: -4px;
+  background: #b94d30;
+  color: white;
+  border-radius: 12px;
+  min-width: 17px;
+  line-height: 17px;
+  font-size: 11px;
+}
+.socialBox .teamCode {
+  margin-top: 12px;
+  padding: 10px 2px;
+  font-size: 13px;
+}
+.socialBox .teamCode input {
+  font: 12px monospace;
+  width: 100%;
+}
+.socialBox {
+  margin-top: 6px;
+}
+.socialBox button {
+  font-size: 13px;
+  padding: 9px 8px;
+}
+.socialBox button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.socialBox .danger {
+  background: #a84032;
+  color: white;
+}
+.socialBox textarea {
+  font: inherit;
+  background: #f4faf4;
+  color: inherit;
+  border: 1px solid #a0beac;
+  border-radius: 12px;
+  width: 100%;
+  padding: 10px;
+  resize: vertical;
+  min-height: 85px;
+  margin-bottom: 8px;
+}
+.socialBox p {
+  font-size: 13px;
+}
+.socialBox small {
+  display: block;
+  font-size: 11px;
+  color: #57655c;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.socialBox .crew {
+  border-radius: 15px;
+  padding: 10px 12px;
+  background: #ffebc4;
+  margin: 5px 0 10px;
+}
+.crew select {
+  width: 100%;
+  margin: 0 0 7px;
+  background: #fff9e9;
+}
+.crew button.active {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.crew .tripButtons button {
+  margin: 0;
+  width: 50%;
+}
+.penName,
+.socialRow,
+.socialActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.penName {
+  overflow-wrap: anywhere;
+  margin: 4px 0 8px;
+}
+.penName span {
+  font-size: 11px;
+  padding: 3px 7px;
+  font-weight: 700;
+  background: #e0eee5;
+  border-radius: 12px;
+  color: #236458;
+}
+.penName small {
+  margin-left: auto;
+  font-family: monospace;
+}
+.socialRow {
+  justify-content: space-between;
+}
+.socialCard {
+  padding: 10px 0;
+  border-bottom: 1px solid #20494221;
+}
+.socialActions button:not(.active),
+.crew .socialRow button {
+  background: #fff9ec;
+}
+.letters {
+  max-height: min(29dvh, 244px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 6px;
+  background: #e3efe4;
+  border-radius: 12px;
+}
+.letters p {
+  border-radius: 5px 14px 14px;
+  padding: 8px 12px;
+  margin: 1px 0 7px;
+  background: #fffdf6;
+  width: fit-content;
+  max-width: 90%;
+}
+.letters .mine p {
+  margin-left: auto;
+  background: #147267;
+  color: white;
+  border-radius: 14px 5px 14px 14px;
+}
+.letters .mine small {
+  text-align: right;
+}
+@media (max-width: 360px) {
+  .journey .shortcuts button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}
