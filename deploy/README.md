@@ -92,6 +92,65 @@ docker compose --profile solo up -d --build bay
 改成 `0` 就必须注册登录。它和分服版是不同世界，账号与存档互不相通，旧的
 `~/.aragongta/bay.sqlite3` 也不会自动搬进卷里。不加 `--profile solo` 时这个服务不会被创建。
 
+## 单源 HTTPS 网关（域名部署）
+
+分服版默认只在回环端口上发布（play 18080 / admin 18081 / api 18082 / game 18083 /
+assets 18084）。要让外网通过域名走一个 HTTPS 入口，在宿主机上加一层 nginx 单源网关：
+把 `deploy/gateway.conf` 里的占位符替换后装进 nginx，并自动申请 Let's Encrypt 证书。
+
+全部入口收成一个源 `https://<域名>`：
+
+| 路径 | 上游 | 说明 |
+|---|---|---|
+| `/` | play 18080 | 游戏端 |
+| `/admin/` | admin 18081 | 管理端，转发时去掉 `/admin` 前缀 |
+| `/api/` | api 18082 | 业务 API |
+| `/ws/` | game 18083 | 实时世界 WebSocket（需 Upgrade） |
+| `/assets/` | assets 18084 | 静态素材 |
+
+一条命令装好（需要域名已完成解析、已按上文起好七个容器、80/443 已放行）：
+
+```bash
+sudo bash deploy/gateway.sh
+```
+
+先只校验环境、不改任何文件：
+
+```bash
+bash deploy/gateway.sh --check-only
+```
+
+脚本会在证书缺失时用 ACME webroot 自动签发，之后重装完整配置并 reload nginx。
+
+### 为什么用单源网关而不是直接暴露多个端口
+
+前端从 `/config.js` 的 `window.BAY_CONFIG` 读三处地址，留空则回落到 `location.origin`。
+把 `BAY_API_URL` / `BAY_WS_URL` / `BAY_ASSET_URL` 都设为 `https://<域名>` 后：
+
+- 浏览器里只有 **一个来源**，不需要配置 CORS 或跨站 Cookie；后端 `allowed()` 校验
+  `Origin` 等于同源 `https://<Host>`，天然满足。
+- `apps/game-web/src/api.ts` 会把 `https:` 自动转成 `wss:`，WebSocket 直接复用同一域名。
+- 不再需要同时映射五个对外端口，也绕开了部分浏览器对非标端口/混合内容的限制。
+
+对应 `.env` 需要设成下面这样（`BAY_SECURE_COOKIE=1` 强制 Cookie 仅在 HTTPS 发送）：
+
+```text
+BAY_API_URL=https://<域名>
+BAY_WS_URL=wss://<域名>
+BAY_ASSET_URL=https://<域名>
+BAY_ORIGINS=https://<域名>
+BAY_SECURE_COOKIE=1
+```
+
+### 证书与续期
+
+- 证书由 Let's Encrypt 签发，覆盖主域名与 www 子域；80 端口的
+  `/.well-known/acme-challenge/` 留给 HTTP-01 校验与续期。
+- `certbot renew` 由系统自带的 `certbot.timer` 调度，到期后自动续期并 reload nginx，
+  无需手工介入。
+- 网关配置在 `/etc/nginx/sites-available/<域名>`，来自 `deploy/gateway.conf` 的渲染结果；
+  改完模板后重跑 `sudo bash deploy/gateway.sh` 即可更新。
+
 ## 单机分服
 
 需要 Docker Compose（≥ 2.20 可直接用仓库根入口）与 Python 3.12（只用于 `init.py` 和迁移
