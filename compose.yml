@@ -1,0 +1,7 @@
+# 从仓库根直接 `docker compose up` 的入口。服务的唯一真相仍在
+# deploy/compose.yml，这里只做 include，避免两处维护同一份定义。
+# include 需要 Docker Compose >= 2.20；更早的版本请继续用
+# `docker compose -f deploy/compose.yml ...`（BreezeStack.cmd 就是这么写的）。
+name: aragon-v02
+include:
+  - path: deploy/compose.yml

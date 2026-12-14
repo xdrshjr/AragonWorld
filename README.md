@@ -12,10 +12,13 @@ React 19、TypeScript、Three.js、Ant Design、Python FastAPI、PostgreSQL 和 
 |---|---|---|---|---|
 | 分服版 | 双击 BreezeStack.cmd | [18080](http://127.0.0.1:18080/) | [18081](http://127.0.0.1:18081/) | PostgreSQL |
 | 本地一键版 | 双击 BreezeBay.cmd | [8000](http://127.0.0.1:8000/) | [8000/admin](http://127.0.0.1:8000/admin/) | SQLite |
+| 单容器版（可选） | `docker compose --profile solo up -d --build bay` | [18085](http://127.0.0.1:18085/) | [18085/admin](http://127.0.0.1:18085/admin/) | SQLite（命名卷 bay） |
 
-分服版需要运行 Docker Desktop 和 Python 3.12，首次启动构建后端镜像。单机版只需 Python 3.12 和 WebGL 2 浏览器，启动器会先检查 Python 依赖。若本机 8000 被占用，双击本地启动器会选择另一个空闲端口，游戏与后台需使用同一端口。
+分服版需要运行 Docker Desktop（Compose ≥ 2.20）和 Python 3.12；前端在镜像内构建，
+宿主机不需要 node/npm，也不再需要先产出 `dist/`。在仓库根执行 `python deploy/init.py` 后
+`docker compose up -d --build --wait` 即可，详见[部署说明](deploy/README.md)。单机版只需 Python 3.12 和 WebGL 2 浏览器，启动器会先检查 Python 依赖。若本机 8000 被占用，双击本地启动器会选择另一个空闲端口，游戏与后台需使用同一端口。
 
-两个模式是不同世界，账号、存档和在线列表各自独立。建议后续开发和联机测试以分服版为准。已打包 dist 与 assets，单纯体验游戏无需 Node.js。
+两个模式是不同世界，账号、存档和在线列表各自独立。建议后续开发和联机测试以分服版为准。素材 `assets/` 随仓库提供，前端产物由 Docker 在镜像内构建，跑分服版不需要在宿主机装 Node.js。
 
 1. 在游戏网页右上角打开「登录 / 注册」，选择「新居民？创建账号」。用户名支持 3–32 位字母、数字和下划线，密码 8–128 个字符。分服版允许未登录浏览，保存及入场需登录。
 2. 「角色」可换装、修改昵称、保存和导出 JSON。点击右上角用户名可按当前造型创建角色、切换角色或退出账号。每个账号最多八个角色。
@@ -240,7 +243,7 @@ npm run build
 - `npm run test:production` 启动临时本机服务，验证独立浏览器存档、动画、换装、素材库、点选行走、聊天、邀约、接管和互动。
 - `npm run test:reconnect` 在临时 SQLite 环境启动 5 个脚本客户端，执行 500 次 WebSocket 中断与恢复。使用已安装开发依赖的 Python 虚拟环境。
 - 在本机一键版运行时执行 `npm run record:outing` 重新录制两个视口，需要 Playwright 的 FFmpeg 组件和系统 ffmpeg。
-- 先启动一次分服版，然后运行 `npm run test:split`。测试会创建独立的七容器环境和临时数据库，覆盖注册、第二个角色、Python Agent、管理端、Redis 在线列表、账号停用及审计。脚本会强制重启独立测试项目的实时服务，验证重连和重复领奖。
+- 运行 `npm run test:split`：它自己构建镜像并启动独立测试环境，无须先启动分服版。测试会创建独立的七容器环境和临时数据库（`bay` 属 `--profile solo`，默认不启动），覆盖注册、第二个角色、Python Agent、管理端、Redis 在线列表、账号停用及审计。脚本会强制重启独立测试项目的实时服务，验证重连和重复领奖。
 - 浏览器测试使用 playwright-core 与本地 Chromium 或 Edge，可用 CHROME 环境变量指定路径。原始渲染样本见 [性能数据](checks/performance-build.json)。
 
 ## Blender 素材

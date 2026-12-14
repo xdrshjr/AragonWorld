@@ -1,6 +1,6 @@
 # V0.9.1 部署与迁移
 
-从 V0.2 至 V0.8 升级时保留原有 Compose 项目名 `aragon-v02`、数据库卷和 `.env`。先备份数据库，待在线玩家离开后构建两套前端和新镜像并更新服务。API 启动时自动补齐 `bay_journals`、`bay_checkpoints`、`bay_rewards`、`bay_life_events`、`bay_relations`、`bay_letters`、`bay_reports`、`bay_wallets`、`bay_stock`、`bay_transactions` 和 `bay_homes` 表。保留角色原位置和手记，升级前的约见不补发印章。请先启动新版 API，再启动单个实时服务进程。实时服务依赖数据库事务完成存档和结算，Redis 继续只保存在线状态。
+从 V0.2 至 V0.8 升级时保留原有 Compose 项目名 `aragon-v02`、数据库卷和 `.env`。先备份数据库，待在线玩家离开后重建镜像（两套前端在镜像内构建）并更新服务。API 启动时自动补齐 `bay_journals`、`bay_checkpoints`、`bay_rewards`、`bay_life_events`、`bay_relations`、`bay_letters`、`bay_reports`、`bay_wallets`、`bay_stock`、`bay_transactions` 和 `bay_homes` 表。保留角色原位置和手记，升级前的约见不补发印章。请先启动新版 API，再启动单个实时服务进程。实时服务依赖数据库事务完成存档和结算，Redis 继续只保存在线状态。
 
 好友关系、屏蔽、最近 40 条私聊和举报在数据库保存。请限制数据库及其备份的访问权限，私信正文以明文入库。队伍、邀请和共同委托仅保留在当前世界进程。升级前先通知玩家结算并离开，确认 `/api/health` 的 online 为 0。API 和 world 使用相同的 `aragon-api:0.9.1`，游戏端、后台和服务端应一起更新。注册角色首次连入时会载入个人关系，当前仍要求每个世界仅运行一个实时进程。
 
@@ -37,17 +37,67 @@ V0.9 API 启动时创建 `bay_agent_*` 系列表，保留旧角色的进度、�
 - 实时服务需能通过 HTTPS 到达 `api.deepseek.com`，使用 [Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/) 的 JSON 输出模式。管理页「已配置」只代表已读到配置，真实调用可用 `npm run test:agent-live` 验证本机 Python 环境。所有登录角色共用当前实时服的模型额度，开放注册前请核对预算。
 - 在 Linux 以非特权用户启动容器时，请确保运行用户可以只读访问挂载文件。不要把密钥放在启动命令、Vite 配置或日志里。
 
-## 单机分服
+## Docker 快速开始
 
-项目根目录包含预构建的 dist/game 和 dist/admin。需要 Docker Compose 及 Python 3.12。用 Windows 的 `BreezeStack.cmd` 或下列命令启动。镜像首次构建会安装 Python 依赖。
+源码即可启动，宿主机不需要 node/npm，也不需要先构建 `dist`：游戏端与管理端都在
+`deploy/web.Dockerfile` 的 node 阶段里用 `npm run build` 现构建，nginx 镜像只装产物。
+后端镜像是 `deploy/backend.Dockerfile`，单容器一键版是 `deploy/solo.Dockerfile`。
+
+需要 Docker Compose **2.20 或更高**（仓库根 `compose.yml` 用的是 `include`）。构建上下文
+由根目录 `.dockerignore` 白名单决定，只送进前端源码、`backend/`、`requirements.txt` 和后端
+启动必读的三个 JSON；GLB 素材走只读挂载，不进镜像。
 
 ```powershell
 python deploy/init.py
-docker compose -f deploy/compose.yml up -d --build --wait
-docker compose -f deploy/compose.yml ps
+docker compose up -d --build --wait
+docker compose ps
 ```
 
-`deploy/init.py` 只在没有 `deploy/.env` 时生成两组随机数据库密码。保存该文件，勿提交或分发。PostgreSQL 使用命名卷 data，修改已有安装的 .env 不会同步更改数据库内的口令。执行 `docker compose -f deploy/compose.yml down` 可停止服务并保留数据。更新前请先备份数据库。项目包排除了机器上的 .env、数据库和测试账号。
+也可以在仓库根用不依赖 `include` 的老写法，两者读同一份服务定义：
+
+```powershell
+docker compose -f deploy/compose.yml up -d --build --wait
+```
+
+Compose 版本低于 2.20 时只能用后一种写法（`BreezeStack.cmd` 走的就是它）。
+
+`python deploy/init.py` 会同时写出仓库根 `.env` 和 `deploy/.env`，两处口令一致，因此两个
+入口插值结果相同；两个文件都已存在时它不改动任何内容。若只有 `deploy/.env`（旧安装），
+它会用里面的口令补齐根 `.env`，不会给已有的 PostgreSQL 卷换口令。变量含义见
+`.env.example`，`.env` 不要提交或分发。
+
+前端地址仍由 nginx 的 envsubst 注入 `/config.js`，改 `BAY_API_URL` / `BAY_WS_URL` /
+`BAY_ASSET_URL` 后重建 play 与 admin 容器即可，不必重新构建前端。
+
+```powershell
+docker compose up -d --no-deps --force-recreate play admin
+```
+
+这条命令只让 nginx 重新读取 `config.js` 里的地址。改了 `apps/` 下的前端源码则要加 `--build` 重新构建镜像，宿主机不再挂载 `dist`：
+
+```powershell
+docker compose up -d --build --no-deps play admin
+```
+
+### 单容器一键版（可选）
+
+只需演示或内网试用时，可以只跑一个容器：SQLite 落命名卷 `bay`，在线快照在进程内，不启用
+PostgreSQL 与 Redis。
+
+```powershell
+docker compose --profile solo up -d --build bay
+```
+
+入口是 <http://127.0.0.1:18085>，后台在同一端口的 `/admin`。`BAY_GUESTS=1` 开放匿名预览，
+改成 `0` 就必须注册登录。它和分服版是不同世界，账号与存档互不相通，旧的
+`~/.aragongta/bay.sqlite3` 也不会自动搬进卷里。不加 `--profile solo` 时这个服务不会被创建。
+
+## 单机分服
+
+需要 Docker Compose（≥ 2.20 可直接用仓库根入口）与 Python 3.12（只用于 `init.py` 和迁移
+命令；构建镜像本身不需要 node）。用 Windows 的 `BreezeStack.cmd` 或上节命令启动。
+
+`deploy/init.py` 在缺少 `.env` 时生成两组随机数据库密码，并同时写到仓库根与 `deploy/`，两处口令一致。保存这两个文件，勿提交或分发；只有一边存在时它会用已有口令补齐另一边，不会替换数据库内的口令。PostgreSQL 使用命名卷 data，修改已有安装的 .env 不会同步更改数据库内的口令。执行 `docker compose -f deploy/compose.yml down` 可停止服务并保留数据。更新前请先备份数据库。项目包排除了机器上的 .env、数据库和测试账号。
 
 | 服务 | 默认本机端口 | 对外入口示例 | 负责内容 |
 |---|---:|---|---|
@@ -58,6 +108,7 @@ docker compose -f deploy/compose.yml ps
 | assets | 18084 | assets.example.com | /assets/ 路径下的公开静态素材 |
 | postgres | 15432 | 仅内网 | 账号、存档、会话、入场凭证、操作记录 |
 | redis | 16379 | 仅内网 | 小镇在线快照，约每秒刷新，6 秒后过期 |
+| bay | 18085 | 仅本机演示 | 单容器一键版：SQLite 落命名卷 bay、在线快照在进程内，需加 `--profile solo` 才会创建 |
 
 ## 多主机部署
 
@@ -66,7 +117,7 @@ docker compose -f deploy/compose.yml ps
 1. **数据机** 将 DB_BIND 设为数据机私网地址，仅允许后端的私网连接。启动 `docker compose -f deploy/compose.yml up -d --wait postgres redis`。Redis 与 PostgreSQL 无需公网入口。
 2. **业务机** 配置 DATABASE_URL 和 REDIS_URL，使用数据机的实际口令及私网地址。设置 BAY_ORIGINS 为游戏端及管理端的完整来源，逗号分隔，不带末尾斜线。生产 HTTPS 环境设置 BAY_SECURE_COOKIE=1。执行 `docker compose -f deploy/compose.yml up -d --build --no-deps api`。访问 /api/health 验证数据库表已初始化。
 3. **实时服** 使用相同数据库、Redis、BAY_ROOM 和 BAY_ORIGINS，执行 `docker compose -f deploy/compose.yml up -d --build --no-deps game`。本版每个房间只运行一个游戏进程，Redis 共享在线快照，不负责分布式模拟。
-4. **静态站点** 设置 BAY_API_URL、BAY_WS_URL、BAY_ASSET_URL 为三个公开服务的来源，保留 https 或 wss 协议，不含 /api、/ws 或 /assets。分别在对应主机执行 `docker compose -f deploy/compose.yml up -d --no-deps play`、`docker compose -f deploy/compose.yml up -d --no-deps admin`、`docker compose -f deploy/compose.yml up -d --no-deps assets`。静态资源也可以直接发布到 CDN 的 /assets/ 前缀下。
+4. **静态站点** 设置 BAY_API_URL、BAY_WS_URL、BAY_ASSET_URL 为三个公开服务的来源，保留 https 或 wss 协议，不含 /api、/ws 或 /assets。分别在对应主机执行 `docker compose -f deploy/compose.yml up -d --build --no-deps play`、`docker compose -f deploy/compose.yml up -d --build --no-deps admin`、`docker compose -f deploy/compose.yml up -d --no-deps assets`。静态资源也可以直接发布到 CDN 的 /assets/ 前缀下。
 5. **域名与入口** 在各主机的 HTTPS 入口将域名转发到表中对应本地端口。实时入口需转发 WebSocket Upgrade，保留 Origin。证书、DNS、网络规则和备份由部署环境提供。默认端口仅绑定回环地址。如反向代理在其他主机，需按私网拓扑调整 BAY_BIND。
 6. **验证** 检查两站 /config.js 均使用对应公开地址，API 的 /api/health 返回 world_available=true。用两个不同用户和一个 Agent 联机并验证管理地图。账号权限提升命令在业务机运行。
 
@@ -84,4 +135,4 @@ docker compose -f deploy/compose.yml run --rm --no-deps -v "${HOME}/.aragongta/b
 
 ## 验收命令
 
-`npm run test:split` 需要已构建的 aragon-api:0.9.1、两套前端产物、本地 Docker、Python 依赖和 Chromium。测试使用随机命名的独立 Compose 项目，19080–19084 端口和临时数据库，结束时只清理该测试项目。验证真实的 PostgreSQL、Redis、跨来源 GLB、注册与角色切换、Python Agent、托管与手记、三阶段断网与实时服务强制重启、重复领奖、管理员登录、地图、好友私信、举报审核、工资、重启后背包恢复及订单重放、室内重启与家具恢复、停用及操作记录。不要在主 Compose 项目上运行带卷清理的命令。
+`npm run test:split` 会自己先执行 `docker compose build`，再 `up -d --wait --no-build` 复用同一批镜像，因此不需要预先构建 `aragon-api:0.9.1` 或前端产物；运行时只需要本地 Docker、Python 依赖（`.venv`）和 Chromium。`deploy/test.yml` 用了 `!override` 标签，这条测试需要 Compose ≥ 2.24（`include` 本身只要求 2.20）。测试使用随机命名的独立 Compose 项目，19080–19084 端口和临时数据库，结束时只清理该测试项目。验证真实的 PostgreSQL、Redis、跨来源 GLB、注册与角色切换、Python Agent、托管与手记、三阶段断网与实时服务强制重启、重复领奖、管理员登录、地图、好友私信、举报审核、工资、重启后背包恢复及订单重放、室内重启与家具恢复、停用及操作记录。不要在主 Compose 项目上运行带卷清理的命令。

@@ -13,7 +13,6 @@ x-app: &app
   environment: *common
   restart: unless-stopped
 x-web: &web
-  image: nginx:1.28-alpine
   restart: unless-stopped
   environment:
     BAY_API_URL: ${BAY_API_URL:-http://127.0.0.1:18082}
@@ -57,6 +56,7 @@ services:
       interval: 5s
       timeout: 4s
       retries: 20
+      start_period: 20s
   game:
     <<: *app
     environment:
@@ -67,20 +67,44 @@ services:
     ports: ["${BAY_BIND:-127.0.0.1}:18083:8001"]
     depends_on:
       api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 20s
   play:
     <<: *web
+    image: aragon-game:0.9.1
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      target: game
     volumes:
-      - ../dist/game:/usr/share/nginx/html:ro
       - ./web.conf:/etc/nginx/conf.d/default.conf:ro
       - ./config.js.template:/etc/nginx/templates/config.js.template:ro
     ports: ["${BAY_BIND:-127.0.0.1}:18080:80"]
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1/config.js"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
   admin:
     <<: *web
+    image: aragon-admin:0.9.1
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+      target: admin
     volumes:
-      - ../dist/admin:/usr/share/nginx/html:ro
       - ./web.conf:/etc/nginx/conf.d/default.conf:ro
       - ./config.js.template:/etc/nginx/templates/config.js.template:ro
     ports: ["${BAY_BIND:-127.0.0.1}:18081:80"]
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1/config.js"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
   assets:
     image: nginx:1.28-alpine
     restart: unless-stopped
@@ -88,5 +112,35 @@ services:
       - ../assets:/usr/share/nginx/html/assets:ro
       - ./assets.conf:/etc/nginx/conf.d/default.conf:ro
     ports: ["${BAY_BIND:-127.0.0.1}:18084:80"]
+    healthcheck:
+      test: ["CMD","wget","-q","-O","/dev/null","http://127.0.0.1/assets/manifest.json"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  bay:
+    # 单容器一键版：SQLite + 进程内在线快照，不连 postgres/redis。
+    # docker compose --profile solo up -d bay
+    profiles: ["solo"]
+    image: aragon-bay:0.9.1
+    build:
+      context: ..
+      dockerfile: deploy/solo.Dockerfile
+    restart: unless-stopped
+    environment:
+      BAY_GUESTS: ${BAY_GUESTS:-1}
+      BAY_ROOM: ${BAY_ROOM:-breeze}
+      BAY_DB: /data/bay.sqlite3
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    volumes:
+      - ../assets:/app/assets:ro
+      - bay:/data
+    ports: ["${BAY_BIND:-127.0.0.1}:18085:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 20s
 volumes:
   data:
+  bay:

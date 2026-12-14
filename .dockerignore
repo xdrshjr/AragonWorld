@@ -1,11 +1,36 @@
+# 构建上下文只保留镜像真正需要的文件。先全排除，再按镜像所需逐项放行：
+# 前端构建输入（package*、tsconfig、vite.config、apps、packages）、后端源码、
+# 以及后端启动时必读的三个 JSON。GLB 资产、node_modules、渲染图、文档与
+# 本机配置都不进上下文。
+# 新增根级构建输入（例如 .npmrc）必须在这里补一行，否则会被静默丢弃，
+# 报错只会出现在容器内的构建阶段。
+# 顺序有意义：首行 `**` 是 Docker 文档里白名单写法的通配（不带目录层级限制，
+# 因此根目录的 .env、.git 也会被排除）；末尾几条重新排除生成物，覆盖上面的放行。
 **
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.mjs
 !requirements.txt
 !backend/
-!backend/*.py
+!backend/**
+!apps/
+!apps/**
+!packages/
+!packages/**
+!scenes/
+!scenes/breeze_bay.json
 !assets/
 !assets/manifest.json
 !assets/characters/
 !assets/characters/styles.json
-!scenes/
-!scenes/breeze_bay.json
-**/__pycache__/
+**/node_modules
+**/node_modules/**
+**/dist
+**/dist/**
+**/__pycache__
+**/__pycache__/**
+# 素材站由 nginx 只读挂载整个 assets/，镜像本身只需要上面两个 JSON。
+# 素材只有 .glb（约 13 MB）——不在构建期被 import，只是浏览器运行时按 URL 取，
+# 因此用文件级排除挡在上下文外；这条不排除目录，不会影响上面 styles.json 的放行。
+assets/*/*.glb

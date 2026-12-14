@@ -31,6 +31,9 @@ const player = { username: 'traveler', password: randomUUID() },
   operator = { username: 'operator', password: randomUUID() }
 let agent
 try {
+  // 前端产物已改成在镜像里构建，先把七个服务的镜像建出来；
+  // 后面 game 的强制重启继续用 --no-build 复用同一批镜像。
+  compose('build')
   compose('up', '-d', '--wait', '--no-build')
   const admin = await browser.newPage({ viewport: { width: 1400, height: 900 } })
   admin.on('pageerror', (e) => errors.push(e.message))
