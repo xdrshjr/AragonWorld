@@ -4,9 +4,11 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, Request, Response, HTTPException, Depends
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+import logging
 import os
 import secrets
 import json
+import time
 
 from .models import Profile, TicketRequest, StatusChange, Credentials, ReportDecision
 from .store import ProfileStore, lifetime
@@ -18,8 +20,22 @@ from .common import Presence, application, catalog, database
 router = APIRouter(prefix="/api")
 
 
+def configure_auth_log():
+    """给 bay.auth 挂独立 StreamHandler；OFF 映射到 CRITICAL+1。"""
+    log = logging.getLogger("bay.auth")
+    for handler in list(log.handlers):
+        log.removeHandler(handler)
+    level = os.getenv("BAY_AUTH_LOG", "INFO").upper()
+    log.setLevel(logging.CRITICAL + 1 if level == "OFF" else level)
+    log.propagate = False
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+    log.addHandler(handler)
+
+
 @asynccontextmanager
 async def api_life(app):
+    configure_auth_log()
     app.state.store = ProfileStore(database())
     app.state.presence = Presence()
     app.state.data = catalog()
@@ -44,9 +60,20 @@ def token(req):
     return req.cookies.get(cookie_name(req), "")
 
 
+def record_timing(req, section, started):
+    timing = getattr(req.state, "timing", None)
+    if timing is None:
+        timing = {}
+        req.state.timing = timing
+    timing[section] = round((time.perf_counter() - started) * 1000, 1)
+    return timing
+
+
 def auth(req: Request):
     key = token(req)
+    started = time.perf_counter()
     account = req.app.state.store.session(key) if key else None
+    record_timing(req, "session", started)
     if not account:
         raise HTTPException(401, "请先登录")
     return account
@@ -101,8 +128,12 @@ def me(req: Request):
 
 def login(req, response, credentials, first=None):
     store = req.app.state.store
+    started = time.perf_counter()
     key = store.authenticate(credentials, first)
+    record_timing(req, "authenticate", started)
+    started = time.perf_counter()
     account = store.session(key)
+    record_timing(req, "session", started)
     if req.headers.get("x-bay-client") == "admin" and not account["admin"]:
         store.logout(key)
         raise HTTPException(403, "需要管理员权限")
@@ -181,7 +212,10 @@ def save(req: Request, response: Response, profile: Profile) -> Profile:
 
 @router.post("/tickets")
 def ticket(req: Request, body: TicketRequest, user=Depends(auth)):
-    return req.app.state.store.issue(user, token(req), body)
+    started = time.perf_counter()
+    grant = req.app.state.store.issue(user, token(req), body)
+    record_timing(req, "issue", started)
+    return grant
 
 
 @router.get("/admin/economy")

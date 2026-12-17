@@ -195,3 +195,59 @@ docker compose -f deploy/compose.yml run --rm --no-deps -v "${HOME}/.aragongta/b
 ## 验收命令
 
 `npm run test:split` 会自己先执行 `docker compose build`，再 `up -d --wait --no-build` 复用同一批镜像，因此不需要预先构建 `aragon-api:0.9.1` 或前端产物；运行时只需要本地 Docker、Python 依赖（`.venv`）和 Chromium。`deploy/test.yml` 用了 `!override` 标签，这条测试需要 Compose ≥ 2.24（`include` 本身只要求 2.20）。测试使用随机命名的独立 Compose 项目，19080–19084 端口和临时数据库，结束时只清理该测试项目。验证真实的 PostgreSQL、Redis、跨来源 GLB、注册与角色切换、Python Agent、托管与手记、三阶段断网与实时服务强制重启、重复领奖、管理员登录、地图、好友私信、举报审核、工资、重启后背包恢复及订单重放、室内重启与家具恢复、停用及操作记录。不要在主 Compose 项目上运行带卷清理的命令。
+
+## 静态资源压缩、内容指纹与缓存（首页加载可靠性）
+
+首页加载失败与弱网放大器相关改动（见 `docs/plans/homepage-load-resilience/spec.md`）：
+
+- **nginx 压缩**：`deploy/web.conf` 打开 `gzip on` + `gzip_static on`（优先预压缩 `.gz`，缺 `.gz` 时动态 gzip 兜底）+ `gzip_vary on`；`deploy/gateway.conf` 对未被上游压缩的 `/api/` JSON 兜底压缩。`gzip_types` 同时包含 `text/javascript` 与 `application/javascript`（nginx 1.28 的 `.js` 为 `text/javascript`）。不手写 `Vary`，由 `gzip_vary on` 统一产出。
+- **预压缩产物**：`vite.config.mjs` 的 `precompress` 插件在构建期用 `zlib.gzipSync(level 9)` 为 ≥1 KB 的 `.js/.css/.html/.json/.svg/.wasm` 写出同目录 `.gz`；`web.Dockerfile` 的 `COPY --from=build` 自动带上，无需改 Dockerfile。
+- **缓存头**：`/client/*`（含 `three`、`react` 等带 hash chunk）与 `/admin/client/*` 为 `public, max-age=31536000, immutable`；`/index.html`、`/` 为 `no-cache`；`/config.js` 为 `no-store`；`/client/` 缺失文件返回 404（不回退 HTML）。
+- **GLB 内容指纹**：`scripts/fingerprint.py` 为 49 个 GLB 生成 `<name>.<sha256前8位>.glb` 副本并在 `assets/manifest.json` 写入 `hash`/`url`/`wardrobe_url`/`interior.harbor.url`。副本为生成物（`.gitignore` 忽略），**更新 GLB 资产后、`docker compose up` 之前必须执行**：
+
+  ```powershell
+  python scripts/fingerprint.py
+  ```
+
+  `deploy/init.py`（`python deploy/init.py`）与 `preview.py` 启动前也会幂等调用它；`--check` 只校验不写，供 CI 使用。因为 assets 容器只读挂载 `../assets`，带指纹文件必须在宿主机生成。`manifest.json` 的 `hash`/`url` 字段进入版本控制，清单与实际指纹一起提交。
+- **素材站缓存**：`deploy/assets.conf` 对 `^/assets/.+\.[0-9a-f]{8}\.glb$` 返回 `public, max-age=31536000, immutable` + CORS `*`；`/assets/manifest.json` 为 `no-cache` + gzip；未指纹旧路径保留 `max-age=300` 兼容。
+- **网关超时**：`deploy/gateway.conf` 显式写出 `client_body_timeout 60s`、`client_header_timeout 20s`、`send_timeout 300s`、各 location 的 `proxy_connect_timeout 5s` / `proxy_read_timeout` / `proxy_send_timeout`（`/`、`/admin/` 为 60s，`/api/` 为 **75s**，`/assets/` 为 600s，`/ws/` 为 1h），并把 `error_log /var/log/nginx/aragonworld.error.log info;` 提级，保证 408/`client timed out` 可查（遵循长期运维要求：超时不得依赖默认值）。`/api/` 取 75s 是因为登录 HTTP 客户端超时已放宽到 60s（线上实测登录 26.7 s、取票 7–9 s），网关必须比客户端更宽，否则客户端看到无解释的失败。上线后用 `sudo logrotate -d /etc/logrotate.d/nginx` 干跑确认轮转规则并观察日志首日体量。
+
+## 认证与取票耗时观测（auth-latency-reconnect）
+
+- **argon2id 参数**：`backend/store.py` 的 `make_hasher()` 从环境变量读取，默认取 OWASP 推荐下限：
+
+  | 变量 | 默认 | 说明 |
+  |---|---|---|
+  | `BAY_ARGON2_TIME_COST` | `2` | 迭代次数；宿主机 CPU 富余可调高 |
+  | `BAY_ARGON2_MEMORY_COST` | `19456` | 内存（KiB），19 MiB |
+  | `BAY_ARGON2_PARALLELISM` | `1` | 并行度 |
+  | `BAY_AUTH_LOG` | `INFO` | `bay.auth` 日志级别；`OFF` 关闭计时日志 |
+
+  这些变量经 `deploy/compose.yml` 的 `x-common.environment` 透传给 api/game 容器；在 `deploy/.env` 设值后 `docker compose up -d --build --no-deps api game` 生效。登录成功后若旧哈希参数更弱，会按新参数自动重哈希（`check_needs_rehash`）。
+- **Server-Timing**：`/api/auth/*` 与 `/api/tickets` 响应带 `Server-Timing: app;dur=…, session;dur=…`；`bay.auth` 日志输出 `auth.timing mode=login|register hash_ms=… db_ms=…` 与 `ticket.timing issue_ms=…`，可用 `docker compose logs api` 查看。
+- **耗时探针**：`python checks/auth_probe.py --url https://<域名>`（默认 `BAY_PROBE_URL` 或 `http://127.0.0.1:8000`），每类请求跑 10 轮并输出 min/median/p95/max 与 Server-Timing 分段。停用账号项需要 `BAY_PROBE_ADMIN_USER`/`BAY_PROBE_ADMIN_PASSWORD`，否则跳过并标注。
+
+### 上线后验证（curl）
+
+```bash
+# 0) 认证/取票分段耗时（Server-Timing；仅 /api/auth/* 与 /api/tickets 返回该头）
+curl -s -D - -o /dev/null -X POST https://aragonworld.online/api/auth/login -H 'Content-Type: application/json' -d '{"username":"你的用户名","password":"你的密码"}'
+curl -s -D - -o /dev/null -X POST https://aragonworld.online/api/tickets -H 'Content-Type: application/json' -d '{"kind":"player"}'
+# 1) JS/CSS/清单压缩（应看到 content-encoding: gzip 与 vary: Accept-Encoding）
+curl -sI -H 'Accept-Encoding: gzip' https://aragonworld.online/client/<game-index>.js | grep -iE 'content-encoding|vary'
+curl -sI -H 'Accept-Encoding: gzip' https://aragonworld.online/admin/client/<admin-index>.js | grep -iE 'content-encoding|vary'
+curl -sI -H 'Accept-Encoding: gzip' https://aragonworld.online/assets/manifest.json | grep -iE 'content-encoding|vary'
+# 2) 长/短缓存
+curl -sI https://aragonworld.online/client/<game-index>.js | grep -i cache-control
+curl -sI https://aragonworld.online/assets/buildings/cafe.<hash>.glb | grep -iE 'cache-control|access-control-allow-origin'
+# 3) 缺失 chunk 必须 404（不能回退 HTML）
+curl -s -o /dev/null -w '%{http_code}\n' https://aragonworld.online/client/not-exist.js
+# 4) 网关超时可查
+tail -n 20 /var/log/nginx/aragonworld.error.log
+```
+
+### CDN 缓存规则建议
+
+- 同源前置 CDN（不改 `base`，不引入跨域）：`/client/*`、`/admin/client/*`、`/assets/**/*.<8hex>.glb` 缓存 1 年并尊重源站 `immutable`；`/index.html`、`/assets/manifest.json`、`/config.js`、`/api/*`、`/ws/*` 不缓存或仅协商缓存。
+- 若改为跨域 CDN，可后续新增 `VITE_PUBLIC_BASE` 并在 `config.js.template` 暴露（不在本次范围）；`BAY_ASSET_URL` 指向 CDN 已由 `endpoints.assets` 支持，无需改代码。

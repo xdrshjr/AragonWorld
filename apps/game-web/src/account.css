@@ -52,6 +52,14 @@
 .accountBox p {
   color: #99332b;
 }
+.accountBox #account-status {
+  color: #2c6d63;
+  font-size: 13px;
+}
+.accountBox button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
 @media (max-width: 760px) {
   .accountBtn {
     right: 10px;

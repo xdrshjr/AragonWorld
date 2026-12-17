@@ -10,20 +10,28 @@ class AgentAccount:
         self.api = api.rstrip("/")
         self.http = build_opener(HTTPCookieProcessor(CookieJar()))
 
-    def post(self, path, payload):
+    def post(self, path, payload, timeout=30):
         request = Request(
             self.api + "/api/" + path,
             json.dumps(payload).encode(),
             headers={"Content-Type": "application/json"},
         )
-        with self.http.open(request, timeout=10) as response:
+        with self.http.open(request, timeout=timeout) as response:
             return json.load(response)
 
     def login(self, username, password):
-        return self.post("auth/login", dict(username=username, password=password))
+        return self.post(
+            "auth/login",
+            dict(username=username, password=password),
+            timeout=45,
+        )
 
     def admission(self, character_id=None):
-        grant = self.post("tickets", dict(kind="agent", character_id=character_id))
+        grant = self.post(
+            "tickets",
+            dict(kind="agent", character_id=character_id),
+            timeout=30,
+        )
         return dict(type="join", v=grant["v"], ticket=grant["ticket"])
 
     def logout(self):

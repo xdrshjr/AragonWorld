@@ -15,12 +15,23 @@ import {
   type HomeView,
 } from '../../../packages/protocol'
 import type { Engine } from './engine'
-export const loadWorld = (signal: AbortSignal) => request<Catalog>('world', { signal })
-export const readProfile = (signal: AbortSignal) => request<Profile | null>('profile', { signal })
+export const loadWorld = (signal: AbortSignal) =>
+  request<Catalog>('world', { signal, timeout: 10000 })
+export const readProfile = (signal: AbortSignal) =>
+  request<Profile | null>('profile', { signal, timeout: 10000 })
 export const saveProfile = (profile: Profile) => send<Profile>('profile', profile, 'PUT')
+export const TICKET_TIMEOUT_MS = 30000
+export const TICKET_ATTEMPTS = 6
+export const RETRY_FIRST_DELAY_MS = 400
+export const RETRY_MAX_DELAY_MS = 4000
 export const admission = (profile: Profile, account: boolean) =>
   account
-    ? send<{ ticket: string; v: 2 }>('tickets', { kind: 'player' }).then((grant) => ({
+    ? request<{ ticket: string; v: 2 }>('tickets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'player' }),
+        timeout: TICKET_TIMEOUT_MS,
+      }).then((grant) => ({
         type: 'join',
         ticket: grant.ticket,
         v: grant.v,
@@ -272,7 +283,7 @@ export function connect(
   }
   function retry() {
     if (closed) return
-    if (++attempt > 12) {
+    if (++attempt > TICKET_ATTEMPTS) {
       offline('重连超时，请重新进入小镇恢复进度')
       return
     }
@@ -282,13 +293,13 @@ export function connect(
         if (closed) return
         const controller = new AbortController()
         fetching = controller
-        const deadline = window.setTimeout(() => controller.abort(), 4000)
         try {
           const grant = await request<{ ticket: string; v: 2 }>('tickets', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ kind: 'player', character_id: character }),
             signal: controller.signal,
+            timeout: TICKET_TIMEOUT_MS,
           })
           if (!closed) start({ type: 'join', ticket: grant.ticket, v: grant.v })
         } catch (error) {
@@ -297,10 +308,10 @@ export function connect(
             offline('角色或登录已失效，请重新登录')
           } else retry()
         } finally {
-          window.clearTimeout(deadline)
+          fetching = undefined
         }
       },
-      Math.min(400 * 2 ** (attempt - 1), 4000),
+      Math.min(RETRY_FIRST_DELAY_MS * 2 ** (attempt - 1), RETRY_MAX_DELAY_MS),
     )
   }
   start(join)

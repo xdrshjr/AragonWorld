@@ -218,7 +218,16 @@ class TownTest(unittest.TestCase):
             200,
         )
         self.assertEqual(len(c.get("/api/admin/overview").json()["logs"]), 1)
-        self.assertEqual(c.post("/api/auth/login", json=creds).status_code, 401)
+        denied = c.post("/api/auth/login", json=creds)
+        self.assertEqual(denied.status_code, 401)
+        self.assertEqual(denied.json()["detail"], "账号已停用，请联系管理员恢复")
+        self.assertEqual(
+            c.post(
+                "/api/auth/login",
+                json={"username": "resident", "password": secrets.token_hex(16)},
+            ).json()["detail"],
+            "账号或密码错误，或账号已停用",
+        )
 
     def test_citizen_admin(self):
         import secrets
@@ -288,6 +297,179 @@ class TownTest(unittest.TestCase):
         self.assertEqual(migrate(self.db, target)["skipped"], 1)
         self.assertEqual(target.get(c.cookies["bay_owner"]).model_dump(), profile)
         target.engine.dispose()
+
+    def test_disabled_account_guidance(self):
+        import secrets
+        from backend.store import users
+
+        c = self.client
+        creds = {"username": "sleepy", "password": secrets.token_hex(16)}
+        user = c.post("/api/auth/register", json=creds).json()
+        op = {"username": "operator", "password": secrets.token_hex(16)}
+        admin = c.post("/api/auth/register", json=op).json()
+        with app.state.store.engine.begin() as db:
+            db.execute(
+                users.update().where(users.c.id == admin["id"]).values(admin=True)
+            )
+        self.assertEqual(
+            c.put("/api/admin/accounts/" + user["id"], json={"disabled": True}).status_code,
+            200,
+        )
+        disabled = c.post("/api/auth/login", json=creds)
+        self.assertEqual(disabled.status_code, 401)
+        self.assertEqual(disabled.json()["detail"], "账号已停用，请联系管理员恢复")
+        wrong = c.post(
+            "/api/auth/login",
+            json={"username": "sleepy", "password": secrets.token_hex(16)},
+        )
+        self.assertEqual(wrong.status_code, 401)
+        self.assertEqual(wrong.json()["detail"], "账号或密码错误，或账号已停用")
+        unknown = c.post(
+            "/api/auth/login",
+            json={"username": "nobody_here", "password": secrets.token_hex(16)},
+        )
+        self.assertEqual(unknown.status_code, 401)
+        self.assertEqual(unknown.json()["detail"], "账号或密码错误，或账号已停用")
+
+    def test_unknown_user_verify_once(self):
+        import secrets
+        import backend.store as store
+
+        class SpyHasher:
+            def __init__(self, inner):
+                self.inner = inner
+                self.verifies = 0
+                self.hashes = 0
+
+            def verify(self, *args, **kwargs):
+                self.verifies += 1
+                return self.inner.verify(*args, **kwargs)
+
+            def hash(self, *args, **kwargs):
+                self.hashes += 1
+                return self.inner.hash(*args, **kwargs)
+
+            def __getattr__(self, name):
+                return getattr(self.inner, name)
+
+        spy = SpyHasher(store.hasher)
+        with patch.object(store, "hasher", spy):
+            response = self.client.post(
+                "/api/auth/login",
+                json={"username": "ghost_user", "password": secrets.token_hex(16)},
+            )
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(spy.verifies, 1)
+
+    def test_duplicate_register_skips_hash(self):
+        import secrets
+        import backend.store as store
+
+        class SpyHasher:
+            def __init__(self, inner):
+                self.inner = inner
+                self.verifies = 0
+                self.hashes = 0
+
+            def verify(self, *args, **kwargs):
+                self.verifies += 1
+                return self.inner.verify(*args, **kwargs)
+
+            def hash(self, *args, **kwargs):
+                self.hashes += 1
+                return self.inner.hash(*args, **kwargs)
+
+            def __getattr__(self, name):
+                return getattr(self.inner, name)
+
+        creds = {"username": "twice", "password": secrets.token_hex(16)}
+        self.client.post("/api/auth/register", json=creds)
+        spy = SpyHasher(store.hasher)
+        with patch.object(store, "hasher", spy):
+            again = self.client.post("/api/auth/register", json=creds)
+        self.assertEqual(again.status_code, 409)
+        self.assertEqual(again.json()["detail"], "该用户名已被使用")
+        self.assertEqual(spy.hashes, 0)
+
+    def test_argon2_defaults_and_env(self):
+        import backend.store as store
+
+        self.assertEqual(store.hasher.time_cost, 2)
+        self.assertEqual(store.hasher.memory_cost, 19456)
+        self.assertEqual(store.hasher.parallelism, 1)
+        with patch.dict(
+            os.environ,
+            {
+                "BAY_ARGON2_TIME_COST": "4",
+                "BAY_ARGON2_MEMORY_COST": "65536",
+                "BAY_ARGON2_PARALLELISM": "2",
+            },
+        ):
+            custom = store.make_hasher()
+        self.assertEqual(custom.time_cost, 4)
+        self.assertEqual(custom.memory_cost, 65536)
+        self.assertEqual(custom.parallelism, 2)
+
+    def test_login_rehashes_old_password(self):
+        import secrets
+        from argon2 import PasswordHasher, Type
+        import backend.store as store
+
+        import json
+
+        c = self.client
+        password = secrets.token_hex(16)
+        old = PasswordHasher(type=Type.ID, time_cost=3, memory_cost=65536, parallelism=4)
+        old_hash = old.hash(password)
+        account_id = "legacy-user"
+        preset = c.get("/api/world").json()["styles"]["presets"]["Leo"]
+        profile = json.dumps(
+            {"name": "旧人", "id": "Leo", "style": preset}, ensure_ascii=False
+        )
+        with app.state.store.engine.begin() as db:
+            db.execute(
+                store.users.insert().values(
+                    id=account_id,
+                    username="legacy",
+                    hash=old_hash,
+                    created=int(time.time()),
+                )
+            )
+            db.execute(
+                store.characters.insert().values(
+                    id="legacy-char",
+                    owner=account_id,
+                    payload=profile,
+                    created=int(time.time()),
+                )
+            )
+        response = c.post(
+            "/api/auth/login", json={"username": "legacy", "password": password}
+        )
+        self.assertEqual(response.status_code, 200)
+        with app.state.store.engine.connect() as db:
+            new_hash = db.scalar(
+                store.sa.select(store.users.c.hash).where(store.users.c.id == account_id)
+            )
+        self.assertIn("m=19456,t=2,p=1", new_hash)
+
+    def test_auth_server_timing(self):
+        import secrets
+
+        c = self.client
+        creds = {"username": "timed", "password": secrets.token_hex(16)}
+        registered = c.post("/api/auth/register", json=creds)
+        self.assertEqual(registered.status_code, 201)
+        self.assertIn("app;dur=", registered.headers["Server-Timing"])
+        self.assertIn("authenticate;dur=", registered.headers["Server-Timing"])
+        logged_in = c.post("/api/auth/login", json=creds)
+        self.assertEqual(logged_in.status_code, 200)
+        self.assertIn("app;dur=", logged_in.headers["Server-Timing"])
+        self.assertIn("session;dur=", logged_in.headers["Server-Timing"])
+        ticket = c.post("/api/tickets", json={"kind": "player"})
+        self.assertEqual(ticket.status_code, 200)
+        self.assertIn("app;dur=", ticket.headers["Server-Timing"])
+        self.assertIn("issue;dur=", ticket.headers["Server-Timing"])
 
     def test_movement_rules(self):
         world = app.state.world

@@ -1,5 +1,28 @@
-import { useState } from 'react'
-import { send, signIn, signOut, type Session, type Profile } from '../../../packages/protocol'
+import { useRef, useState } from 'react'
+import {
+  ResponseError,
+  send,
+  signIn,
+  signOut,
+  type Session,
+  type Profile,
+} from '../../../packages/protocol'
+
+type Step = 'idle' | 'login' | 'register' | 'select' | 'create' | 'logout'
+
+const STEP_LABELS: Record<Exclude<Step, 'idle'>, string> = {
+  login: '正在登录',
+  register: '正在注册',
+  select: '正在切换角色',
+  create: '正在创建角色',
+  logout: '正在退出',
+}
+
+function explain(e: unknown) {
+  if (e instanceof ResponseError && e.status === 0)
+    return '请求超时：服务器响应较慢，请点击按钮重试'
+  return (e as Error).message
+}
 
 export function AccountPanel({
   account,
@@ -12,18 +35,37 @@ export function AccountPanel({
 }) {
   const [register, change] = useState(false)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [step, setStep] = useState<Step>('idle')
+  const [waited, setWaited] = useState(0)
+  const lock = useRef(false)
+  const busy = step !== 'idle'
   const user = account.user
   const [name, setName] = useState('')
-  async function submit(fn: () => Promise<unknown>) {
-    setBusy(true)
+  async function submit(kind: Step, fn: () => Promise<unknown>) {
+    if (lock.current) return
+    lock.current = true
+    setStep(kind)
     setError('')
+    setWaited(0)
+    const started = Date.now()
+    const timer = window.setInterval(
+      () => setWaited(Math.floor((Date.now() - started) / 1000)),
+      500,
+    )
+    let ok = false
     try {
       await fn()
+      ok = true
       location.reload()
     } catch (e) {
-      setError((e as Error).message)
-      setBusy(false)
+      setError(explain(e))
+    } finally {
+      window.clearInterval(timer)
+      if (!ok) {
+        lock.current = false
+        setStep('idle')
+        setWaited(0)
+      }
     }
   }
   return (
@@ -41,7 +83,9 @@ export function AccountPanel({
                 className={c.character_id === user.active ? 'active' : ''}
                 key={c.character_id}
                 disabled={busy || user.active === c.character_id}
-                onClick={() => submit(() => send('characters/' + c.character_id + '/select'))}
+                onClick={() =>
+                  submit('select', () => send('characters/' + c.character_id + '/select'))
+                }
               >
                 {c.profile.name} · {c.profile.id}{' '}
                 {c.character_id === user.active ? '　当前角色' : ''}
@@ -51,7 +95,7 @@ export function AccountPanel({
             <form
               onSubmit={(e) => {
                 e.preventDefault()
-                submit(() => send('characters', { ...profile, name }))
+                submit('create', () => send('characters', { ...profile, name }))
               }}
             >
               <label>
@@ -65,12 +109,12 @@ export function AccountPanel({
                   placeholder="新角色昵称"
                 />
               </label>
-              <button disabled={busy} className="active">
-                创建并切换
+              <button disabled={busy} className="active" aria-busy={busy}>
+                {step === 'create' ? '创建中…' : '创建并切换'}
               </button>
             </form>
-            <button id="logout" disabled={busy} onClick={() => submit(signOut)}>
-              退出账号
+            <button id="logout" disabled={busy} onClick={() => submit('logout', signOut)}>
+              {step === 'logout' ? '退出中…' : '退出账号'}
             </button>
           </>
         ) : (
@@ -80,7 +124,7 @@ export function AccountPanel({
               onSubmit={(e) => {
                 e.preventDefault()
                 const data = new FormData(e.currentTarget)
-                submit(() =>
+                submit(register ? 'register' : 'login', () =>
                   signIn(
                     {
                       username: String(data.get('username')),
@@ -113,14 +157,26 @@ export function AccountPanel({
                   autoComplete={register ? 'new-password' : 'current-password'}
                 />
               </label>
-              <button className="active" disabled={busy}>
-                {register ? '注册并登录' : '登录'}
+              <button className="active" disabled={busy} aria-busy={busy}>
+                {step === 'login'
+                  ? '登录中…'
+                  : step === 'register'
+                    ? '注册中…'
+                    : register
+                      ? '注册并登录'
+                      : '登录'}
               </button>
             </form>
-            <button id="switch-auth" onClick={() => change(!register)}>
+            <button id="switch-auth" disabled={busy} onClick={() => change(!register)}>
               {register ? '已有账号，返回登录' : '新居民？创建账号'}
             </button>
           </>
+        )}
+        {busy && (
+          <p id="account-status" role="status" aria-live="polite">
+            {STEP_LABELS[step]}…{' '}
+            {waited >= 3 ? `已等待 ${waited} 秒，服务器响应较慢，请稍候` : '请稍候'}
+          </p>
         )}
         {error && <p role="alert">{error}</p>}
       </section>

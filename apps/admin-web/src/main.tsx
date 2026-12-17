@@ -1,6 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Alert, Button, ConfigProvider, Input, Popconfirm, Spin, Table, Tag } from 'antd'
+import Alert from 'antd/es/alert'
+import Button from 'antd/es/button'
+import ConfigProvider from 'antd/es/config-provider'
+import Input from 'antd/es/input'
+import Spin from 'antd/es/spin'
+import Tag from 'antd/es/tag'
 import {
   AppstoreOutlined,
   EnvironmentOutlined,
@@ -16,6 +21,7 @@ import {
   WalletOutlined,
 } from '@ant-design/icons'
 import {
+  ResponseError,
   me,
   signIn,
   signOut,
@@ -28,9 +34,8 @@ import {
   type Catalog,
 } from '../../../packages/protocol'
 import './admin.css'
-import { Npcs } from './Npcs'
-import { Agents } from './Agents'
-import { EconomyPanel } from './EconomyPanel'
+import { Presence, type Residents } from './Presence'
+import { TabErrorBoundary, lazyWithRetry } from './lazy'
 
 const tabs = [
   ['概览', AppstoreOutlined],
@@ -58,9 +63,47 @@ const brand = (
   </div>
 )
 
+// 页签级懒加载：每个页签拆成独立 chunk，首屏不请求；失败自动重试 1 次并可在页签内重试。
+const LazyAccounts = lazyWithRetry(
+  () => import('./Accounts').then((m) => ({ default: m.Accounts })),
+  'Accounts',
+)
+const LazyLogs = lazyWithRetry(
+  () => import('./Logs').then((m) => ({ default: m.Logs })),
+  'Logs',
+)
+const LazyLife = lazyWithRetry(
+  () => import('./Life').then((m) => ({ default: m.Life })),
+  'Life',
+)
+const LazyReports = lazyWithRetry(
+  () => import('./Reports').then((m) => ({ default: m.Reports })),
+  'Reports',
+)
+const LazyEconomy = lazyWithRetry(
+  () => import('./EconomyPanel').then((m) => ({ default: m.EconomyPanel })),
+  'EconomyPanel',
+)
+const LazyAgents = lazyWithRetry(
+  () => import('./Agents').then((m) => ({ default: m.Agents })),
+  'Agents',
+)
+const LazyNpcs = lazyWithRetry(
+  () => import('./Npcs').then((m) => ({ default: m.Npcs })),
+  'Npcs',
+)
+const pending = (
+  <div style={{ padding: 40, textAlign: 'center' }}>
+    <Spin />
+  </div>
+)
+
 function Login({ done, reason }: { done: (u: User) => void; reason: string }) {
   const [error, setError] = useState(reason)
   const [busy, setBusy] = useState(false)
+  const [waited, setWaited] = useState(0)
+  // 同步互斥锁：连续回车时 state 尚未刷新，单靠 busy 挡不住重复提交。
+  const lock = useRef(false)
   return (
     <main className="login">
       <div className="scenery">
@@ -73,9 +116,17 @@ function Login({ done, reason }: { done: (u: User) => void; reason: string }) {
       <form
         onSubmit={async (e) => {
           e.preventDefault()
+          if (lock.current) return
+          lock.current = true
           const data = new FormData(e.currentTarget)
           setBusy(true)
           setError('')
+          setWaited(0)
+          const started = Date.now()
+          const timer = window.setInterval(
+            () => setWaited(Math.floor((Date.now() - started) / 1000)),
+            500,
+          )
           try {
             const u = await signIn({
               username: String(data.get('username')),
@@ -84,8 +135,15 @@ function Login({ done, reason }: { done: (u: User) => void; reason: string }) {
             if (!u.admin) throw Error('该账号没有管理权限')
             done(u)
           } catch (e) {
-            setError((e as Error).message)
+            const message =
+              e instanceof ResponseError && e.status === 0
+                ? '请求超时：服务器响应较慢，请重试'
+                : (e as Error).message
+            setError(message)
           } finally {
+            window.clearInterval(timer)
+            setWaited(0)
+            lock.current = false
             setBusy(false)
           }
         }}
@@ -101,15 +159,20 @@ function Login({ done, reason }: { done: (u: User) => void; reason: string }) {
           <Input.Password size="large" autoComplete="current-password" name="password" required />
         </label>
         {error && <Alert type="error" message={error} />}
+        {busy && (
+          <p className="login-status" role="status" aria-live="polite">
+            正在登录…{' '}
+            {waited >= 3 ? `已等待 ${waited} 秒，服务器响应较慢，请稍候` : '请稍候'}
+          </p>
+        )}
         <Button loading={busy} size="large" htmlType="submit" type="primary" block>
-          进入管理中心
+          {busy ? '登录中…' : '进入管理中心'}
         </Button>
       </form>
     </main>
   )
 }
 
-type Residents = Overview['world']['residents']
 function MapView({ people, catalog }: { people: Residents; catalog: Catalog | null }) {
   const houses = ['#728fb4', '#dfa777', '#de8662', '#bd6357', '#399781']
   return (
@@ -196,42 +259,6 @@ function MapView({ people, catalog }: { people: Residents; catalog: Catalog | nu
   )
 }
 
-function Presence({ rows }: { rows: Residents }) {
-  return (
-    <article>
-      <h3>在线居民 · {rows.length}</h3>
-      <Table
-        size="small"
-        locale={{ emptyText: '暂时没有在线居民' }}
-        rowKey="uid"
-        dataSource={rows}
-        pagination={{ pageSize: 8, hideOnSinglePage: true }}
-        columns={[
-          {
-            title: '角色',
-            dataIndex: 'name',
-            render: (name: string, r) => (
-              <div className="person">
-                <strong>{name}</strong>
-                <span>
-                  {r.kind === 'agent' ? 'Agent' : '玩家'} · {r.id} {r.riding ? '· 悬浮板 ' : ''}
-                  {r.control === 'deepseek'
-                    ? '· DeepSeek'
-                    : r.kind === 'player' && r.control !== 'manual'
-                      ? '· 托管'
-                      : ''}{' '}
-                  {r.intent}
-                </span>
-              </div>
-            ),
-          },
-          { title: '动作', dataIndex: 'action', render: (v) => <Tag color="cyan">{v}</Tag> },
-          { title: '坐标 X / Z', render: (_, r) => r.x.toFixed(1) + ' / ' + r.z.toFixed(1) },
-        ]}
-      />
-    </article>
-  )
-}
 function Dashboard({ user, exit }: { user: User; exit: () => void }) {
   const [tab, setTab] = useState(0),
     [data, setData] = useState<Overview | null>(null),
@@ -349,202 +376,60 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
               </div>
             )}
             {tab === 2 && (
-              <article>
-                <div className="row">
-                  <h3>账号列表</h3>
-                  <Input.Search
-                    style={{ width: 220 }}
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                    placeholder="搜索用户名"
+              <TabErrorBoundary onRetry={() => LazyAccounts.reset()}>
+                <Suspense fallback={pending}>
+                  <LazyAccounts
+                    data={data}
+                    filter={filter}
+                    setFilter={setFilter}
+                    toggle={toggle}
+                    date={date}
                   />
-                </div>
-                <Table
-                  rowKey="id"
-                  scroll={{ x: 660 }}
-                  dataSource={data.accounts.filter((r) =>
-                    r.username.includes(filter.toLowerCase()),
-                  )}
-                  columns={[
-                    { title: '用户名', dataIndex: 'username' },
-                    {
-                      title: '角色',
-                      render: (_, r) =>
-                        data.characters
-                          .filter((a) => a.owner === r.id)
-                          .map((a) => a.name)
-                          .join('、'),
-                    },
-                    { title: '注册时间', dataIndex: 'created', render: date },
-                    {
-                      title: '状态',
-                      render: (_, r) => (
-                        <Tag color={r.disabled ? 'red' : 'green'}>
-                          {r.admin ? '管理员' : r.disabled ? '已停用' : '正常'}
-                        </Tag>
-                      ),
-                    },
-                    {
-                      title: '操作',
-                      render: (_, r) =>
-                        !r.admin && (
-                          <Popconfirm
-                            title={r.disabled ? '恢复账号？' : '停用账号并断开其连接？'}
-                            okText="确定"
-                            cancelText="取消"
-                            onConfirm={() => toggle(r)}
-                          >
-                            <Button danger={!r.disabled}>{r.disabled ? '恢复' : '停用'}</Button>
-                          </Popconfirm>
-                        ),
-                    },
-                  ]}
-                />
-              </article>
+                </Suspense>
+              </TabErrorBoundary>
             )}
             {tab === 3 && <Presence rows={agents} />}
+            {tab === 4 && (
+              <TabErrorBoundary onRetry={() => LazyLogs.reset()}>
+                <Suspense fallback={pending}>
+                  <LazyLogs data={data} date={date} />
+                </Suspense>
+              </TabErrorBoundary>
+            )}
             {tab === 5 && (
-              <>
-                <article>
-                  <h3>
-                    海风镇　{data.world.life?.time ?? '—'}　
-                    <Tag color={data.world.deepseek ? 'blue' : 'default'}>
-                      {data.world.deepseek ? 'DeepSeek 已配置' : 'DeepSeek 未配置'}
-                    </Tag>
-                  </h3>
-                  {data.world.life?.shops.map((s) => (
-                    <Tag key={s.id} color={s.open ? 'green' : 'default'}>
-                      {s.name} · {s.open ? '营业中' : '打烊'}　{s.hours}
-                    </Tag>
-                  ))}
-                  <Table
-                    rowKey="id"
-                    size="small"
-                    pagination={false}
-                    dataSource={data.world.life?.npcs ?? []}
-                    columns={[
-                      { title: '居民', dataIndex: 'name' },
-                      { title: '日程', dataIndex: 'status' },
-                      {
-                        title: '地点',
-                        render: (_, n) => (n.action === 'Walk' ? '前往' : '') + n.where,
-                      },
-                      { title: '坐标', render: (_, n) => n.x.toFixed(1) + ' / ' + n.z.toFixed(1) },
-                    ]}
-                  />
-                </article>
-                <article style={{ marginTop: 16 }}>
-                  <h3>近期居民对话与模型动作</h3>
-                  <Table
-                    rowKey="id"
-                    size="small"
-                    dataSource={data.events}
-                    columns={[
-                      { title: '时间', dataIndex: 'created', render: (v) => date(v / 1000) },
-                      {
-                        title: '角色',
-                        render: (_, e) =>
-                          data.characters.find((c) => c.id === e.character)?.name ?? '—',
-                      },
-                      { title: '事件', dataIndex: 'event' },
-                      { title: '变化', dataIndex: 'detail' },
-                    ]}
-                  />
-                </article>
-              </>
+              <TabErrorBoundary onRetry={() => LazyLife.reset()}>
+                <Suspense fallback={pending}>
+                  <LazyLife data={data} date={date} />
+                </Suspense>
+              </TabErrorBoundary>
             )}
             {tab === 6 && (
-              <article>
-                <h3>角色举报 · 待审核优先，最多 100 条</h3>
-                <p>
-                  仅展示举报人提交的说明。审核结论会保留处理人和时间，如需停用账号，请到「账号与角色」操作。
-                </p>
-                <Table
-                  rowKey="id"
-                  scroll={{ x: 860 }}
-                  dataSource={data.reports ?? []}
-                  columns={[
-                    { title: '提交时间', dataIndex: 'created', render: date },
-                    { title: '举报人', dataIndex: 'reporter', render: identify },
-                    {
-                      title: '被举报角色',
-                      render: (_, r) => (
-                        <>
-                          {identify(r.target)}
-                          <Tag>
-                            {(
-                              {
-                                agent: '独立 Agent',
-                                player: '玩家',
-                                offline: '离线',
-                                waiting: '等待托管',
-                              } as Record<string, string>
-                            )[r.kind] ?? 'Agent 托管'}
-                          </Tag>
-                        </>
-                      ),
-                    },
-                    {
-                      title: '说明',
-                      dataIndex: 'reason',
-                      width: '27%',
-                      render: (v) => <span style={{ overflowWrap: 'anywhere' }}>{v}</span>,
-                    },
-                    {
-                      title: '审核状态',
-                      render: (_, r) =>
-                        r.reviewed ? (
-                          <>
-                            <Tag color="green">{r.status}</Tag>
-                            {r.reviewer}
-                            <br />
-                            {date(r.reviewed)}
-                          </>
-                        ) : (
-                          <Tag color="gold">待审核</Tag>
-                        ),
-                    },
-                    {
-                      title: '操作',
-                      render: (_, r) =>
-                        !r.reviewed &&
-                        ['已处理', '未采纳'].map((status) => (
-                          <Popconfirm
-                            key={status}
-                            title={'确认将举报标为「' + status + '」？'}
-                            okText="确定"
-                            cancelText="取消"
-                            onConfirm={() => review(r.id, status)}
-                          >
-                            <Button>{status}</Button>
-                          </Popconfirm>
-                        )),
-                    },
-                  ]}
-                />
-              </article>
+              <TabErrorBoundary onRetry={() => LazyReports.reset()}>
+                <Suspense fallback={pending}>
+                  <LazyReports data={data} review={review} identify={identify} date={date} />
+                </Suspense>
+              </TabErrorBoundary>
             )}
-            {tab === 8 && <Agents />}
-            {tab === 9 && <Npcs settings={() => setTab(8)} />}
-            {tab === 7 && <EconomyPanel data={data} />}
-            {tab === 4 && (
-              <article>
-                <h3>最近 50 条账号操作</h3>
-                <Table
-                  rowKey="id"
-                  dataSource={data.logs}
-                  columns={[
-                    { title: '时间', dataIndex: 'created', render: date },
-                    { title: '操作人', dataIndex: 'actor' },
-                    { title: '账号', dataIndex: 'target' },
-                    {
-                      title: '操作',
-                      dataIndex: 'event',
-                      render: (v) => (v === 'disable' ? '停用' : '恢复'),
-                    },
-                  ]}
-                />
-              </article>
+            {tab === 7 && (
+              <TabErrorBoundary onRetry={() => LazyEconomy.reset()}>
+                <Suspense fallback={pending}>
+                  <LazyEconomy data={data} />
+                </Suspense>
+              </TabErrorBoundary>
+            )}
+            {tab === 8 && (
+              <TabErrorBoundary onRetry={() => LazyAgents.reset()}>
+                <Suspense fallback={pending}>
+                  <LazyAgents />
+                </Suspense>
+              </TabErrorBoundary>
+            )}
+            {tab === 9 && (
+              <TabErrorBoundary onRetry={() => LazyNpcs.reset()}>
+                <Suspense fallback={pending}>
+                  <LazyNpcs settings={() => setTab(8)} />
+                </Suspense>
+              </TabErrorBoundary>
             )}
             <footer>
               世界快照　{data.world.at ? date(data.world.at) : '暂无数据'}　·　每 2.5 秒刷新
@@ -555,6 +440,7 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
     </div>
   )
 }
+
 function App() {
   const [user, setUser] = useState<User | null>(null),
     [reason, setReason] = useState(''),
@@ -582,6 +468,7 @@ function App() {
     <Login done={setUser} reason={reason} />
   )
 }
+
 createRoot(document.getElementById('root')!).render(
   <ConfigProvider
     theme={{

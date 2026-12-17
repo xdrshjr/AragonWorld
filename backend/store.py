@@ -1,7 +1,9 @@
 """Account data, legacy profiles, and atomic game admissions (SQLite / PostgreSQL)."""
 
 import json
+import logging
 from hashlib import sha256
+import os
 from pathlib import Path
 import secrets
 import time
@@ -9,7 +11,7 @@ from uuid import uuid4
 
 import sqlalchemy as sa
 from sqlalchemy.exc import IntegrityError
-from argon2 import PasswordHasher
+from argon2 import PasswordHasher, Type
 from argon2.exceptions import VerifyMismatchError
 from fastapi import HTTPException
 
@@ -181,8 +183,26 @@ audit = sa.Table(
     C("event", sa.String),
     C("created", sa.BigInteger),
 )
+INDEXES = (
+    sa.Index("bay_sessions_expires", sessions.c.expires),
+    sa.Index("bay_admissions_expires", passes.c.expires),
+)
 
-hasher = PasswordHasher()
+
+def make_hasher():
+    """按环境变量构造 argon2id 哈希器；默认取 OWASP 推荐下限。"""
+    return PasswordHasher(
+        type=Type.ID,
+        time_cost=int(os.getenv("BAY_ARGON2_TIME_COST", "2")),
+        memory_cost=int(os.getenv("BAY_ARGON2_MEMORY_COST", "19456")),
+        parallelism=int(os.getenv("BAY_ARGON2_PARALLELISM", "1")),
+    )
+
+
+hasher = make_hasher()
+# 不存在用户也做一次恒定时间校验，消除用户名枚举的时序差。
+DUMMY_HASH = hasher.hash(secrets.token_hex(16))
+log = logging.getLogger("bay.auth")
 lifetime = 7 * 86400
 
 
@@ -196,6 +216,22 @@ def uid():
 
 def now():
     return int(time.time())
+
+
+def _prune(c, table, key):
+    """限量清理过期行：先选最多 500 个主键再按主键删除。"""
+    stale = sa.select(key).where(table.c.expires <= now()).limit(500)
+    c.execute(table.delete().where(key.in_(stale)))
+
+
+def _verify_password(hash_value, password, timing):
+    """校验口令并把耗时记入 timing["hash_ms"]；不匹配时原样抛错。"""
+    started = time.perf_counter()
+    try:
+        hasher.verify(hash_value, password)
+    finally:
+        elapsed = (time.perf_counter() - started) * 1000
+        timing["hash_ms"] = timing.get("hash_ms", 0.0) + elapsed
 
 
 def visible(row):
@@ -215,6 +251,8 @@ class ProfileStore:
         self.engine = sa.create_engine(url, pool_pre_ping=True)
         if initialize:
             metadata.create_all(self.engine)
+            for index in INDEXES:
+                index.create(self.engine, checkfirst=True)
             from .agency_store import initialize
 
             initialize(self.engine)
@@ -338,45 +376,87 @@ class ProfileStore:
             if not changed.rowcount:
                 c.execute(profiles.insert().values(owner=owner, payload=payload))
 
+    def _username_taken(self, name):
+        with self.engine.connect() as c:
+            return bool(
+                c.scalar(sa.select(users.c.id).where(users.c.username == name))
+            )
+
+    def _register_user(self, c, name, password_digest, first_profile):
+        account, active = uid(), uid()
+        c.execute(
+            users.insert().values(
+                id=account,
+                username=name,
+                hash=password_digest,
+                created=now(),
+            )
+        )
+        c.execute(
+            characters.insert().values(
+                id=active,
+                owner=account,
+                payload=first_profile.model_dump_json(),
+                created=now(),
+            )
+        )
+        return account, active
+
+    def _verify_user(self, c, name, password, timing):
+        row = (
+            c.execute(sa.select(users).where(users.c.username == name))
+            .mappings()
+            .first()
+        )
+        if row is None:
+            try:
+                _verify_password(DUMMY_HASH, password, timing)
+            except VerifyMismatchError:
+                pass
+            raise HTTPException(401, "账号或密码错误，或账号已停用")
+        _verify_password(row.hash, password, timing)
+        if row.disabled:
+            raise HTTPException(401, "账号已停用，请联系管理员恢复")
+        if hasher.check_needs_rehash(row.hash):
+            started = time.perf_counter()
+            c.execute(
+                users.update()
+                .where(users.c.id == row.id)
+                .values(hash=hasher.hash(password))
+            )
+            elapsed = (time.perf_counter() - started) * 1000
+            timing["hash_ms"] = timing.get("hash_ms", 0.0) + elapsed
+        active = c.scalar(
+            sa.select(characters.c.id)
+            .where(characters.c.owner == row.id)
+            .order_by(characters.c.created, characters.c.id)
+        )
+        return row.id, active
+
     def authenticate(self, credentials, first_profile=None):
         name = credentials.username.lower()
         token = secrets.token_urlsafe(32)
+        timing = {"hash_ms": 0.0}
+        mode = "register" if first_profile is not None else "login"
+        password_digest = None
+        if first_profile is not None:
+            if self._username_taken(name):
+                raise HTTPException(409, "该用户名已被使用")
+            started = time.perf_counter()
+            password_digest = hasher.hash(credentials.password)
+            timing["hash_ms"] = (time.perf_counter() - started) * 1000
+        started = time.perf_counter()
         try:
             with self.engine.begin() as c:
                 if first_profile is not None:
-                    account, active = uid(), uid()
-                    c.execute(
-                        users.insert().values(
-                            id=account,
-                            username=name,
-                            hash=hasher.hash(credentials.password),
-                            created=now(),
-                        )
-                    )
-                    c.execute(
-                        characters.insert().values(
-                            id=active,
-                            owner=account,
-                            payload=first_profile.model_dump_json(),
-                            created=now(),
-                        )
+                    account, active = self._register_user(
+                        c, name, password_digest, first_profile
                     )
                 else:
-                    row = (
-                        c.execute(sa.select(users).where(users.c.username == name))
-                        .mappings()
-                        .first()
+                    account, active = self._verify_user(
+                        c, name, credentials.password, timing
                     )
-                    if row is None or row.disabled:
-                        raise HTTPException(401, "账号或密码错误，或账号已停用")
-                    hasher.verify(row.hash, credentials.password)
-                    account = row.id
-                    active = c.scalar(
-                        sa.select(characters.c.id)
-                        .where(characters.c.owner == account)
-                        .order_by(characters.c.created, characters.c.id)
-                    )
-                c.execute(sessions.delete().where(sessions.c.expires <= now()))
+                _prune(c, sessions, sessions.c.digest)
                 c.execute(
                     sessions.insert().values(
                         digest=digest(token),
@@ -389,6 +469,15 @@ class ProfileStore:
             raise HTTPException(401, "账号或密码错误，或账号已停用") from None
         except IntegrityError:
             raise HTTPException(409, "该用户名已被使用") from None
+        finally:
+            db_ms = (time.perf_counter() - started) * 1000
+            log.info(
+                "auth.timing mode=%s user=%s hash_ms=%.1f db_ms=%.1f",
+                mode,
+                name,
+                timing["hash_ms"],
+                db_ms,
+            )
         return token
 
     def logout(self, token):
@@ -465,8 +554,9 @@ class ProfileStore:
         if character not in [x["character_id"] for x in auth["characters"]]:
             raise HTTPException(404, "角色不存在")
         key = secrets.token_urlsafe(32)
+        started = time.perf_counter()
         with self.engine.begin() as c:
-            c.execute(passes.delete().where(passes.c.expires <= now()))
+            _prune(c, passes, passes.c.digest)
             c.execute(
                 passes.insert().values(
                     digest=digest(key),
@@ -476,6 +566,8 @@ class ProfileStore:
                     expires=now() + 30,
                 )
             )
+        issue_ms = (time.perf_counter() - started) * 1000
+        log.info("ticket.timing issue_ms=%.1f", issue_ms)
         return dict(ticket=key, expires_in=30, v=2)
 
     def consume(self, ticket):

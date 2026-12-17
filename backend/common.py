@@ -3,6 +3,7 @@
 import os
 import json
 import logging
+import time
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -104,9 +105,18 @@ def application(name, lifespan):
     async def check_origin(request: Request, call_next):
         if request.method in ("POST", "PUT", "DELETE") and not allowed(request):
             return JSONResponse({"detail": "来源不允许"}, 403)
+        started = time.perf_counter()
         response = await call_next(request)
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "no-store"
+        path = request.url.path
+        if path.startswith("/api/auth/") or path.startswith("/api/tickets"):
+            timing = getattr(request.state, "timing", None) or {}
+            parts = [f"app;dur={round((time.perf_counter() - started) * 1000)}"]
+            for name in ("session", "authenticate", "issue"):
+                if name in timing:
+                    parts.append(f"{name};dur={round(timing[name])}")
+            response.headers["Server-Timing"] = ", ".join(parts)
         return response
 
     return server

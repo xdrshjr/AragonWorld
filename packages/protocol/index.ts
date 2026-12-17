@@ -24,6 +24,8 @@ export type Asset = {
   size: number[]
   type: string
   triangles: number
+  hash?: string
+  url?: string
 }
 export type Instance = {
   id: string
@@ -34,7 +36,13 @@ export type Instance = {
 }
 export type Catalog = {
   styles: Styles
-  manifest: { assets: Record<string, Asset>; wardrobe: string }
+  manifest: {
+    assets: Record<string, Asset>
+    wardrobe: string
+    wardrobe_url?: string
+    fingerprint?: string
+    interior?: { harbor?: { file: string; hash?: string; url?: string } }
+  }
   map: { instances: Instance[] }
 }
 export type Stats = { fps: number; triangles: number; calls: number; loaded: number }
@@ -368,22 +376,46 @@ export class ResponseError extends Error {
     super(message)
   }
 }
-export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(new URL('/api/' + path, endpoints.api), {
-    credentials: 'include',
-    ...options,
-    headers: {
-      ...options.headers,
-      'X-Bay-Client': import.meta.env.MODE === 'admin' ? 'admin' : 'game',
-    },
-  })
-  const body = await response.json().catch(() => null)
-  if (!response.ok)
-    throw new ResponseError(
-      response.status,
-      typeof body?.detail === 'string' ? body.detail : '服务暂时不可用',
-    )
-  return body
+export async function request<T>(
+  path: string,
+  options: RequestInit & { timeout?: number } = {},
+): Promise<T> {
+  const { timeout = 15000, signal: external, ...init } = options
+  const controller = new AbortController()
+  let timedOut = false
+  const timer = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, timeout)
+  const forward = () => controller.abort()
+  if (external) {
+    if (external.aborted) controller.abort()
+    else external.addEventListener('abort', forward, { once: true })
+  }
+  try {
+    const response = await fetch(new URL('/api/' + path, endpoints.api), {
+      credentials: 'include',
+      ...init,
+      signal: controller.signal,
+      headers: {
+        ...init.headers,
+        'X-Bay-Client': import.meta.env.MODE === 'admin' ? 'admin' : 'game',
+      },
+    })
+    const body = await response.json().catch(() => null)
+    if (!response.ok)
+      throw new ResponseError(
+        response.status,
+        typeof body?.detail === 'string' ? body.detail : '服务暂时不可用',
+      )
+    return body
+  } catch (error) {
+    if (timedOut) throw new ResponseError(0, '请求超时')
+    throw error
+  } finally {
+    clearTimeout(timer)
+    external?.removeEventListener('abort', forward)
+  }
 }
 export const send = <T>(path: string, body: unknown = {}, method = 'POST') =>
   request<T>(path, {
@@ -391,7 +423,14 @@ export const send = <T>(path: string, body: unknown = {}, method = 'POST') =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-export const me = (signal?: AbortSignal) => request<Session>('auth/me', { signal })
+export const AUTH_TIMEOUT = 60000
+export const me = (signal?: AbortSignal, timeout?: number) =>
+  request<Session>('auth/me', { signal, timeout })
 export const signIn = (data: Credentials, register = false) =>
-  send<User>('auth/' + (register ? 'register' : 'login'), data)
+  request<User>('auth/' + (register ? 'register' : 'login'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    timeout: AUTH_TIMEOUT,
+  })
 export const signOut = () => send('auth/logout')

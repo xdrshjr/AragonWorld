@@ -77,6 +77,11 @@ small {
 .login .ant-btn {
   margin-top: 12px;
 }
+.login .login-status {
+  color: #2c6d63;
+  font-size: 13px;
+  margin: 0 0 4px;
+}
 .layout {
   display: grid;
   grid-template-columns: 211px 1fr;
