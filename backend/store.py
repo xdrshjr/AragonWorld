@@ -173,6 +173,8 @@ passes = sa.Table(
     C("character", sa.ForeignKey("bay_characters.id"), nullable=False),
     C("kind", sa.String, nullable=False),
     C("expires", sa.BigInteger, nullable=False),
+    C("room", sa.String, nullable=False, server_default=""),
+    C("spectate", sa.Boolean, nullable=False, server_default=sa.false()),
 )
 audit = sa.Table(
     "bay_audit",
@@ -208,6 +210,33 @@ lifetime = 7 * 86400
 
 def digest(token):
     return sha256(token.encode()).hexdigest()
+
+
+def ensure_admission_columns(engine):
+    """幂等迁移：为旧库补 bay_admissions.room / spectate 列（Postgres 与 SQLite 两分支）。"""
+    with engine.begin() as c:
+        if engine.dialect.name == "sqlite":
+            cols = {
+                r[1]
+                for r in c.exec_driver_sql("PRAGMA table_info(bay_admissions)")
+            }
+            if not cols:
+                return
+            if "room" not in cols:
+                c.exec_driver_sql(
+                    "ALTER TABLE bay_admissions ADD COLUMN room VARCHAR NOT NULL DEFAULT ''"
+                )
+            if "spectate" not in cols:
+                c.exec_driver_sql(
+                    "ALTER TABLE bay_admissions ADD COLUMN spectate BOOLEAN NOT NULL DEFAULT 0"
+                )
+        else:
+            c.exec_driver_sql(
+                "ALTER TABLE bay_admissions ADD COLUMN IF NOT EXISTS room VARCHAR NOT NULL DEFAULT ''"
+            )
+            c.exec_driver_sql(
+                "ALTER TABLE bay_admissions ADD COLUMN IF NOT EXISTS spectate BOOLEAN NOT NULL DEFAULT FALSE"
+            )
 
 
 def uid():
@@ -251,6 +280,7 @@ class ProfileStore:
         self.engine = sa.create_engine(url, pool_pre_ping=True)
         if initialize:
             metadata.create_all(self.engine)
+            ensure_admission_columns(self.engine)
             for index in INDEXES:
                 index.create(self.engine, checkfirst=True)
             from .agency_store import initialize
@@ -549,10 +579,12 @@ class ProfileStore:
                 .values(payload=profile.model_dump_json())
             )
 
-    def issue(self, auth, token, request):
+    def issue(self, auth, token, request, room=None, spectate=None):
         character = request.character_id or auth["active"]
         if character not in [x["character_id"] for x in auth["characters"]]:
             raise HTTPException(404, "角色不存在")
+        target = room if room is not None else getattr(request, "room", None)
+        watch = bool(spectate if spectate is not None else getattr(request, "spectate", False))
         key = secrets.token_urlsafe(32)
         started = time.perf_counter()
         with self.engine.begin() as c:
@@ -564,14 +596,37 @@ class ProfileStore:
                     session=digest(token),
                     kind=request.kind,
                     expires=now() + 30,
+                    room=target or "",
+                    spectate=watch,
                 )
             )
+        from .agency_store import assign_room
+
+        if target and not watch:
+            assign_room(self.engine, character, target)
         issue_ms = (time.perf_counter() - started) * 1000
         log.info("ticket.timing issue_ms=%.1f", issue_ms)
-        return dict(ticket=key, expires_in=30, v=2)
+        return dict(
+            ticket=key, expires_in=30, v=2, room=target or "", spectate=watch
+        )
 
-    def consume(self, ticket):
+    def consume(self, ticket, room=None):
         with self.engine.begin() as c:
+            if room is not None:
+                row = (
+                    c.execute(
+                        sa.select(passes).where(
+                            passes.c.digest == digest(ticket),
+                            passes.c.expires > now(),
+                        )
+                    )
+                    .mappings()
+                    .first()
+                )
+                if not row:
+                    return None
+                if row.room and row.room != room:
+                    return {"wrong_room": row.room}
             grant = (
                 c.execute(
                     passes.delete()
@@ -599,7 +654,13 @@ class ProfileStore:
                 .first()
             )
             if row:
-                return dict(**row, kind=grant.kind, session=grant.session)
+                return dict(
+                    **row,
+                    kind=grant.kind,
+                    session=grant.session,
+                    room=grant.room or "",
+                    spectate=bool(grant.spectate),
+                )
 
     def active_sessions(self, keys):
         with self.engine.connect() as c:

@@ -134,7 +134,7 @@ def update(engine, user, cmd, settings=None):
     return {"ok": True}
 
 
-def overview(engine, live, only=None):
+def overview(engine, live, only=None, rooms=None):
     if only and only not in LOCALS:
         raise HTTPException(404, "找不到系统居民")
     t = now()
@@ -196,6 +196,7 @@ def overview(engine, live, only=None):
             rows.append(row)
     return dict(
         rows=rows,
+        rooms=rooms or [],
         stopped=cfg["stopped"],
         models=cfg["models"],
         ready=bool(fresh and live.get("deepseek")),

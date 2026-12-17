@@ -89,6 +89,37 @@
   accent-color: #178c75;
   height: 10px;
 }
+.driverBadge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.6;
+  background: #e6efe9;
+  color: #48675d;
+}
+.driverBadge small {
+  display: block;
+  font-size: 10px;
+  color: #8a6a3c;
+  line-height: 1.4;
+}
+.driverBadge.driver-model {
+  background: #d7e9ff;
+  color: #1d4f8c;
+}
+.driverBadge.driver-error {
+  background: #ffe1cf;
+  color: #8f3f16;
+}
+.driverBadge.driver-paused,
+.driverBadge.driver-manual,
+.driverBadge.driver-thinking,
+.driverBadge.driver-idle {
+  background: #eceae0;
+  color: #5d625a;
+}
 @media (max-height: 530px) {
   .journey:has(.agentBar) .trip {
     max-height: calc(100dvh - 233px);

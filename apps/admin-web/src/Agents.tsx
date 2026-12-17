@@ -21,6 +21,9 @@ type Options = {
 }
 type Row = {
   driver: string
+  driverMode?: string
+  driverReason?: string | null
+  room?: string
   running: boolean
   id: string
   name: string
@@ -42,6 +45,11 @@ type Stats = {
   tokens: number
   latency: number
 }
+function driverColor(mode?: string, driver?: string) {
+  if (mode === 'model' || driver === 'DeepSeek') return 'blue'
+  if (mode === 'error' || driver === '本地降级' || (driver && driver.includes('异常'))) return 'orange'
+  return 'default'
+}
 const fields = {
   hourly: '每小时请求上限',
   parallel: '并发请求数',
@@ -53,6 +61,7 @@ export function Agents() {
   const [data, show] = useState<Stats>(),
     [draft, set] = useState<Options>(),
     [message, warn] = useState(''),
+    [roomFilter, setRoomFilter] = useState(''),
     [busy, wait] = useState(false)
   useEffect(() => {
     const c = new AbortController()
@@ -84,6 +93,9 @@ export function Agents() {
     }
   }
   const { options } = data
+  const rooms = Array.from(
+    new Set(data.roster.map((r) => r.room).filter((room): room is string => !!room)),
+  )
   return (
     <>
       <article>
@@ -157,27 +169,56 @@ export function Agents() {
       </article>
       <article>
         <h2>角色运行状态 · {data.roster.length}</h2>
+        {!!rooms.length && (
+          <Space wrap style={{ marginBottom: 8 }}>
+            <Button size="small" type={roomFilter ? 'default' : 'primary'} onClick={() => setRoomFilter('')}>
+              全部线路
+            </Button>
+            {rooms.map((room) => (
+              <Button
+                key={room}
+                size="small"
+                type={roomFilter === room ? 'primary' : 'default'}
+                onClick={() => setRoomFilter(room)}
+              >
+                {room}
+              </Button>
+            ))}
+          </Space>
+        )}
+        {roomFilter && (
+          <Alert
+            type="info"
+            message={'当前按线路筛选：' + roomFilter}
+            closable
+            onClose={() => setRoomFilter('')}
+          />
+        )}
         <Table<Row>
           rowKey="id"
           pagination={{ pageSize: 12 }}
           scroll={{ x: 740 }}
-          dataSource={data.roster}
+          dataSource={roomFilter ? data.roster.filter((r) => r.room === roomFilter) : data.roster}
           columns={[
             {
               title: '角色',
               render: (_, r) => (
                 <>
                   {r.name} · {r.id.slice(0, 6)}
+                  {r.room ? ' · ' + r.room : ''}
                 </>
               ),
             },
             {
               title: '控制者',
               render: (_, r) => (
-                <Tag>
+                <Tag color={driverColor(r.driverMode, r.driver)}>
                   {r.kind}
-                  {r.kind === '系统居民' ? ' · ' + r.driver : ''}
+                  {r.kind === '系统居民'
+                    ? ' · ' + (r.driverMode === 'model' ? 'DeepSeek' : r.driver)
+                    : ''}
                   {r.connected ? ' · 已连接' : ''}
+                  {r.driverReason ? ' · ' + r.driverReason : ''}
                 </Tag>
               ),
             },

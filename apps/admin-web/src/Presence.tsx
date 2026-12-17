@@ -4,7 +4,9 @@ import type { Overview } from '../../../packages/protocol'
 
 export type Residents = Overview['world']['residents']
 
-export function Presence({ rows }: { rows: Residents }) {
+export type RoomRows = Residents[number] & { room?: string }
+
+export function Presence({ rows }: { rows: RoomRows[] }) {
   return (
     <article>
       <h3>在线居民 · {rows.length}</h3>
@@ -33,6 +35,7 @@ export function Presence({ rows }: { rows: Residents }) {
               </div>
             ),
           },
+          { title: '线路', dataIndex: 'room', render: (v?: string) => v || '—' },
           { title: '动作', dataIndex: 'action', render: (v) => <Tag color="cyan">{v}</Tag> },
           { title: '坐标 X / Z', render: (_, r) => r.x.toFixed(1) + ' / ' + r.z.toFixed(1) },
         ]}

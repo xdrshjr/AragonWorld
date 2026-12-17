@@ -6,8 +6,8 @@ import sqlite3
 from pathlib import Path
 
 import sqlalchemy as sa
-from .store import ProfileStore, users, profiles
-from .common import database
+from .store import ProfileStore, users, profiles, ensure_admission_columns
+from .common import database, room_list, Presence
 from .models import Profile
 
 
@@ -41,8 +41,54 @@ def main():
     commands.add_parser("init")
     commands.add_parser("promote").add_argument("username")
     commands.add_parser("migrate").add_argument("source", type=Path)
+    commands.add_parser("rooms")
+    room_cmd = commands.add_parser("room")
+    room_cmd.add_argument("character_id")
+    room_cmd.add_argument("room", nargs="?")
+    commands.add_parser("migrate-rooms")
     args = parser.parse_args()
+    if args.command == "rooms":
+        print("BAY_ROOMS:", room_list())
+        presence = Presence()
+        try:
+            for item in presence.rooms():
+                print(
+                    item.get("room"),
+                    item.get("online"),
+                    "/",
+                    item.get("capacity"),
+                    item.get("status"),
+                )
+        finally:
+            presence.close()
+        return
     store = ProfileStore(database())
+    if args.command == "migrate-rooms":
+        ensure_admission_columns(store.engine)
+        from . import agency_store as db
+
+        db.initialize(store.engine)
+        print("bay_admissions.room/spectate 与 bay_agent_rooms 已就绪")
+    if args.command == "room":
+        from . import agency_store as db
+        from .store import audit, now, uid
+
+        if args.room:
+            current = db.room_of(store.engine, args.character_id)
+            with store.engine.begin() as c:
+                db.assign_room(store.engine, args.character_id, args.room)
+                c.execute(
+                    audit.insert().values(
+                        id=uid(),
+                        actor="operator",
+                        target=args.character_id,
+                        event="线路归属 " + (current or "") + " -> " + args.room,
+                        created=now(),
+                    )
+                )
+            print(args.character_id, "->", args.room)
+        else:
+            print(args.character_id, db.room_of(store.engine, args.character_id))
     if args.command == "promote":
         with store.engine.begin() as c:
             changed = c.execute(

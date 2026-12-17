@@ -251,3 +251,23 @@ tail -n 20 /var/log/nginx/aragonworld.error.log
 
 - 同源前置 CDN（不改 `base`，不引入跨域）：`/client/*`、`/admin/client/*`、`/assets/**/*.<8hex>.glb` 缓存 1 年并尊重源站 `immutable`；`/index.html`、`/assets/manifest.json`、`/config.js`、`/api/*`、`/ws/*` 不缓存或仅协商缓存。
 - 若改为跨域 CDN，可后续新增 `VITE_PUBLIC_BASE` 并在 `config.js.template` 暴露（不在本次范围）；`BAY_ASSET_URL` 指向 CDN 已由 `endpoints.assets` 支持，无需改代码。
+
+
+## 5. 多线扩容与容量规划
+
+- 环境变量：`BAY_ROOMS=breeze:32,shard-2:32,shard-3:32`（api 与所有 game 进程必须一致）、`BAY_CAPACITY`（单线容量，默认 32）、`BAY_QUEUE_LIMIT`（全满时排队上限，默认 64）、`BAY_SHARD_FALLBACK`（满员时客户端是否自动换线，默认 1）。
+- 容量唯一解析：`BAY_ROOMS` 中该线容量 > `BAY_CAPACITY` > 32（`common.room_capacity`）。api 名册、`/api/rooms` 与 game `World` 共用同一函数。
+- 启动第二/第三条线：`docker compose -f deploy/compose.yml --profile scale up -d game2 game3`（端口 18093 / 18103），然后 `sudo bash deploy/gateway.sh` 重渲染网关（`SHARD_PORTS` 默认 `shard-2:18093,shard-3:18103`，房间名白名单 `^[a-z0-9-]{1,32}$`）。改完按「nginx -t → systemctl reload nginx → curl」三步验证；每个 location 显式 `proxy_read_timeout 1h`、`proxy_send_timeout 1h`、`proxy_connect_timeout 5s`、`proxy_buffering off`，不重复 server 级指令。
+- 线路路由：主线路走 `/ws/town`，其他线路走 `/ws/town/<room>`；凭证绑定线路，错线不消费（关闭码 4010）；满员先发 `rejected:room_full` 再以 1013 关闭；观战为只读连接（4011 表示观战被拒），不占容量。
+- 系统居民固定只由主线路调度；其他线路的 `life.npcs` 展示为「主线路居民」（`driverMode:"paused"`），不能对话。托管角色按线路归属（`bay_agent_rooms` 15 秒租约，同一角色同一时刻只被一个进程持有）。
+- **同线互动约束**：好友关系/私信/举报入库、跨线可见；「附近」、交易报价、组队邀请、约见、住宅访问仅同线生效。
+- 容量规划（inferred，未压测）：单进程成本主要是 `World.tick()`（15 Hz，O(N)）与 `publish()` 每帧序列化；默认 32 人/线为保守值，上 48 前必须压测。3 条线 × 32 = 96 并发，继续扩容只需横向复制 gameN 容器并在 `BAY_ROOMS` 与网关登记。
+- 模型全局小时/日费用闸由共享 DB 的 `agency_store.reserve()` 保证（不依赖 Redis），与线数无关。
+- 回滚：停掉多出的 game 容器（`docker compose -f deploy/compose.yml stop game2 game3`），清空 `BAY_ROOMS` 并重渲染网关即回到单线；`bay_admissions.room/spectate` 与 `bay_agent_rooms` 保留无副作用。
+
+## 6. DeepSeek 诊断字段
+
+- 实时服 `GET /health` 返回 `room/capacity/shards/deepseek/deepseekSource/deepseekReason/agentModels/version`；`deepseekReason` 精确枚举（例如「未找到密钥文件 /run/bay/deepseek.key」），便于排查挂载/权限/空文件/格式无效。
+- WS `state` 帧的 `deepseekReason` 与 `ai.blocked` 只含公开短句（不暴露文件路径）；`life.npcs[].driverMode/driverReason` 给出每个居民实际驱动模式与降级原因。
+- `python deploy/set_agent_key.py --print-status` 只校验文件是否存在/可读，不打印密钥内容。
+- 仅配置密钥不会自动产生付费调用：`agency_store.Options.models` 默认 `False`，需在管理后台「全天托管」→「模型与费用」填写单价/日预算并开启「自动调用」。

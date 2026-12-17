@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Command, Town } from '../../../packages/protocol'
+import { DriverBadge } from './Driver'
 
 type Props = { town: Town; busy: boolean; send: (c: Command) => void }
 
@@ -10,7 +11,13 @@ export function Delegate({ town, busy, send }: Props) {
   if (!me.character_id)
     return <p>登录后可委托 DeepSeek 控制你的角色。离开小镇后点击「登录 / 注册」。</p>
   if (!town.deepseek)
-    return <p>当前实时服务器尚未配置 DeepSeek。仍可使用「咖啡馆之约」里的内置助手。</p>
+    return (
+      <p>
+        {(town.deepseekReason || '当前实时服务器尚未配置 DeepSeek') +
+          '。仍可使用「咖啡馆之约」里的内置助手。'}
+      </p>
+    )
+  const autoOff = Boolean(town.ai && !town.ai.auto)
   if (busy)
     return (
       <>
@@ -34,6 +41,9 @@ export function Delegate({ town, busy, send }: Props) {
         if (text) send({ type: 'think', text })
       }}
     >
+      {autoOff && (
+        <p>服务器已配置 DeepSeek；手动单次委托可用（自动规划未开启）。</p>
+      )}
       <label htmlFor="goal">
         想让角色做什么？<small>deepseek-flash</small>
       </label>
@@ -107,7 +117,7 @@ export function Daybook({ town, busy, send, focus }: { focus: string } & Props) 
         <strong>
           {npc.name} · {npc.profession}
         </strong>
-        　{npc.driver}
+        <DriverBadge npc={npc} />
         <br />
         {'　'}
         {npc.where} · {npc.status}

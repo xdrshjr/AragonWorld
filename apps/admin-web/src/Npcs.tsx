@@ -59,6 +59,8 @@ type Row = {
   history?: Decision[]
   runtime: {
     driver?: string
+    driverMode?: string
+    driverReason?: string | null
     running?: boolean
     fallback?: string
     goal?: string
@@ -70,8 +72,17 @@ type Row = {
     failures?: number
   }
 }
+type RoomRow = {
+  room: string
+  online: number
+  capacity: number
+  status: string
+  deepseek?: boolean
+  driver?: { model: number; rules: number }
+}
 type Data = {
   rows: Row[]
+  rooms?: RoomRow[]
   local: boolean
   models: boolean
   ready: boolean
@@ -185,6 +196,28 @@ export function Npcs({ settings }: { settings: () => void }) {
           }
         />
         {message}
+        {!!data.rooms?.length && (
+          <div className="npc-rooms">
+            <b>按线容量</b>
+            <Space wrap>
+              {data.rooms.map((r) => (
+                <Tag
+                  key={r.room}
+                  color={
+                    r.status === 'open'
+                      ? 'green'
+                      : r.status === 'full'
+                        ? 'orange'
+                        : 'default'
+                  }
+                >
+                  {r.room} · 在线 {r.online}/{r.capacity} · {r.status}
+                  {r.driver ? ' · 模型 ' + r.driver.model + '/规则 ' + r.driver.rules : ''}
+                </Tag>
+              ))}
+            </Space>
+          </div>
+        )}
         <div className="npc-tools">
           <Checkbox
             checked={selected.length === all.length}
@@ -230,11 +263,15 @@ export function Npcs({ settings }: { settings: () => void }) {
                   <b>{r.name}</b>　{professions[r.policy.profession].name}
                 </Checkbox>
                 <Tag
+                  title={m.driverReason || undefined}
                   color={
-                    !m.driver || m.driver.includes('异常') || m.driver === '本地降级'
-                      ? 'orange'
-                      : m.driver === 'DeepSeek'
-                        ? 'blue'
+                    m.driverMode === 'model' || m.driver === 'DeepSeek'
+                      ? 'blue'
+                      : !m.driver ||
+                          m.driver.includes('异常') ||
+                          m.driver === '本地降级' ||
+                          m.driverMode === 'error'
+                        ? 'orange'
                         : m.running
                           ? 'green'
                           : 'default'
@@ -276,8 +313,9 @@ export function Npcs({ settings }: { settings: () => void }) {
                 ))}
               </dl>
               <small>
-                {m.fallback ||
-                  ((m.failures ?? 0) > 0 ? '行动受阻，正在调整计划' : '每 2 秒同步一次')}
+                {(m.driverReason ? m.driverReason + ' · ' : '') +
+                  (m.fallback ||
+                    ((m.failures ?? 0) > 0 ? '行动受阻，正在调整计划' : '每 2 秒同步一次'))}
               </small>
               <div className="npc-tools">
                 <Button

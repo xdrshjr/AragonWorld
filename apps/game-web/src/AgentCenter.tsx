@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { request, send, type Town } from '../../../packages/protocol'
+import { DriverBadge } from './Driver'
 import './agency.css'
 
 const caps = {
@@ -231,6 +232,21 @@ export function AgentCenter({ town, id }: { town: Town; id: string }) {
             <small>
               今日自动消费 {info.spent} / {info.policy.daily} 贝币
             </small>
+            {town.self.ai && (
+              <p className="agentDriver">
+                <DriverBadge
+                  npc={{
+                    id: 'self',
+                    driver: town.self.ai.label,
+                    driverMode: town.self.ai.mode,
+                    driverReason: town.self.ai.reason,
+                  }}
+                />
+                {town.self.ai.reason && (
+                  <small>当前由本地规则驱动：{town.self.ai.reason}</small>
+                )}
+              </p>
+            )}
           </div>
           <button
             className="wide active"

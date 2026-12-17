@@ -61,6 +61,16 @@ usage = sa.Table(
     C("cost", sa.Float),
     C("ms", sa.Integer),
 )
+rooms = sa.Table(
+    "bay_agent_rooms",
+    meta,
+    C("character", sa.String, primary_key=True),
+    C("room", sa.String, nullable=False),
+    C("lease_owner", sa.String, nullable=False),
+    C("lease_until", sa.BigInteger, nullable=False),
+    C("updated", sa.BigInteger, nullable=False),
+)
+sa.Index("ix_agent_rooms_room", rooms.c.room)
 
 
 class Policy(Payload):
@@ -79,6 +89,7 @@ class Policy(Payload):
     visit: bool = False
     daily: int = Field(default=0, ge=0, le=1000000)
     reserve: int = Field(default=0, ge=0, le=1000000)
+    room: str | None = Field(default=None, max_length=32)
 
 
 class Options(Payload):
@@ -170,7 +181,7 @@ def save_policy(engine, k, p):
         put(c, policies, k, p.model_dump())
 
 
-def roster(engine):
+def roster(engine, room=None):
     with engine.connect() as c:
         rows = c.execute(
             sa.select(
@@ -181,9 +192,118 @@ def roster(engine):
                 )
             )
         )
-        return get(c, settings, "world"), {
-            k: (v, profile, disabled) for k, v, profile, disabled in rows
-        }
+        result = {k: (v, profile, disabled) for k, v, profile, disabled in rows}
+        if room is not None:
+            owned = {
+                r.character: r.room
+                for r in c.execute(sa.select(rooms))
+            }
+            result = {
+                k: v
+                for k, v in result.items()
+                if owned.get(k, room) == room
+            }
+        return get(c, settings, "world"), result
+
+
+def claim(engine, k, room, owner, until, force=False, prefix=None):
+    """原子抢租约：同一角色同一时刻只被一个进程持有；force=True 直接覆盖。
+
+    prefix 为该进程实例前缀（hostname:pid:）；同进程内的另一个 Director 可接管
+    （同一时刻只允许一个进程持有，见设计 §5.5）。
+    """
+    t = now()
+    with engine.begin() as c:
+        stmt = insert(c, rooms).values(
+            character=k, room=room, lease_owner=owner, lease_until=until, updated=t
+        )
+        update = dict(
+            room=room, lease_owner=owner, lease_until=until, updated=t
+        )
+        if force:
+            stmt = stmt.on_conflict_do_update(index_elements=["character"], set_=update)
+        else:
+            cond = rooms.c.lease_until < t
+            if prefix:
+                cond = sa.or_(cond, rooms.c.lease_owner.like(prefix + "%"))
+            stmt = stmt.on_conflict_do_update(
+                index_elements=["character"],
+                set_=update,
+                where=cond,
+            )
+        result = c.execute(stmt.returning(rooms.c.character)).first()
+        return bool(result)
+
+
+def alive(engine, owner, keys, t=None):
+    """返回 keys 中当前仍由 owner 持有且未过期的角色集合。"""
+    t = now() if t is None else t
+    if not keys:
+        return set()
+    with engine.connect() as c:
+        return set(
+            c.scalars(
+                sa.select(rooms.c.character).where(
+                    rooms.c.character.in_(list(keys)),
+                    rooms.c.lease_owner == owner,
+                    rooms.c.lease_until >= t,
+                )
+            )
+        )
+
+
+def release(engine, owner, keys):
+    """优雅退出时立即释放本进程持有的租约（lease_until 置 0）。"""
+    if not keys:
+        return
+    with engine.begin() as c:
+        c.execute(
+            rooms.update()
+            .where(
+                rooms.c.character.in_(list(keys)),
+                rooms.c.lease_owner == owner,
+            )
+            .values(lease_until=0, updated=now())
+        )
+
+
+def renew(engine, owner, keys, until):
+    if not keys:
+        return
+    with engine.begin() as c:
+        c.execute(
+            rooms.update()
+            .where(rooms.c.character.in_(list(keys)), rooms.c.lease_owner == owner)
+            .values(lease_until=until, updated=now())
+        )
+
+
+def owns(engine, k, owner, t=None):
+    t = now() if t is None else t
+    with engine.connect() as c:
+        row = c.execute(sa.select(rooms.c.lease_owner, rooms.c.lease_until).where(rooms.c.character == k)).first()
+        return bool(row and row.lease_owner == owner and row.lease_until >= t)
+
+
+def room_of(engine, k):
+    with engine.connect() as c:
+        return c.scalar(sa.select(rooms.c.room).where(rooms.c.character == k))
+
+
+def assign_room(engine, k, room, name=""):
+    """只更新/插入角色归属线路，不动 lease_owner/lease_until。"""
+    if not room:
+        return
+    t = now()
+    with engine.begin() as c:
+        stmt = insert(c, rooms).values(
+            character=k, room=room, lease_owner="", lease_until=0, updated=t
+        ).on_conflict_do_update(
+            index_elements=["character"],
+            set_=dict(room=room, updated=t),
+            where=rooms.c.lease_until < t,
+        )
+        c.execute(stmt)
 
 
 def control(engine, user, config):

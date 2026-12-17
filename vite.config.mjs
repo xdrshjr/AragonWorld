@@ -36,6 +36,14 @@ export default defineConfig(({ mode }) => {
   const proxy = {
     '/api': target,
     '/assets': target,
+    '/ws/town/shard-2': {
+      target: process.env.BAY_DEV_WS_SHARD2 || 'ws://127.0.0.1:18093',
+      ws: true,
+    },
+    '/ws/town/shard-3': {
+      target: process.env.BAY_DEV_WS_SHARD3 || 'ws://127.0.0.1:18103',
+      ws: true,
+    },
     '/ws': { target: process.env.BAY_DEV_WS || target, ws: true },
   }
   return {

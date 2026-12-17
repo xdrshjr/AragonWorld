@@ -179,6 +179,8 @@ class TownLife:
         )
         director = getattr(self.nav.world, "director", None)
         if director:
+            if key not in director.locals:
+                return a.note("请到主线路找" + npc["name"])
             if not director.policies[key]["chat"] or director.w.social.blocked(
                 r, director.locals[key]
             ):

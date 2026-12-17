@@ -259,12 +259,43 @@ function MapView({ people, catalog }: { people: Residents; catalog: Catalog | nu
   )
 }
 
+function RoomPicker({
+  rooms,
+  value,
+  onChange,
+}: {
+  rooms: NonNullable<Overview['world']['rooms']>
+  value: string
+  onChange: (room: string) => void
+}) {
+  if (!rooms.length) return null
+  return (
+    <div className="room-picker">
+      <Button size="small" type={value ? 'default' : 'primary'} onClick={() => onChange('')}>
+        全部线路
+      </Button>
+      {rooms.map((r) => (
+        <Button
+          key={r.room}
+          size="small"
+          type={value === r.room ? 'primary' : 'default'}
+          onClick={() => onChange(r.room)}
+        >
+          {r.room} · {r.online}/{r.capacity}
+          {r.status === 'full' ? ' · 满' : r.status === 'offline' ? ' · 离线' : ''}
+        </Button>
+      ))}
+    </div>
+  )
+}
+
 function Dashboard({ user, exit }: { user: User; exit: () => void }) {
   const [tab, setTab] = useState(0),
     [data, setData] = useState<Overview | null>(null),
     [error, setError] = useState('')
   const [catalog, setCatalog] = useState<Catalog | null>(null),
-    [filter, setFilter] = useState('')
+    [filter, setFilter] = useState(''),
+    [roomFilter, setRoomFilter] = useState('')
   async function refresh() {
     try {
       setData(await request<Overview>('admin/overview'))
@@ -282,13 +313,43 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
     const timer = setInterval(refresh, 2500)
     return () => clearInterval(timer)
   }, [])
+  const roomList = data?.world.rooms ?? []
+  const snapshots = (data?.world.snapshots ?? {}) as Record<
+    string,
+    {
+      at?: number | null
+      residents?: Overview['world']['residents']
+      life?: Overview['world']['life']
+    }
+  >
+  const activeSnapshot = roomFilter ? snapshots[roomFilter] : undefined
+  const baseResidents = activeSnapshot
+    ? (activeSnapshot.residents ?? []).map((r) => ({ ...r, room: roomFilter }))
+    : roomFilter
+      ? []
+      : roomList.length
+        ? roomList.flatMap((meta) =>
+            (snapshots[meta.room]?.residents ?? []).map((r) => ({
+              ...r,
+              room: meta.room,
+            })),
+          )
+        : (data?.world.residents ?? [])
+  const baseLife = activeSnapshot?.life ?? (!roomFilter ? data?.world.life : undefined)
   const rows = [
-      ...(data?.world.residents ?? []),
-      ...(data?.world.life?.npcs ?? []).filter((n) => !n.paused).map(systemResident),
+      ...baseResidents,
+      ...(baseLife?.npcs ?? [])
+        .filter((n) => !n.paused)
+        .map((n) => ({
+          ...systemResident(n),
+          room: roomFilter || (roomList[0]?.room ?? undefined),
+        })),
     ],
     agents = rows.filter(
       (r) => r.kind === 'agent' || ['deepseek', 'remote', 'autonomous'].includes(r.control),
     )
+  const totalCapacity = roomList.reduce((sum, r) => sum + r.capacity, 0)
+  const fullRooms = roomList.filter((r) => r.status === 'full').length
   async function toggle(u: Account) {
     try {
       await send('admin/accounts/' + u.id, { disabled: !u.disabled }, 'PUT')
@@ -355,6 +416,13 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
               <div className="metrics">
                 {[
                   [<GlobalOutlined />, '当前在线', rows.length],
+                  [
+                    <GlobalOutlined />,
+                    '在线 / 容量',
+                    roomList.length
+                      ? rows.length + ' / ' + totalCapacity + (fullRooms ? ' · 满线 ' + fullRooms : '')
+                      : '—',
+                  ],
                   [<RobotOutlined />, '在线 Agent', agents.length],
                   [<UserOutlined />, '注册账号', data.accounts.length],
                   [<CloudOutlined />, '角色总数', data.characters.length],
@@ -370,10 +438,13 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
               </div>
             )}
             {tab < 2 && (
-              <div className={tab === 0 ? 'overview' : 'single'}>
-                <MapView people={rows} catalog={catalog} />
-                <Presence rows={rows} />
-              </div>
+              <>
+                <RoomPicker rooms={roomList} value={roomFilter} onChange={setRoomFilter} />
+                <div className={tab === 0 ? 'overview' : 'single'}>
+                  <MapView people={rows} catalog={catalog} />
+                  <Presence rows={rows} />
+                </div>
+              </>
             )}
             {tab === 2 && (
               <TabErrorBoundary onRetry={() => LazyAccounts.reset()}>
@@ -388,7 +459,12 @@ function Dashboard({ user, exit }: { user: User; exit: () => void }) {
                 </Suspense>
               </TabErrorBoundary>
             )}
-            {tab === 3 && <Presence rows={agents} />}
+            {tab === 3 && (
+              <>
+                <RoomPicker rooms={roomList} value={roomFilter} onChange={setRoomFilter} />
+                <Presence rows={agents} />
+              </>
+            )}
             {tab === 4 && (
               <TabErrorBoundary onRetry={() => LazyLogs.reset()}>
                 <Suspense fallback={pending}>

@@ -3,15 +3,29 @@
 import asyncio
 import logging
 import json
+import os
+import socket as netsocket
 import time
 from contextlib import asynccontextmanager, suppress
+from uuid import uuid4
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 from redis.exceptions import RedisError
 from sqlalchemy.exc import SQLAlchemyError
 
-from .common import application, allowed, catalog, Presence, database
+from .common import (
+    application,
+    allowed,
+    catalog,
+    Presence,
+    database,
+    driver_counts,
+    room_capacity,
+    room_list,
+    room_path,
+    VERSION,
+)
 from .models import (
     Input,
     Join,
@@ -22,18 +36,46 @@ from .models import (
     HomeCommand,
 )
 from .store import ProfileStore
-from .world import World
-from .brain import secret
+from .world import World, TownFull
+from .brain import key_state
 from .director import Director
 from .recovery import Recovery
 
 router = APIRouter()
 
 
+class WrongRoom(Exception):
+    """入场凭证属于另一条线路（不消费凭证，返回给客户端重连）。"""
+
+    def __init__(self, room):
+        super().__init__(room)
+        self.room = room
+
+
+class SpectateDenied(Exception):
+    """观战凭证无效或未标记 spectate。"""
+
+
 async def heartbeat(state):
     while True:
         try:
-            await asyncio.to_thread(state.presence.publish, state.world.summary())
+            summary = state.world.summary()
+            await asyncio.to_thread(state.presence.publish, summary)
+            online = len(state.world.residents)
+            capacity = state.world.capacity
+            await asyncio.to_thread(
+                state.presence.publish_room,
+                dict(
+                    room=state.world.spectator_room,
+                    online=online,
+                    capacity=capacity,
+                    status="open" if online < capacity else "full",
+                    wsPath=room_path(state.world.spectator_room),
+                    updated=summary.get("at"),
+                    deepseek=bool(summary.get("deepseek")),
+                    driver=driver_counts(summary.get("agents", [])),
+                ),
+            )
         except RedisError:
             logging.exception("Unable to publish town")
         await asyncio.sleep(1)
@@ -41,11 +83,22 @@ async def heartbeat(state):
 
 @asynccontextmanager
 async def run_world(state):
-    state.world = World(state.data)
+    room = os.getenv("BAY_ROOM", "breeze")
+    if len(room_list()) > 1 and not os.getenv("REDIS_URL"):
+        logging.getLogger("bay.ai").warning("多线模式需要 Redis 名册")
+    state.instance = f"{netsocket.gethostname()}:{os.getpid()}:{uuid4().hex[:8]}"
+    state.world = World(state.data, capacity=room_capacity(room))
+    state.world.spectator_room = room
     state.world.housing.prepare_lanes()
-    state.world.brain.key = secret()
+    state.world.brain.apply(key_state())
+    logging.getLogger("bay.ai").info(
+        "model.key source=%s configured=%s reason=%s",
+        state.world.brain.key_state.source,
+        bool(state.world.brain.key),
+        state.world.brain.key_state.reason or "-",
+    )
     state.world.recovery = Recovery(state.world, state.store)
-    state.world.director = Director(state.world)
+    state.world.director = Director(state.world, state.instance)
     state.world.director.allow_models = not hasattr(state, "guests")
     await state.world.director.start()
     tasks = [
@@ -161,16 +214,27 @@ async def receive_inputs(socket, resident, queue):
 
 async def admit(state, msg):
     world = state.world
+    own_room = world.spectator_room
     payload = json.loads(msg)
     if not isinstance(payload, dict):
         raise ValueError("Expected join message")
     if getattr(state, "guests", False) and "ticket" not in payload:
         actor = world.join(Join.model_validate_json(msg))
-        return actor, actor.outbox, None
+        return actor, actor.outbox, None, False
     admission = Admission.model_validate_json(msg)
-    grant = await asyncio.to_thread(state.store.consume, admission.ticket)
+    grant = await asyncio.to_thread(state.store.consume, admission.ticket, own_room)
     if not grant:
+        if admission.spectate:
+            raise SpectateDenied()
         raise ValueError("Invalid admission")
+    if "wrong_room" in grant:
+        raise WrongRoom(grant["wrong_room"])
+    if admission.spectate and not grant.get("spectate"):
+        raise SpectateDenied()
+    if grant.get("spectate"):
+        queue = asyncio.Queue(maxsize=1)
+        world.spectator_queues[id(queue)] = queue
+        return None, queue, None, True
     if admission.attach:
         actor = next(
             (p for p in world.residents.values() if p.character == grant["id"]), None
@@ -182,11 +246,11 @@ async def admit(state, msg):
         a.control = "remote"
         a.intent = "等待 Agent 指令"
         a.note("Python Agent 已接管", True)
-        return actor, a.remote, grant["session"]
+        return actor, a.remote, grant["session"], False
     if world.director:
         existing = await world.director.reconnect(grant)
         if existing:
-            return existing, existing.outbox, existing.session
+            return existing, existing.outbox, existing.session, False
     data = await asyncio.to_thread(state.store.load_progress, grant["id"])
     if any(p.character == grant["id"] for p in world.residents.values()):
         raise ValueError("Invalid admission or already online")
@@ -203,23 +267,58 @@ async def admit(state, msg):
         await world.economy.connect(actor)
         world.recovery.restore(actor, data)
         if world.director:
-            await world.director.bind(actor)
+            await world.director.bind(actor, force=grant["kind"] == "player")
     except Exception:
         world.economy.disconnect(actor)
         world.social.disconnect(actor)
         world.recovery.remove(actor)
         raise
-    return actor, actor.outbox, actor.session
+    return actor, actor.outbox, actor.session, False
+
+
+async def send_spectator(socket, queue):
+    while True:
+        packet = await queue.get()
+        if packet is None:
+            return
+        await asyncio.wait_for(socket.send_text(packet), 5)
+
+
+async def receive_spectator(socket, queue):
+    prompted = False
+    while True:
+        msg = await socket.receive_text()
+        try:
+            payload = json.loads(msg)
+        except ValueError:
+            payload = None
+        if isinstance(payload, dict) and payload.get("type") == "depart":
+            return "leave"
+        if not prompted:
+            prompted = True
+            await socket.send_json({"type": "spectate", "readonly": True})
 
 
 @router.websocket("/ws/town")
-async def live(socket: WebSocket):
+@router.websocket("/ws/town/{room}")
+async def live(socket: WebSocket, room: str | None = None):
     if not allowed(socket):
         await socket.close(code=1008)
         return
     await socket.accept()
     state = socket.app.state
+    own_room = state.world.spectator_room
+    if room is not None and room != own_room:
+        with suppress(WebSocketDisconnect, RuntimeError):
+            await socket.send_json(
+                {"type": "rejected", "reason": "wrong_room", "room": own_room}
+            )
+            await socket.close(code=4010, reason="wrong_room")
+        return
     resident = None
+    queue = None
+    session = None
+    spectate = False
     explicit = False
     tasks = set()
     try:
@@ -227,13 +326,38 @@ async def live(socket: WebSocket):
         async with state.world.lock:
             if state.world.recovery.retry and not await state.world.recovery.flush():
                 raise OverflowError("Storage temporarily unavailable")
-            resident, queue, session = await admit(state, msg)
+            resident, queue, session, spectate = await admit(state, msg)
+        if spectate:
+            await socket.send_json(
+                {
+                    "type": "welcome",
+                    "v": 2,
+                    "spectator": True,
+                    "places": list(state.world.actions.nav.places.values()),
+                }
+            )
+            tasks = {
+                asyncio.create_task(send_spectator(socket, queue)),
+                asyncio.create_task(receive_spectator(socket, queue)),
+            }
+            finished, _ = await asyncio.wait(
+                tasks, return_when=asyncio.FIRST_COMPLETED
+            )
+            for task in finished:
+                if task.result() == "leave":
+                    explicit = True
+                    await socket.close(code=1000, reason="leave")
+            return
         await socket.send_json(
             {
                 "type": "welcome",
                 "v": 2,
                 "uid": resident.uid,
                 "places": list(state.world.actions.nav.places.values()),
+                "room": own_room,
+                "capacity": state.world.capacity,
+                "online": len(state.world.residents),
+                "spectate": False,
             }
         )
         tasks = {
@@ -247,6 +371,27 @@ async def live(socket: WebSocket):
                 await socket.close(code=1000, reason="leave")
     except WebSocketDisconnect as err:
         explicit = explicit or err.reason == "leave"
+    except WrongRoom as err:
+        with suppress(WebSocketDisconnect, RuntimeError):
+            await socket.send_json(
+                {"type": "rejected", "reason": "wrong_room", "room": err.room}
+            )
+            await socket.close(code=4010, reason="wrong_room")
+    except SpectateDenied:
+        with suppress(WebSocketDisconnect, RuntimeError):
+            await socket.send_json({"type": "rejected", "reason": "spectate_denied"})
+            await socket.close(code=4011, reason="spectate_denied")
+    except TownFull:
+        with suppress(WebSocketDisconnect, RuntimeError):
+            await socket.send_json(
+                {
+                    "type": "rejected",
+                    "reason": "room_full",
+                    "room": own_room,
+                    "rooms": state.presence.rooms(),
+                }
+            )
+            await socket.close(code=1013, reason="room_full")
     except SQLAlchemyError:
         logging.exception("Game storage unavailable")
         with suppress(WebSocketDisconnect, RuntimeError):
@@ -264,6 +409,8 @@ async def live(socket: WebSocket):
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        if spectate and queue is not None:
+            state.world.spectator_queues.pop(id(queue), None)
         if resident:
             world = state.world
             async with world.lock:
@@ -303,4 +450,17 @@ app.include_router(router)
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "online": len(app.state.world.residents)}
+    world = app.state.world
+    direct = getattr(world, "director", None)
+    return {
+        "status": "ok",
+        "online": len(world.residents),
+        "room": world.spectator_room,
+        "capacity": world.capacity,
+        "shards": len(room_list()),
+        "deepseek": bool(world.brain.key),
+        "deepseekSource": world.brain.key_state.source,
+        "deepseekReason": world.brain.key_state.reason,
+        "agentModels": bool(direct.config["models"]) if direct else False,
+        "version": VERSION,
+    }

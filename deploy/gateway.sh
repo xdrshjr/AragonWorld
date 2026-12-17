@@ -72,26 +72,81 @@ if [ "$CHECK_ONLY" = 0 ] && [ "$(id -u)" != 0 ]; then
 fi
 
 # ==================== 渲染配置 ====================
+SHARD_PORTS="${SHARD_PORTS:-shard-2:18093,shard-3:18103}"
+BAY_ROOMS="${BAY_ROOMS:-}"
+
+# 生成每条分线（非主线路）的 location 块；房间名白名单 ^[a-z0-9-]{1,32}$。
+# 端口优先取 SHARD_PORTS（room:port,...），未登记的从 18093 起顺序推算。
+shard_blocks() {
+  python3 - "$BAY_ROOMS" "$SHARD_PORTS" "$UPSTREAM" "$CONF_SRC" <<'PY'
+import re, sys
+rooms, ports, upstream, conf = sys.argv[1:5]
+port_map = {}
+for item in ports.split(','):
+    if ':' in item:
+        name, port = item.split(':', 1)
+        port_map[name.strip()] = port.strip()
+blocks = []
+names = [r.split(':', 1)[0].strip() for r in rooms.split(',') if r.strip()]
+for idx, room in enumerate(names):
+    if idx == 0:
+        continue  # 主线路走 /ws/ 块
+    if not re.match(r'^[a-z0-9-]{1,32}$', room):
+        sys.stderr.write('非法线路名: ' + room + '\n')
+        sys.exit(1)
+    port = port_map.get(room) or str(18093 + idx - 1)
+    blocks.append('    location /ws/town/' + room + ' {\n'
+        '        proxy_pass http://' + upstream + ':' + port + ';\n'
+        '        proxy_http_version 1.1;\n'
+        '        proxy_set_header Host $host;\n'
+        '        proxy_set_header X-Real-IP $remote_addr;\n'
+        '        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n'
+        '        proxy_set_header X-Forwarded-Proto $scheme;\n'
+        '        proxy_set_header Upgrade $http_upgrade;\n'
+        '        proxy_set_header Connection "upgrade";\n'
+        '        proxy_connect_timeout 5s;\n'
+        '        # WebSocket 长连接：必须显式 1h，且不依赖默认值\n'
+        '        proxy_read_timeout 1h;\n'
+        '        proxy_send_timeout 1h;\n'
+        '        proxy_buffering off;\n'
+        '    }')
+text = open(conf, encoding='utf-8').read()
+if '__GAME_SHARD_LOCATIONS__' not in text:
+    sys.stderr.write('模板缺少 __GAME_SHARD_LOCATIONS__ 占位符\n')
+    sys.exit(1)
+print('\n'.join(blocks) if blocks else '    # no shard locations', end='')
+PY
+}
+
 render() {
-  sed \
-    -e "s|__DOMAIN__|$DOMAIN|g" \
-    -e "s|__WWW_DOMAIN__|$WWW_DOMAIN|g" \
-    -e "s|__WEBROOT__|$WEBROOT|g" \
-    -e "s|__CERT_NAME__|$CERT_NAME|g" \
-    -e "s|__UPSTREAM__|$UPSTREAM|g" \
-    -e "s|__PLAY_PORT__|$PLAY_PORT|g" \
-    -e "s|__ADMIN_PORT__|$ADMIN_PORT|g" \
-    -e "s|__API_PORT__|$API_PORT|g" \
-    -e "s|__GAME_PORT__|$GAME_PORT|g" \
-    -e "s|__ASSETS_PORT__|$ASSETS_PORT|g" \
-    "$CONF_SRC"
+  SHARD_BLOCKS="$(shard_blocks)"
+  python3 - "$CONF_SRC" "$SHARD_BLOCKS" \
+    "__DOMAIN__=$DOMAIN" \
+    "__WWW_DOMAIN__=$WWW_DOMAIN" \
+    "__WEBROOT__=$WEBROOT" \
+    "__CERT_NAME__=$CERT_NAME" \
+    "__UPSTREAM__=$UPSTREAM" \
+    "__PLAY_PORT__=$PLAY_PORT" \
+    "__ADMIN_PORT__=$ADMIN_PORT" \
+    "__API_PORT__=$API_PORT" \
+    "__GAME_PORT__=$GAME_PORT" \
+    "__ASSETS_PORT__=$ASSETS_PORT" <<'PY'
+import sys
+text = open(sys.argv[1], encoding='utf-8').read()
+text = text.replace('__GAME_SHARD_LOCATIONS__', sys.argv[2])
+for pair in sys.argv[3:]:
+    key, value = pair.split('=', 1)
+    text = text.replace(key, value)
+sys.stdout.write(text)
+PY
 }
 
 # 占位符没替换干净就中止，避免把坏配置装进 nginx
 RENDERED="$(render)"
-if [[ "$RENDERED" =~ __[A-Z_]+__ ]]; then
+LEFT="$(printf '%s\n' "$RENDERED" | grep -v '^\s*#' | grep -n '__[A-Z_]*__' || true)"
+if [ -n "$LEFT" ]; then
   echo "渲染后仍有未替换的占位符：" >&2
-  printf '%s\n' "$RENDERED" | grep -n '__[A-Z_]*__' >&2 || true
+  printf '%s\n' "$LEFT" >&2
   exit 1
 fi
 

@@ -56,7 +56,13 @@ function App() {
   const [rooms, setRooms] = useState<RoomsView | null>(null)
   const [pickRoom, setPickRoom] = useState('')
   const [queue, setQueue] = useState<{ queueId: string; position: number; size?: number } | null>(null)
-  const [watching, setWatching] = useState(false)
+  const alive = useRef(true)
+  useEffect(
+    () => () => {
+      alive.current = false
+    },
+    [],
+  )
 
   useEffect(() => {
     void fetchRooms()
@@ -167,7 +173,7 @@ function App() {
         void pollQueue(
           first.queueId,
           (st) => setQueue((old) => (old ? { ...old, ...st } : old)),
-          () => false,
+          () => !alive.current || !engine.current,
         ).then((grant) => {
           setQueue(null)
           if (grant)
@@ -183,7 +189,6 @@ function App() {
         })
         return
       }
-      setWatching(spectate || !!first.spectate)
       link.current = connect(renderer, first, session?.user?.active, (state) => {
         setRoom(state)
         if (state.error) setError(state.error)

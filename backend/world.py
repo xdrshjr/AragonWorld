@@ -3,6 +3,7 @@
 import asyncio
 import json
 import math
+import os
 import time
 from dataclasses import dataclass, field
 from uuid import uuid4
@@ -10,10 +11,23 @@ from uuid import uuid4
 from .models import Input, Join, Profile
 from .activities import Activity, Activities
 from .life import TownLife
-from .brain import Brain
+from .brain import Brain, MODEL, public_reason
 from .social import Social
 from .economy import Economy
 from .housing import Housing, DOOR
+
+
+class TownFull(Exception):
+    """The current room has reached its configured capacity."""
+
+
+def spawn_points(capacity):
+    """按容量生成出生点：优先顺序与原固定列表一致，容量增长时向两侧扩展。"""
+    span = min(8, max(6, math.ceil(capacity / 6)))
+    order = [0]
+    for i in range(1, span + 1):
+        order += [i, -i]
+    return [(i * 2.25, z) for z in (-3.74, -1.5, 0.75, 3.5, 5) for i in order]
 
 
 @dataclass
@@ -86,7 +100,10 @@ class Resident:
 
 
 class World:
-    def __init__(self, data):
+    def __init__(self, data, capacity: int = 32):
+        self.capacity = capacity
+        self.spectator_queues = {}
+        self.spectator_room = os.getenv("BAY_ROOM", "breeze")
         self.presets = data["styles"]["presets"]
         self.residents: dict[str, Resident] = {}
         self.obstacles = []
@@ -153,14 +170,9 @@ class World:
             id=request.id,
             style=request.style or self.presets[request.id],
         )
-        if len(self.residents) >= 32:
-            raise OverflowError("Town is full")
-        locations = [
-            (i * 2.25, z)
-            for z in (-3.74, -1.5, 0.75, 3.5, 5)
-            for i in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6)
-        ]
-        for x, z in locations:
+        if len(self.residents) >= self.capacity:
+            raise TownFull(f"Room full: {len(self.residents)}/{self.capacity}")
+        for x, z in spawn_points(self.capacity):
             if self.free(x, z) and all(
                 p.room or math.hypot(p.x - x, p.z - z) > 1.6
                 for p in self.residents.values()
@@ -172,11 +184,26 @@ class World:
         self.residents[player.uid] = player
         return player
 
+    def ai_state(self):
+        d = self.director
+        cfg = d.config if d else {}
+        return dict(
+            model=MODEL,
+            configured=bool(self.brain.key),
+            auto=bool(cfg.get("models")) if d else False,
+            hourly=int(cfg.get("hourly", 0)) if d else 0,
+            blocked=d.global_block() if d else None,
+        )
+
     def summary(self):
         return dict(
+            room=self.spectator_room,
+            capacity=self.capacity,
             agents=self.director.overview() if self.director else [],
             life=self.life.snapshot(),
             deepseek=bool(self.brain.key),
+            deepseekReason=public_reason(self.brain.key_state.reason),
+            ai=self.ai_state(),
             at=time.time(),
             residents=[
                 {k: v for k, v in r.snapshot(bool(r.room)).items() if k != "style"}
@@ -252,6 +279,8 @@ class World:
                     },
                     life=self.life.snapshot(),
                     deepseek=bool(self.brain.key),
+                    deepseekReason=public_reason(self.brain.key_state.reason),
+                    ai=self.ai_state(),
                 ),
                 separators=(",", ":"),
                 ensure_ascii=False,
@@ -281,3 +310,26 @@ class World:
                     )
                 else:
                     queue.put_nowait(payload)
+        if self.spectator_queues:
+            roster = groups.get(None)
+            readonly = json.dumps(
+                dict(
+                    v=2,
+                    type="state",
+                    residents=roster
+                    if roster is not None
+                    else [r.snapshot() for r in self.residents.values()],
+                    self={"control": "manual", "intent": "观战中", "sequence": 0},
+                    life=self.life.snapshot(),
+                    deepseek=bool(self.brain.key),
+                    deepseekReason=public_reason(self.brain.key_state.reason),
+                    ai=self.ai_state(),
+                    spectate=True,
+                ),
+                separators=(",", ":"),
+                ensure_ascii=False,
+            )
+            for q in list(self.spectator_queues.values()):
+                if q.full():
+                    q.get_nowait()
+                q.put_nowait(readonly)

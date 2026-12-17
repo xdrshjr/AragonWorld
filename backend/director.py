@@ -4,19 +4,44 @@ import asyncio
 from dataclasses import dataclass, field
 import logging
 import math
+import os
 import random
+import socket
 import time
+from uuid import uuid4
 
 from . import agency_store as db
 from .activities import pos, stop
 from .autonomy import Decision, Line, TOPICS, TRAITS, decide, infer, options
+from .brain import MODEL
+from .common import primary_room
 from .housing import DOOR
 from .ledger import GOODS, JOBS, SHIFTS, PROFESSIONS, LIMIT
 from . import npcs
 from .life import LOCALS
 from .models import Profile, Join, HomeCommand, EconomyCommand, SocialCommand
 from .store import uid
-from .world import Resident
+from .world import Resident, TownFull
+
+FALLBACK_MAP = {
+    "模型服务 HTTP 401": "模型密钥无效",
+    "模型服务 HTTP 402": "模型余额不足",
+    "模型服务 HTTP 429": "模型限流",
+    "模型超时": "模型网络超时",
+    "模型连接或返回格式异常": "模型响应无效",
+    "达到每小时限额": "已用完本小时模型额度",
+    "今日剩余预算不足": "当日模型预算不足",
+    "未获得模型调用额度": "未获得模型额度",
+}
+
+
+def clean_fallback(text):
+    """把原始失败文本映射为固定枚举，避免内部细节进入 WS 帧/日志。"""
+    if not text:
+        return ""
+    if text in FALLBACK_MAP:
+        return FALLBACK_MAP[text]
+    return "模型响应无效"
 
 
 @dataclass
@@ -58,9 +83,15 @@ class Mind:
 
 
 class Director:
-    def __init__(self, w):
+    def __init__(self, w, instance=None):
         self.w = w
         self.engine = w.recovery.store.engine
+        self.room = os.getenv("BAY_ROOM", "breeze")
+        self.instance = instance or (
+            f"{socket.gethostname()}:{os.getpid()}:{uuid4().hex[:8]}"
+        )
+        self.prefix = self.instance.rsplit(":", 1)[0] + ":"
+        self.primary = self.room == primary_room()
         self.locals = {}
         self.minds = {}
         self.policies = {}
@@ -81,8 +112,19 @@ class Director:
     def active(self, k):
         return not self.config["stopped"] and k not in self.config["paused"]
 
-    async def bind(self, p):
+    async def bind(self, p, force=False):
         k = p.character
+        if not await asyncio.to_thread(
+            db.claim,
+            self.engine,
+            k,
+            self.room,
+            self.instance,
+            db.now() + 15,
+            force,
+            self.prefix,
+        ):
+            return False
         profile, state, goal, bonds = await asyncio.to_thread(db.load, self.engine, k)
         if not profile:
             profile = dict(
@@ -116,6 +158,7 @@ class Director:
             m.goal = {}
         m.heartbeat = db.now()
         self.dirty.add(k)
+        return True
 
     async def start(self):
         profiles = {
@@ -123,22 +166,24 @@ class Director:
             for k, v in LOCALS.items()
         }
         await asyncio.to_thread(npcs.seed, self.engine, profiles)
-        for key, profile in profiles.items():
-            point = self.w.life.npcs[key]
-            p = Resident(
-                profile,
-                "agent",
-                point["x"],
-                point["z"],
-                uid="npc:" + key,
-                character=key,
-                autonomous=True,
-            )
-            self.locals[key] = p
-            self.w.actions.citizens[p.uid] = p
-            await self.w.social.connect(p)
-            await self.w.economy.connect(p)
-            await self.bind(p)
+        if self.primary:
+            for key, profile in profiles.items():
+                point = self.w.life.npcs[key]
+                p = Resident(
+                    profile,
+                    "agent",
+                    point["x"],
+                    point["z"],
+                    uid="npc:" + key,
+                    character=key,
+                    autonomous=True,
+                )
+                if not await self.bind(p, force=True):
+                    continue
+                self.locals[key] = p
+                self.w.actions.citizens[p.uid] = p
+                await self.w.social.connect(p)
+                await self.w.economy.connect(p)
         await self.sync()
         self.locals_tick(time.monotonic(), 0)
         self.ready = True
@@ -152,6 +197,7 @@ class Director:
             policy = self.policies[k]
             entry = life.npcs[k]
             place = p.activity.place
+            state = self.driver_state(k, p)
             entry.update(
                 x=round(life.active[k][0], 3),
                 z=round(life.active[k][1], 3),
@@ -160,6 +206,8 @@ class Director:
                 paused=not p.autonomous,
                 profession=PROFESSIONS[policy["profession"]][0],
                 driver=self.driver(k, p),
+                driverMode=state["mode"],
+                driverReason=state["reason"],
                 y=p.y,
                 yaw=p.facing,
                 action=p.motion,
@@ -175,20 +223,85 @@ class Director:
                 if place in life.points
                 else "街区",
             )
+        if not self.primary:
+            # TownLife.update 在 active 为空时每 tick 重建 npc 字典，这里补写展示字段。
+            for entry in life.npcs.values():
+                entry.update(
+                    paused=True,
+                    driver="主线路居民",
+                    driverMode="paused",
+                    driverReason="主线路居民",
+                )
+
+    def block_reason(self, k, policy):
+        """把不调用模型的原因显式化（固定中文枚举），见设计 §4.3。"""
+        if not self.config["models"] and not self.allow_models:
+            return "单机版仅使用本地规则"
+        if not self.config["models"]:
+            return "后台未开启自动模型调用"
+        if not policy.get("model", True):
+            return "该角色未授权模型规划"
+        if not self.w.brain.key:
+            return "服务端未配置模型密钥"
+        if not self.config["hourly"]:
+            return "每小时自动调用额度为零"
+        if self.config["models"] and self.config.get("dayCost", 0) <= 0:
+            return "未设置每日模型费用上限"
+        m = self.minds.get(k)
+        if m and m.fallback in ("已用完本小时模型额度", "当日模型预算不足"):
+            return m.fallback
+        return None
+
+    def global_block(self):
+        """全镇层面的阻断原因（不含按角色的授权），供 state.ai.blocked 使用。"""
+        if not self.config["models"] and not self.allow_models:
+            return "单机版仅使用本地规则"
+        if not self.config["models"]:
+            return "后台未开启自动模型调用"
+        if not self.w.brain.key:
+            return "服务端未配置模型密钥"
+        if not self.config["hourly"]:
+            return "每小时自动调用额度为零"
+        if self.config.get("dayCost", 0) <= 0:
+            return "未设置每日模型费用上限"
+        return None
+
+    def driver_state(self, k, p):
+        m = self.minds.get(k)
+        if not p.autonomous:
+            return {
+                "mode": "paused" if k in self.locals else "manual",
+                "label": "已暂停" if k in self.locals else "手动",
+                "reason": None,
+            }
+        if m is None:
+            return {"mode": "idle", "label": "未绑定", "reason": None}
+        if m.pending:
+            return {"mode": "thinking", "label": "思考中", "reason": None}
+        if db.now() - m.heartbeat > 10:
+            return {"mode": "error", "label": "调度异常", "reason": "调度心跳超时"}
+        policy = self.policies.get(k, {})
+        reason = self.block_reason(k, policy)
+        if reason:
+            return {"mode": "rules", "label": "本地规则", "reason": reason}
+        if m.fallback:
+            return {"mode": "rules", "label": "本地规则", "reason": m.fallback}
+        if m.source == "DeepSeek":
+            return {"mode": "model", "label": "模型（DeepSeek）", "reason": None}
+        return {"mode": "rules", "label": "本地规则", "reason": None}
 
     def driver(self, k, p):
-        m = self.minds[k]
-        if not p.autonomous:
-            return "已暂停" if k in self.locals else "手动"
-        if m.pending:
-            return "思考中"
-        if db.now() - m.heartbeat > 10:
-            return "调度异常"
-        if not self.config["models"] or not self.policies.get(k, {}).get("model", True):
-            return "本地规则"
-        if not self.w.brain.key or m.fallback or not self.config["hourly"]:
-            return "本地降级"
-        return m.source
+        """旧词表映射（冻结，兼容后台 Npcs.tsx / Agents.tsx / test_npcs.py）。"""
+        state = self.driver_state(k, p)
+        return {
+            "paused": "已暂停",
+            "manual": "手动",
+            "idle": "未绑定",
+            "thinking": "思考中",
+            "error": "调度异常",
+            "model": "DeepSeek",
+            "rules": "本地降级" if state["reason"] else "本地规则",
+        }[state["mode"]]
 
     def overview(self):
         rows = []
@@ -196,6 +309,7 @@ class Director:
             m = self.minds.get(k)
             if not m:
                 continue
+            state = self.driver_state(k, p)
             rows.append(
                 dict(
                     id=k,
@@ -212,6 +326,8 @@ class Director:
                     connected=bool(p.session),
                     running=p.autonomous and db.now() - m.heartbeat <= 10,
                     driver=self.driver(k, p),
+                    driverMode=state["mode"],
+                    driverReason=state["reason"],
                     revision=self.policies.get(k, {}).get("revision"),
                     fallback=(
                         "全镇已关闭自动调用"
@@ -245,6 +361,7 @@ class Director:
     def private(self, p):
         k = p.character
         m = self.minds.get(k)
+        state = self.driver_state(k, p)
         return dict(
             control="autonomous" if p.autonomous else p.activity.control,
             agency=dict(
@@ -254,6 +371,18 @@ class Director:
                 goal=m.goal if m else {},
                 thinking=bool(m and m.pending),
             ),
+            ai={
+                "mode": state["mode"],
+                "label": state["label"],
+                "reason": state["reason"],
+                "model": MODEL,
+                "configured": bool(self.w.brain.key),
+                "global": {
+                    "enabled": bool(self.config["models"]),
+                    "reason": self.block_reason(k, self.policies.get(k, {})),
+                    "hourly": self.config["hourly"],
+                },
+            },
         )
 
     def remember(
@@ -418,6 +547,8 @@ class Director:
         return False
 
     async def reconnect(self, grant):
+        if grant.get("room") not in (None, "", self.room):
+            return None
         p = self.w.social.online.get(grant["id"])
         if not p:
             return
@@ -468,7 +599,7 @@ class Director:
             self.minds.pop(p.character, None)
 
     async def sync(self):
-        cfg, rows = await asyncio.to_thread(db.roster, self.engine)
+        cfg, rows = await asyncio.to_thread(db.roster, self.engine, self.room)
         if not self.allow_models:
             cfg["models"] = False
         now = time.time()
@@ -533,8 +664,11 @@ class Director:
                     p = self.w.join(
                         Join(type="join", kind="player", **profile.model_dump())
                     )
-                except OverflowError:
-                    break
+                except (OverflowError, TownFull):
+                    logging.getLogger("bay.ai").warning(
+                        "room %s full; retry managed %s later", self.room, k
+                    )
+                    continue
                 p.character = k
                 try:
                     await self.w.social.connect(p)
@@ -543,7 +677,11 @@ class Director:
                         self.w.recovery.store.load_progress, k
                     )
                     self.w.recovery.restore(p, data)
-                    await self.bind(p)
+                    if not await self.bind(p):
+                        self.w.social.disconnect(p)
+                        self.w.economy.disconnect(p)
+                        self.w.recovery.remove(p)
+                        continue
                     p.autonomous = True
                     state = await asyncio.to_thread(db.report, self.engine, k, "agent")
                     until = state["state"].get("grace", 0)
@@ -556,7 +694,36 @@ class Director:
                     self.w.recovery.remove(p)
                     raise
 
+    def renew(self):
+        """续租本进程持有的全部角色（15 s 租约，每 0.6 s 续一次）。"""
+        keys = list(self.minds)
+        if keys:
+            db.renew(self.engine, self.instance, keys, db.now() + 15)
+
+    def _lost(self):
+        keys = list(self.minds)
+        if not keys:
+            return set()
+        alive = db.alive(
+            self.engine,
+            self.instance,
+            [k for k in keys],
+            db.now() - 1,
+        )
+        return set(keys) - alive
+
     async def flush(self, extra=()):
+        self.renew()
+        lost = self._lost()
+        if lost:
+            logging.getLogger("bay.ai").warning(
+                "lease lost; unbind %s", sorted(lost)
+            )
+            for k in lost:
+                m = self.minds.pop(k, None)
+                if m:
+                    m.reset()
+                self.dirty.discard(k)
         states = {}
         for k, p in {**self.actors(), **{p.character: p for p in extra}}.items():
             if k not in self.dirty or k not in self.minds:
@@ -581,15 +748,21 @@ class Director:
         # One ordered queue for planning and speech. With equal timestamps
         # an imminent reply comes first, then the initial stable roster order.
         def priority(pair):
-            m = self.minds[pair[0]]
+            m = self.minds.get(pair[0])
+            if not m:
+                return float("inf")
             return m.last_call - (6 if m.reply else 0)
 
-        return sorted(self.actors().items(), key=priority)
+        return sorted(
+            ((k, p) for k, p in self.actors().items() if k in self.minds),
+            key=priority,
+        )
 
     async def run(self):
         while True:
             try:
                 await self.sync()
+                self.renew()
                 now = time.monotonic()
                 async with self.w.lock:
                     if not self.w.recovery.retry:
@@ -624,6 +797,7 @@ class Director:
             self.dirty.update(self.minds)
             await self.flush()
             await self.w.recovery.flush(force=True)
+        db.release(self.engine, self.instance, list(self.minds) + list(self.locals))
 
     def peers(self, p):
         return {
@@ -789,7 +963,9 @@ class Director:
             if m.generation != p.epoch:
                 return
             if not result:
-                m.fallback = m.feedback.get("error", "未获得模型调用额度")
+                m.fallback = clean_fallback(
+                    m.feedback.get("error", "未获得模型调用额度")
+                )
                 m.source = "本地规则"
             if result:
                 m.fallback = ""

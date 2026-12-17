@@ -39,14 +39,52 @@ class Plan(Payload):
     steps: list[Step] = Field(min_length=1, max_length=4)
 
 
-def secret():
+@dataclass(frozen=True)
+class KeyState:
+    """模型密钥的完整状态；key 仅留在进程内，reason 为固定中文枚举。"""
+
+    key: str
+    source: str
+    reason: str | None
+
+
+def key_state() -> KeyState:
+    """解析 DEEPSEEK_API_KEY / 密钥文件，区分缺失、为空、不可读、格式无效、被禁用。"""
+    if os.getenv("BAY_AGENT_DISABLED") == "1":
+        return KeyState("", "none", "模型调用已被 BAY_AGENT_DISABLED 关闭")
+    env = os.getenv("DEEPSEEK_API_KEY", "").strip()
+    if env:
+        return KeyState(env, "env", None)
     default = Path(__file__).resolve().parents[1] / ".local" / "agent" / "deepseek.key"
     file = Path(os.environ.get("BAY_AGENT_KEY_FILE", str(default)))
-    if os.getenv("BAY_AGENT_DISABLED") == "1":
-        return ""
-    return os.getenv("DEEPSEEK_API_KEY", "").strip() or (
-        file.read_text(encoding="utf8").strip() if file.is_file() else ""
-    )
+    if not file.exists():
+        return KeyState("", "none", f"未找到密钥文件 {file}")
+    try:
+        text = file.read_text(encoding="utf8").strip()
+    except OSError:
+        return KeyState("", "none", f"无法读取密钥文件 {file}")
+    if not text:
+        return KeyState("", "none", f"密钥文件为空 {file}")
+    if "\n" in text or len(text) < 16:
+        return KeyState("", "none", f"密钥文件格式无效 {file}")
+    return KeyState(text, "file", None)
+
+
+def secret():
+    return key_state().key
+
+
+def public_reason(reason: str | None) -> str | None:
+    """把完整密钥原因折叠成不含文件路径的公开短句（用于 WS 帧/玩家端）。"""
+    if not reason:
+        return None
+    if reason in ("未配置", "未初始化"):
+        return "服务端未配置模型密钥"
+    if reason.startswith(("密钥文件", "未找到密钥文件", "无法读取密钥文件")):
+        return "服务端未配置模型密钥"
+    if reason == "模型调用已被 BAY_AGENT_DISABLED 关闭":
+        return "服务端模型调用已关闭"
+    return reason
 
 
 class PlanError(Exception):
@@ -106,8 +144,25 @@ class Mission:
 class Brain:
     def __init__(self, world, key):
         self.world = world
+        self.key_state = KeyState("", "none", "未初始化")
         self.key = key
         self.calls = deque()
+
+    @property
+    def key(self):
+        return self._key
+
+    @key.setter
+    def key(self, value):
+        self._key = value
+        self.key_state = KeyState(
+            value, "env" if value else "none", None if value else "未配置"
+        )
+
+    def apply(self, state: KeyState):
+        """写入完整密钥状态（保留 source/reason，供 /health 与启动日志使用）。"""
+        self._key = state.key
+        self.key_state = state
 
     def begin(self, r, cmd, now):
         a = r.activity
