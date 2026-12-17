@@ -201,6 +201,58 @@ hr {
   left: 50%;
   transform: translate(-50%, -50%);
   padding: 20px 29px;
+  min-width: 280px;
+  max-width: min(430px, calc(100vw - 32px));
+}
+#loading .loading-label {
+  display: block;
+  font-weight: 700;
+}
+#loading .progress {
+  height: 7px;
+  margin: 12px 0 8px;
+  border-radius: 99px;
+  background: #e1efe9;
+  overflow: hidden;
+}
+#loading .progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #137f78;
+  border-radius: 99px;
+  transition: width 600ms ease;
+}
+#loading small {
+  letter-spacing: 0.4px;
+}
+#loading .slow {
+  color: #a66d1e;
+  margin-top: 5px;
+}
+#loading .load-error {
+  margin-top: 14px;
+  display: grid;
+  gap: 9px;
+}
+#loading .load-error strong {
+  color: #983b2b;
+}
+#loading .load-error p {
+  margin: 0;
+  white-space: normal;
+}
+#loading .load-error button {
+  padding: 9px 14px;
+}
+#loading .load-error button.plain {
+  background: #e4f2eb;
+  color: #15746d;
+}
+#loading .load-error details {
+  color: #54817a;
+  font-size: 11px;
+  word-break: break-all;
 }
 p {
   color: #56736d;

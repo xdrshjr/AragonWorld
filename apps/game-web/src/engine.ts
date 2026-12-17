@@ -12,16 +12,21 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 type Hooks = {
   sheet: string | null
   finished: () => void
-  progress: (loaded: number, total: number) => void
   stats: (data: Stats) => void
 }
 export type Engine = ReturnType<typeof createEngine>
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
 import { createAvatar } from './avatar.js'
+import {
+  createAssetLoader,
+  type AssetEntry,
+  type AssetLoader,
+  type AssetProgress,
+} from './assets.js'
+import { buildTown } from './geometry.js'
 import { createResidents, nameplate } from './residents.js'
 
 export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks: Hooks) {
@@ -30,7 +35,12 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
   let disposed = false,
     frameId = 0,
     preview: ReturnType<typeof createAvatar>,
-    live: ReturnType<typeof createResidents>
+    live: ReturnType<typeof createResidents>,
+    loader: AssetLoader | null = null,
+    abortLoad = new AbortController(),
+    interiorReady = false,
+    interior: Promise<void> | null = null,
+    pendingView: HomeView | undefined
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
@@ -69,6 +79,11 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
   const boxBounds = new T.Box3()
   function room(view?: HomeView) {
     const next = view?.owner ?? null
+    if (next && !interiorReady) {
+      pendingView = view
+      void ensureInterior()
+      return false
+    }
     const changed = owner !== next
     if (changed) {
       owner = next
@@ -296,29 +311,9 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     }
   }
   window.addEventListener('resize', resize)
-  function block(w: number, h: number, d: number, y: number, c: number) {
-    const o = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color: c }))
-    o.position.y = y
-    o.receiveShadow = true
-    world.add(o)
-  }
-  const matrixObj = new T.Object3D()
-  function batch(
-    group: T.Group,
-    geometry: T.BufferGeometry,
-    material: T.Material | T.Material[],
-    transforms: T.Matrix4[],
-    cast = true,
-  ) {
-    const instance = new T.InstancedMesh(geometry, material, transforms.length)
-    transforms.forEach((m, i) => instance.setMatrixAt(i, m))
-    instance.castShadow = cast
-    instance.receiveShadow = true
-    group.add(instance)
-  }
   const active = new WeakMap<T.AnimationMixer, T.AnimationAction>()
   function play(mixer: T.AnimationMixer, id: string, actionName: string) {
-    const animation = T.AnimationClip.findByName(files[id].animations, actionName)
+    const animation = T.AnimationClip.findByName(files[id]?.animations ?? [], actionName)
     if (!animation) return
     const action = mixer.clipAction(animation)
     if (actionName === 'Wave') action.setLoop(T.LoopOnce, 1)
@@ -333,82 +328,17 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     active.set(mixer, action)
   }
   function town(instances: Instance[]) {
-    block(60.44, 0.987, 50.44, -0.587, 0xd79b6b)
-    block(61, 0.324, 51, -1.036, 0xffdf9b)
-    block(600, 0.1, 600, -1.295, 0x53c6cd)
-    const lines = []
-    for (let j = 0; j < 530; j++) {
-      const x = Math.sin(j * 42.172) * 54,
-        z = Math.sin(j * 97.873) * 50
-      if (Math.abs(x) < 31 && Math.abs(z) < 26) continue
-      matrixObj.position.set(x, -1.22, z)
-      matrixObj.scale.set(0.86 + 0.59 * Math.sin(j), 0.025, 0.096)
-      matrixObj.updateMatrix()
-      lines.push(matrixObj.matrix.clone())
-    }
-    batch(world, new T.BoxGeometry(), new T.MeshBasicMaterial({ color: 0xaff3e1 }), lines, false)
-    const batches: Record<string, { m: T.Mesh; transforms: T.Matrix4[]; cast: boolean }> = {}
-    for (const { id, position, yaw, scale, walkRadius } of instances) {
-      const [x, y, z] = position,
-        a = assets[id]
-      const root = new T.Group()
-      root.position.fromArray(position)
-      root.rotation.y = T.MathUtils.degToRad(yaw)
-      root.scale.setScalar(scale)
-      root.updateMatrix()
-      const src = files[id].scene
-      if (a.type === 'characters') {
-        const character = clone(src)
-        root.add(character)
-        cast.add(root)
-        contact(root, 0, 0, 0, 0.88, 0.69)
-        const mixer = new T.AnimationMixer(character)
-        play(mixer, id, walkRadius ? 'Walk' : 'Idle')
-        mixers.push({
-          root,
-          id,
-          x,
-          y,
-          z,
-          angle: root.rotation.y,
-          action: walkRadius ? 'Walk' : 'Idle',
-          mixer,
-          walkRadius,
-        })
-      } else {
-        src.updateMatrixWorld(true)
-        src.traverse((m) => {
-          if (!(m instanceof T.Mesh)) return
-          const rec = (batches[m.uuid] ??= { m, transforms: [], cast: a.type !== 'roads' })
-          rec.transforms.push(root.matrix.clone().multiply(m.matrixWorld))
-        })
-        if (a.type !== 'roads') {
-          const [w, , d] = a.size
-          contact(
-            world,
-            x,
-            y,
-            z,
-            Math.max(0.67, w * 1.46 * scale),
-            Math.max(0.58, d * 1.35 * scale),
-          )
-        }
-      }
-    }
-    for (const { m, transforms, cast } of Object.values(batches))
-      batch(world, m.geometry, m.material, transforms, cast)
-    const shadows = world.children.filter((x) => x instanceof T.Mesh && x.material === shadowMat)
-    shadows.forEach((o) => {
-      o.updateMatrix()
-      world.remove(o)
-    })
-    batch(
+    buildTown(instances, {
       world,
+      cast,
+      assets,
+      files,
+      mixers,
       flat,
       shadowMat,
-      shadows.map((o) => o.matrix),
-      false,
-    )
+      contact,
+      play,
+    })
   }
   const ground = new T.Mesh(
     new T.PlaneGeometry(260, 260),
@@ -432,6 +362,7 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     item = k
     category = assets[k].type
     display.clear()
+    if (!files[k]) return
     display.add(files[k].scene)
     const [w, , d] = assets[k].size
     if (category !== 'roads') contact(display, 0, 0, 0, w * 1.45, d * 1.45)
@@ -470,6 +401,7 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     const rows = Math.ceil(ids.length / cols)
     const spacing = isCast ? 1.25 : isRoad ? 11.5 : which === 'buildings' ? 14 : 5
     ids.forEach((id, i) => {
+      if (!files[id]) return
       const obj = clone(files[id].scene)
       const n = Math.min(cols, ids.length - Math.floor(i / cols) * cols)
       obj.position.x = ((i % cols) - (n - 1) / 2) * spacing
@@ -652,6 +584,11 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
   }
   function dispose() {
     disposed = true
+    abortLoad.abort()
+    loader?.dispose()
+    loader = null
+    interior = null
+    pendingView = undefined
     cancelAnimationFrame(frameId)
     window.removeEventListener('resize', resize)
     controls.dispose()
@@ -665,32 +602,47 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
     shadowTexture.dispose()
     renderer.dispose()
   }
-  async function init() {
-    const loader = new GLTFLoader()
-    const entries = [
-      ...Object.values(assets),
-      { id: 'Wardrobe', file: manifest.wardrobe },
-      { id: 'Harbor', file: 'assets/interior/harbor.glb' },
-    ]
-    await Promise.all(
-      entries.map(async ({ id, file }) => {
-        const glb = await loader.loadAsync(new URL('/' + file, endpoints.assets).href)
-        if (disposed) {
-          disposeObject(glb.scene)
-          return
-        }
-        files[id] = glb
-        glb.scene.traverse((o) => {
-          if (o instanceof T.Mesh) {
-            o.castShadow = true
-            o.receiveShadow = true
-          }
-        })
-        hooks.progress(++loaded, entries.length)
-      }),
-    )
+  function decorate(gltf: GLTF) {
+    gltf.scene.traverse((o) => {
+      if (o instanceof T.Mesh) {
+        o.castShadow = true
+        o.receiveShadow = true
+      }
+    })
+  }
+  function ensureLoader() {
+    if (!loader) loader = createAssetLoader({ signal: abortLoad.signal })
+    return loader
+  }
+  async function loadStage(
+    _stage: string,
+    entries: AssetEntry[],
+    onProgress?: (progress: AssetProgress) => void,
+  ) {
+    const active = ensureLoader()
+    const missing = entries.filter((entry) => !files[entry.id])
+    if (!missing.length) return
+    active.register(missing)
+    const total = Object.keys(assets).length + 2
+    // AssetLoader 的 loaded 计数跨阶段累计（已缓存的模型不会再请求），
+    // 因此直接覆盖 total 即可得到全局进度（如 42/49、48/49）。
+    const report = (progress: AssetProgress) => onProgress?.({ ...progress, total })
+    const result = await active.load(missing, report)
+    for (const [id, gltf] of Object.entries(result)) {
+      if (disposed || files[id]) continue
+      decorate(gltf)
+      files[id] = gltf
+    }
+    if (disposed) return
+    loaded = Object.keys(files).length
+    onProgress?.({ id: '', loaded, total, bytesDone: 0, bytesTotal: 0 })
+  }
+  function mountWorld() {
     if (disposed) return
     town(map.instances)
+  }
+  function mountAvatar() {
+    if (disposed) return
     const make = (style: Style) => {
       const avatar = createAvatar(files, styles, style)
       contact(avatar.root, 0, 0, 0, 0.89, 0.65)
@@ -703,25 +655,69 @@ export function createEngine(canvas: HTMLCanvasElement, catalog: Catalog, hooks:
           if (!disposed) hooks.finished()
         })
     })
-    const kit = files.Harbor.scene
-    for (const m of [...kit.children]) {
-      if (m.name === 'board') continue
-      apartment.add(m)
-      if (['Back', 'West', 'East'].includes(m.name)) walls[m.name] = m
-      else if (m.name !== 'Floor' && m instanceof T.Mesh) {
-        m.material = m.material.clone()
-        m.material.transparent = true
-        furniture[m.name] = m
-      }
-    }
-    live = createResidents(cast, make, play, controls, camera, kit.getObjectByName('board')!)
+    live = createResidents(cast, make, play, controls, camera, null)
     change('town')
     if (sheet) gallery(sheet)
     ready = true
     frameId = requestAnimationFrame(loop)
   }
+  function ensureInterior(onProgress?: (progress: AssetProgress) => void): Promise<void> {
+    if (interiorReady || disposed) return Promise.resolve()
+    if (interior) return interior
+    const file = manifest.interior?.harbor?.url ?? 'assets/interior/harbor.glb'
+    const entry = { id: 'Harbor', url: new URL('/' + file, endpoints.assets).href }
+    const report = onProgress ?? (() => {})
+    interior = ensureLoader()
+      .load([entry], report)
+      .then((result) => {
+        const gltf = result.Harbor
+        if (!gltf) return
+        if (disposed) {
+          disposeObject(gltf.scene)
+          return
+        }
+        decorate(gltf)
+        files.Harbor = gltf
+        loaded = Object.keys(files).length
+        const kit = gltf.scene
+        for (const m of [...kit.children]) {
+          if (m.name === 'board') continue
+          apartment.add(m)
+          if (['Back', 'West', 'East'].includes(m.name)) walls[m.name] = m
+          else if (m.name !== 'Floor' && m instanceof T.Mesh) {
+            m.material = m.material.clone()
+            m.material.transparent = true
+            furniture[m.name] = m
+          }
+        }
+        interiorReady = true
+        live?.setBoard(kit.getObjectByName('board'))
+        const view = pendingView
+        pendingView = undefined
+        if (view && room(view)) home()
+        onProgress?.({
+          id: 'Harbor',
+          loaded,
+          total: Object.keys(assets).length + 2,
+          bytesDone: 0,
+          bytesTotal: 0,
+        })
+      })
+      .catch((error) => {
+        interior = null
+        throw error
+      })
+    return interior
+  }
+  function cancel() {
+    loader?.cancel()
+  }
   return {
-    init,
+    loadStage,
+    mountWorld,
+    mountAvatar,
+    ensureInterior,
+    cancel,
     dispose,
     change,
     pick,

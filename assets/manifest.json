@@ -46,7 +46,9 @@
           0,
           4.42
         ]
-      }
+      },
+      "hash": "1f55a26e",
+      "url": "assets/buildings/cafe.1f55a26e.glb"
     },
     "market": {
       "id": "market",
@@ -90,7 +92,9 @@
           0,
           4.42
         ]
-      }
+      },
+      "hash": "921fbe13",
+      "url": "assets/buildings/market.921fbe13.glb"
     },
     "house": {
       "id": "house",
@@ -134,7 +138,9 @@
           0,
           4.42
         ]
-      }
+      },
+      "hash": "06301c7e",
+      "url": "assets/buildings/house.06301c7e.glb"
     },
     "post": {
       "id": "post",
@@ -178,7 +184,9 @@
           0,
           4.42
         ]
-      }
+      },
+      "hash": "a43f45bd",
+      "url": "assets/buildings/post.a43f45bd.glb"
     },
     "florist": {
       "id": "florist",
@@ -222,7 +230,9 @@
           0,
           3.42
         ]
-      }
+      },
+      "hash": "f07f9516",
+      "url": "assets/buildings/florist.f07f9516.glb"
     },
     "street": {
       "id": "street",
@@ -279,7 +289,9 @@
           0.11,
           4
         ]
-      ]
+      ],
+      "hash": "9e7cdce0",
+      "url": "assets/roads/street.9e7cdce0.glb"
     },
     "lane": {
       "id": "lane",
@@ -336,7 +348,9 @@
           0.11,
           4
         ]
-      ]
+      ],
+      "hash": "c4b1e0ea",
+      "url": "assets/roads/lane.c4b1e0ea.glb"
     },
     "bend": {
       "id": "bend",
@@ -393,7 +407,9 @@
           0.11,
           4
         ]
-      ]
+      ],
+      "hash": "1f78ea40",
+      "url": "assets/roads/bend.1f78ea40.glb"
     },
     "cross": {
       "id": "cross",
@@ -452,7 +468,9 @@
           0.11,
           4
         ]
-      ]
+      ],
+      "hash": "73f4efba",
+      "url": "assets/roads/cross.73f4efba.glb"
     },
     "tee": {
       "id": "tee",
@@ -510,7 +528,9 @@
           0.11,
           4
         ]
-      ]
+      ],
+      "hash": "d6cb89e3",
+      "url": "assets/roads/tee.d6cb89e3.glb"
     },
     "zebra": {
       "id": "zebra",
@@ -577,7 +597,9 @@
           0.11,
           4
         ]
-      ]
+      ],
+      "hash": "6b3e1745",
+      "url": "assets/roads/zebra.6b3e1745.glb"
     },
     "end": {
       "id": "end",
@@ -633,7 +655,9 @@
           0.11,
           4
         ]
-      ]
+      ],
+      "hash": "e46fd02b",
+      "url": "assets/roads/end.e46fd02b.glb"
     },
     "walk": {
       "id": "walk",
@@ -675,7 +699,9 @@
           0.11,
           0
         ]
-      ]
+      ],
+      "hash": "63e1cc73",
+      "url": "assets/roads/walk.63e1cc73.glb"
     },
     "corner": {
       "id": "corner",
@@ -717,7 +743,9 @@
           0.11,
           0
         ]
-      ]
+      ],
+      "hash": "b0675808",
+      "url": "assets/roads/corner.b0675808.glb"
     },
     "plaza": {
       "id": "plaza",
@@ -761,7 +789,9 @@
           0.11,
           0
         ]
-      ]
+      ],
+      "hash": "09f02ca0",
+      "url": "assets/roads/plaza.09f02ca0.glb"
     },
     "lawn": {
       "id": "lawn",
@@ -800,7 +830,9 @@
           0.11,
           0
         ]
-      ]
+      ],
+      "hash": "feca996c",
+      "url": "assets/roads/lawn.feca996c.glb"
     },
     "meadow": {
       "id": "meadow",
@@ -839,7 +871,9 @@
           0.11,
           0
         ]
-      ]
+      ],
+      "hash": "4682485d",
+      "url": "assets/roads/meadow.4682485d.glb"
     },
     "oak": {
       "id": "oak",
@@ -871,7 +905,9 @@
       ],
       "collider": {
         "radius": 0.34
-      }
+      },
+      "hash": "dadb0b92",
+      "url": "assets/props/oak.dadb0b92.glb"
     },
     "pine": {
       "id": "pine",
@@ -903,7 +939,9 @@
       ],
       "collider": {
         "radius": 0.34
-      }
+      },
+      "hash": "51556931",
+      "url": "assets/props/pine.51556931.glb"
     },
     "palm": {
       "id": "palm",
@@ -935,7 +973,9 @@
       ],
       "collider": {
         "radius": 0.34
-      }
+      },
+      "hash": "2d4dd67a",
+      "url": "assets/props/palm.2d4dd67a.glb"
     },
     "shrub": {
       "id": "shrub",
@@ -971,7 +1011,9 @@
           0.6928,
           0.6716
         ]
-      }
+      },
+      "hash": "60590aef",
+      "url": "assets/props/shrub.60590aef.glb"
     },
     "blossoms": {
       "id": "blossoms",
@@ -1001,7 +1043,9 @@
         0,
         0
       ],
-      "collider": null
+      "collider": null,
+      "hash": "24146e40",
+      "url": "assets/props/blossoms.24146e40.glb"
     },
     "grass": {
       "id": "grass",
@@ -1031,7 +1075,9 @@
         0,
         0
       ],
-      "collider": null
+      "collider": null,
+      "hash": "864e11e4",
+      "url": "assets/props/grass.864e11e4.glb"
     },
     "lamp": {
       "id": "lamp",
@@ -1067,7 +1113,9 @@
           4.2198,
           0.98
         ]
-      }
+      },
+      "hash": "8a9dee61",
+      "url": "assets/props/lamp.8a9dee61.glb"
     },
     "bench": {
       "id": "bench",
@@ -1111,7 +1159,9 @@
           0,
           0.823
         ]
-      }
+      },
+      "hash": "30128a0f",
+      "url": "assets/props/bench.30128a0f.glb"
     },
     "bin": {
       "id": "bin",
@@ -1155,7 +1205,9 @@
           0,
           0.891
         ]
-      }
+      },
+      "hash": "6cf41fa4",
+      "url": "assets/props/bin.6cf41fa4.glb"
     },
     "mailbox": {
       "id": "mailbox",
@@ -1199,7 +1251,9 @@
           0,
           0.9305
         ]
-      }
+      },
+      "hash": "935e4aec",
+      "url": "assets/props/mailbox.935e4aec.glb"
     },
     "hydrant": {
       "id": "hydrant",
@@ -1235,7 +1289,9 @@
           0.9143,
           0.436
         ]
-      }
+      },
+      "hash": "67e24b25",
+      "url": "assets/props/hydrant.67e24b25.glb"
     },
     "stop": {
       "id": "stop",
@@ -1279,7 +1335,9 @@
           0,
           0.666
         ]
-      }
+      },
+      "hash": "becdefdd",
+      "url": "assets/props/stop.becdefdd.glb"
     },
     "signal": {
       "id": "signal",
@@ -1315,7 +1373,9 @@
           3.0165,
           0.359
         ]
-      }
+      },
+      "hash": "9ef8ce23",
+      "url": "assets/props/signal.9ef8ce23.glb"
     },
     "arrow": {
       "id": "arrow",
@@ -1351,7 +1411,9 @@
           2.591,
           0.289
         ]
-      }
+      },
+      "hash": "c72c5613",
+      "url": "assets/props/arrow.c72c5613.glb"
     },
     "speed": {
       "id": "speed",
@@ -1387,7 +1449,9 @@
           2.735,
           0.272
         ]
-      }
+      },
+      "hash": "6f60bb7b",
+      "url": "assets/props/speed.6f60bb7b.glb"
     },
     "bollard": {
       "id": "bollard",
@@ -1423,7 +1487,9 @@
           0.8688,
           0.204
         ]
-      }
+      },
+      "hash": "7e1c6a7b",
+      "url": "assets/props/bollard.7e1c6a7b.glb"
     },
     "parasol": {
       "id": "parasol",
@@ -1459,7 +1525,9 @@
           2.8429,
           2.6848
         ]
-      }
+      },
+      "hash": "01b6c226",
+      "url": "assets/props/parasol.01b6c226.glb"
     },
     "table": {
       "id": "table",
@@ -1503,7 +1571,9 @@
           0,
           1.1680000000000001
         ]
-      }
+      },
+      "hash": "9f88c66e",
+      "url": "assets/props/table.9f88c66e.glb"
     },
     "chair": {
       "id": "chair",
@@ -1547,7 +1617,9 @@
           0,
           0.823
         ]
-      }
+      },
+      "hash": "3be04e5e",
+      "url": "assets/props/chair.3be04e5e.glb"
     },
     "menu": {
       "id": "menu",
@@ -1591,7 +1663,9 @@
           0,
           0.9737
         ]
-      }
+      },
+      "hash": "1ee11a29",
+      "url": "assets/props/menu.1ee11a29.glb"
     },
     "planter": {
       "id": "planter",
@@ -1627,7 +1701,9 @@
           0.9229,
           0.6716
         ]
-      }
+      },
+      "hash": "b621c45d",
+      "url": "assets/props/planter.b621c45d.glb"
     },
     "fence": {
       "id": "fence",
@@ -1663,7 +1739,9 @@
           1.0765,
           0.2334
         ]
-      }
+      },
+      "hash": "ffacc075",
+      "url": "assets/props/fence.ffacc075.glb"
     },
     "rock": {
       "id": "rock",
@@ -1699,7 +1777,9 @@
           0.9104,
           0.778
         ]
-      }
+      },
+      "hash": "260b66be",
+      "url": "assets/props/rock.260b66be.glb"
     },
     "cover": {
       "id": "cover",
@@ -1729,7 +1809,9 @@
         0,
         0
       ],
-      "collider": null
+      "collider": null,
+      "hash": "97f740fd",
+      "url": "assets/props/cover.97f740fd.glb"
     },
     "Leo": {
       "id": "Leo",
@@ -1780,7 +1862,9 @@
         "Walk",
         "Run",
         "Wave"
-      ]
+      ],
+      "hash": "ef2a1cf8",
+      "url": "assets/characters/Leo.ef2a1cf8.glb"
     },
     "Mia": {
       "id": "Mia",
@@ -1831,7 +1915,9 @@
         "Walk",
         "Run",
         "Wave"
-      ]
+      ],
+      "hash": "532ab641",
+      "url": "assets/characters/Mia.532ab641.glb"
     },
     "Kai": {
       "id": "Kai",
@@ -1882,7 +1968,9 @@
         "Walk",
         "Run",
         "Wave"
-      ]
+      ],
+      "hash": "efd502be",
+      "url": "assets/characters/Kai.efd502be.glb"
     },
     "Mochi": {
       "id": "Mochi",
@@ -1933,7 +2021,9 @@
         "Walk",
         "Run",
         "Wave"
-      ]
+      ],
+      "hash": "be0ed610",
+      "url": "assets/characters/Mochi.be0ed610.glb"
     },
     "Coco": {
       "id": "Coco",
@@ -1984,7 +2074,9 @@
         "Walk",
         "Run",
         "Wave"
-      ]
+      ],
+      "hash": "cac25f91",
+      "url": "assets/characters/Coco.cac25f91.glb"
     },
     "Pip": {
       "id": "Pip",
@@ -2035,7 +2127,18 @@
         "Walk",
         "Run",
         "Wave"
-      ]
+      ],
+      "hash": "7b384c29",
+      "url": "assets/characters/Pip.7b384c29.glb"
     }
-  }
+  },
+  "wardrobe_url": "assets/characters/Wardrobe.40a148a4.glb",
+  "interior": {
+    "harbor": {
+      "file": "assets/interior/harbor.glb",
+      "hash": "c4ae6eb4",
+      "url": "assets/interior/harbor.c4ae6eb4.glb"
+    }
+  },
+  "fingerprint": "sha256-8"
 }

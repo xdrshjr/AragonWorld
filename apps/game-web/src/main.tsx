@@ -1,5 +1,4 @@
 import {
-  me,
   type Catalog,
   type Profile,
   type Stats,
@@ -9,16 +8,23 @@ import {
 import { AccountPanel } from './Account'
 import { admission } from './api'
 import type { Engine } from './engine'
+import { createLoadSession, idleSnapshot, type LoadSession, type LoadSnapshot } from './load'
+import { Loading } from './Loading'
 declare global {
   interface Window {
     bay?: Engine
+    bayLoad?: {
+      snapshot(): LoadSnapshot
+      retry(): Promise<void>
+      restart(): void
+      subscribe(listener: (snapshot: LoadSnapshot) => void): () => void
+    }
   }
 }
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
-import { loadWorld, readProfile, saveProfile, connect } from './api'
+import { saveProfile, connect } from './api'
 import { Header, Controls, Library, Wardrobe, Nickname } from './Panels'
-import { createEngine } from './engine'
 import './style.css'
 import './account.css'
 import { Adventure } from './Adventure'
@@ -29,8 +35,8 @@ function App() {
   const canvas = useRef<HTMLCanvasElement>(null),
     engine = useRef<Engine | null>(null),
     link = useRef<ReturnType<typeof connect> | null>(null)
+  const [session, setSession] = useState<LoadSession | null>(null)
   const [catalog, setCatalog] = useState<Catalog | null>(null)
-  const [progress, setProgress] = useState('正在连接海风镇…')
   const [mode, setMode] = useState('town')
   const [item, setItem] = useState('cafe')
   const [clip, setClip] = useState('Idle')
@@ -46,48 +52,46 @@ function App() {
   const [joining, setJoining] = useState(false)
 
   useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
-    async function mount() {
-      const [data, record, account] = await Promise.all([
-        loadWorld(signal),
-        readProfile(signal),
-        me(signal),
-      ])
-      if (signal.aborted) return
-      const instance = createEngine(canvas.current!, data, {
-        stats: setStats,
-        sheet,
-        progress: (loaded, total) => setProgress('正在装载海风镇　' + loaded + ' / ' + total),
-        finished: () => {
-          instance.selectClip('Idle')
-          setClip('Idle')
-        },
-      })
-      engine.current = instance
-      await instance.init()
-      if (signal.aborted) return
-      const start = record ?? { name: '旅行者', id: 'Leo', style: data.styles.presets.Leo }
-      instance.look(start)
-      setProfile(start)
-      setSaved(record)
-      setAccount(account)
-      setCatalog(data)
-      window.bay = instance
-    }
-    mount().catch((e) => {
-      if (!signal.aborted) setError('加载失败，确认 Python 服务已启动。' + e.message)
+    const created = createLoadSession(canvas.current!, {
+      sheet,
+      onStats: setStats,
+      onFinished: () => setClip('Idle'),
+      onReady: ({ engine: instance, catalog: data, profile: start, record, account: who }) => {
+        engine.current = instance
+        instance.look(start)
+        setProfile(start)
+        setSaved(record)
+        setAccount(who)
+        setCatalog(data)
+        window.bay = instance
+      },
     })
+    setSession(created)
+    window.bayLoad = {
+      snapshot: () => created.snapshot(),
+      retry: () => created.resume(),
+      restart: () => created.restart(),
+      subscribe: (listener) => created.subscribe(listener),
+    }
+    void created.start()
     return () => {
-      controller.abort()
       link.current?.close()
-      engine.current?.dispose()
-      engine.current = null
+      window.bayLoad = undefined
       delete window.bay
+      created.dispose()
+      engine.current = null
     }
   }, [])
+  const snapshot = useSyncExternalStore(
+    (listener) => {
+      if (!session) return () => {}
+      return session.subscribe(listener)
+    },
+    () => (session ? session.snapshot() : idleSnapshot()),
+  )
+  const blocked = Boolean(snapshot.error)
 
-  const renderer = engine.current!
+  const renderer = engine.current as Engine
   function leave() {
     link.current?.close()
     if (link.current) renderer.home()
@@ -154,11 +158,12 @@ function App() {
   return (
     <>
       <canvas id="view" ref={canvas} />
-      {!catalog && (
-        <div className="glass" id="loading">
-          {error || progress}
-          {error && <button onClick={() => location.reload()}>重试</button>}
-        </div>
+      {(blocked || (!catalog && !sheet)) && (
+        <Loading
+          snapshot={snapshot}
+          onRetry={() => void session?.resume()}
+          onRestart={() => session?.restart()}
+        />
       )}
       {catalog && profile && !sheet && (
         <>

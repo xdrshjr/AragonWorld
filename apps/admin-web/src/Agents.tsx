@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Alert, Button, Switch, InputNumber, Table, Tag, Space, Statistic } from 'antd'
+import Alert from 'antd/es/alert'
+import Button from 'antd/es/button'
+import Switch from 'antd/es/switch'
+import InputNumber from 'antd/es/input-number'
+import Table from 'antd/es/table'
+import Tag from 'antd/es/tag'
+import Space from 'antd/es/space'
+import Statistic from 'antd/es/statistic'
 import { request, send } from '../../../packages/protocol'
 
 type Options = {

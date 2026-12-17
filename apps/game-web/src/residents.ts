@@ -48,9 +48,11 @@ export function createResidents(
   play: (m: T.AnimationMixer, id: string, action: string) => void,
   controls: OrbitControls,
   camera: T.Camera,
-  board: T.Object3D,
+  board: T.Object3D | null,
 ) {
   let indoors = false
+  let halo = board
+  const haloReady = () => !!halo
   const people = new Map<
     string,
     {
@@ -124,7 +126,7 @@ export function createResidents(
         actor.root.add(tag)
         cast.add(actor.root)
         actor.root.position.set(x, y, z)
-        const ride = board.clone()
+        const ride = halo ? halo.clone() : new T.Group()
         ride.position.y = -0.206
         actor.root.add(ride)
         people.set(id, { actor, tag, board: ride, target: new T.Vector3(), yaw: person.yaw })
@@ -146,7 +148,7 @@ export function createResidents(
           p.actor.root.add(p.bubble)
         }
       }
-      p.board.visible = person.riding
+      p.board.visible = person.riding && haloReady()
       p.target.set(x, y + (person.riding ? 0.32 : 0), z)
       p.yaw = person.yaw
       if (p.action !== action) {
@@ -202,10 +204,27 @@ export function createResidents(
       boxes.sort((a, b) => a.top - b.top)
     }
   }
+  function setBoard(next: T.Object3D | null | undefined) {
+    if (!next) return
+    halo = next
+    for (const p of people.values()) {
+      const wasVisible = p.board.visible
+      const parent = p.board.parent
+      const ride = halo.clone()
+      ride.position.y = -0.206
+      if (parent) {
+        parent.remove(p.board)
+        parent.add(ride)
+      }
+      p.board = ride
+      p.board.visible = wasVisible
+    }
+  }
   return {
     sync,
     update,
     labels,
+    setBoard,
     people,
     get local() {
       return people.get(self)?.actor.root

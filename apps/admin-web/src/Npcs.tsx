@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  Alert,
-  Button,
-  Checkbox,
-  Drawer,
-  Input,
-  InputNumber,
-  Select,
-  Space,
-  Switch,
-  Tag,
-  Timeline,
-} from 'antd'
+import Alert from 'antd/es/alert'
+import Button from 'antd/es/button'
+import Checkbox from 'antd/es/checkbox'
+import Drawer from 'antd/es/drawer'
+import Input from 'antd/es/input'
+import InputNumber from 'antd/es/input-number'
+import Select from 'antd/es/select'
+import Space from 'antd/es/space'
+import Switch from 'antd/es/switch'
+import Tag from 'antd/es/tag'
+import Timeline from 'antd/es/timeline'
 import { request, send } from '../../../packages/protocol'
 import './npcs.css'
 

@@ -2,12 +2,21 @@
 
 import argparse
 import socket
+import subprocess
 import sys
 import threading
 import webbrowser
 from pathlib import Path
 
 import uvicorn
+
+ROOT = Path(__file__).resolve().parent
+
+
+def fingerprint() -> None:
+    """启动前生成 GLB 指纹副本（幂等，13 MB 资产约耗时 < 0.2 s）。"""
+    script = ROOT / "scripts" / "fingerprint.py"
+    subprocess.run([sys.executable, str(script)], cwd=str(ROOT), check=True)
 
 
 def main():
@@ -21,6 +30,7 @@ def main():
         for app in ["game", "admin"]
     ):
         raise SystemExit("Run npm run build to prepare the React frontend.")
+    fingerprint()
     with socket.socket() as sock:
         try:
             sock.bind(("127.0.0.1", args.port))

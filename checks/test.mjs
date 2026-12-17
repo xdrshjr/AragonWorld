@@ -18,10 +18,13 @@ for(const tile of tiles.filter(t=>assets[t.id].surface==='road'))for(const dir o
  const near=tiles.find(t=>t.position[0]===x+[10,0,-10,0][dir]&&t.position[2]===z+[0,-10,0,10][dir])
  assert(near&&assets[near.id].surface==='road'&&ports(near).includes((dir+2)%4),'disconnected '+tile.position)
 }
+const lines=fs.readFileSync('apps/game-web/src/engine.ts','utf8').split(/\r?\n/).length
+assert(lines<=800,'engine.ts 行数 '+lines+' 超过 800 上限')
 const {browser,page,visit,errors}=await open(1920,1080)
 try{
  await visit()
- assert.equal(await page.evaluate(()=>bay.state.loaded),49)
+ // 就绪时 loaded 先到 48（Harbor 室内模型在 ready 后后台加载），随后补到 49。
+ await page.waitForFunction(()=>bay.state.loaded===49,null,{timeout:30000})
  await page.evaluate(async()=>{
    bay.results.splice(0)
    while(bay.results.length<7)await new Promise(requestAnimationFrame)

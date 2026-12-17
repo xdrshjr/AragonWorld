@@ -1,5 +1,11 @@
-"""Create private .env files for a new installation. Never overwrite."""
+"""Create private .env files for a new installation. Never overwrite.
 
+随后调用 scripts/fingerprint.py 生成 GLB 指纹副本并更新 assets/manifest.json：
+assets 容器只读挂载 ../assets，带指纹文件必须在宿主机生成（见 deploy/README.md）。
+"""
+
+import subprocess
+import sys
 from pathlib import Path
 from secrets import token_hex
 
@@ -31,6 +37,16 @@ def create(target: Path, values: dict[str, str]) -> None:
             print(f"{key}={values[key]}", file=handle)
 
 
+def fingerprint() -> None:
+    """生成 GLB 指纹副本并更新 manifest；失败即中止初始化并提示原因。"""
+    script = DEPLOY.parent / "scripts" / "fingerprint.py"
+    result = subprocess.run([sys.executable, str(script)], cwd=str(script.parent.parent))
+    if result.returncode != 0:
+        raise SystemExit(
+            "GLB 指纹生成失败，请检查 assets/ 下的 GLB 源文件是否齐全后重试。"
+        )
+
+
 known: dict[str, str] = {}
 for target in TARGETS:
     known = known or read(target)
@@ -41,3 +57,4 @@ if missing:
         create(target, values)
     print("Wrote " + ", ".join(str(t) for t in missing))
 print("Compose settings ready.")
+fingerprint()

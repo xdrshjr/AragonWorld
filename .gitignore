@@ -10,3 +10,4 @@ checks/*.jpg
 .env
 .local/
 apps/*/dist/
+assets/**/*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].glb

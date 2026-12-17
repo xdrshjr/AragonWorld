@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Table, Input, Tag, Alert, Spin } from 'antd'
+import Table from 'antd/es/table'
+import Input from 'antd/es/input'
+import Tag from 'antd/es/tag'
+import Alert from 'antd/es/alert'
+import Spin from 'antd/es/spin'
 import { request, type Overview, type MarketSummary } from '../../../packages/protocol'
 
 export function EconomyPanel({ data }: { data: Overview }) {
