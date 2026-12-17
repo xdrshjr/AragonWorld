@@ -281,3 +281,38 @@
     max-width: 45vw;
   }
 }
+.daybar #guide {
+  padding-inline: 10px;
+  margin-left: 2px;
+  position: relative;
+}
+.guideSteps {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.guideSteps li {
+  background: #f0f7f3;
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+.guideSteps b {
+  color: #15746d;
+  font-size: 14px;
+}
+.guideSteps p {
+  margin: 3px 0 6px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.guideSteps button {
+  background: #e4f0ed;
+  padding: 7px 11px;
+  font-size: 13px;
+}
+.trip #guide-done {
+  width: 100%;
+  margin-top: 6px;
+}

@@ -6,10 +6,10 @@ import {
   type Session,
 } from '../../../packages/protocol'
 import { AccountPanel } from './Account'
-import { admission } from './api'
 import type { Engine } from './engine'
 import { createLoadSession, idleSnapshot, type LoadSession, type LoadSnapshot } from './load'
 import { Loading } from './Loading'
+import { Newcomer } from './Newcomer'
 declare global {
   interface Window {
     bay?: Engine
@@ -23,10 +23,12 @@ declare global {
 }
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
-import { saveProfile, connect } from './api'
+import { saveProfile, connect, admission, rooms as fetchRooms, pollQueue, type RoomsView } from './api'
+import { request } from '../../../packages/protocol'
 import { Header, Controls, Library, Wardrobe, Nickname } from './Panels'
 import './style.css'
 import './account.css'
+import './newcomer.css'
 import { Adventure } from './Adventure'
 
 const sheet = new URLSearchParams(location.search).get('sheet')
@@ -35,7 +37,7 @@ function App() {
   const canvas = useRef<HTMLCanvasElement>(null),
     engine = useRef<Engine | null>(null),
     link = useRef<ReturnType<typeof connect> | null>(null)
-  const [session, setSession] = useState<LoadSession | null>(null)
+  const [loading, setLoading] = useState<LoadSession | null>(null)
   const [catalog, setCatalog] = useState<Catalog | null>(null)
   const [mode, setMode] = useState('town')
   const [item, setItem] = useState('cafe')
@@ -45,13 +47,24 @@ function App() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [saved, setSaved] = useState<Profile | null>(null)
   const [saving, setSaving] = useState(false)
-  const [account, setAccount] = useState<Session>({ user: null, guests: false })
-  const [accountOpen, setAccountOpen] = useState(false)
+  const [account, setAccount] = useState<Session | null>(null)
+  const [accountOpen, setAccountOpen] = useState<false | 'login' | 'register'>(false)
+  const [welcomeClosed, setWelcomeClosed] = useState(false)
   const [room, setRoom] = useState<Room>({ phase: 'offline' })
   const [error, setError] = useState('')
   const [joining, setJoining] = useState(false)
+  const [rooms, setRooms] = useState<RoomsView | null>(null)
+  const [pickRoom, setPickRoom] = useState('')
+  const [queue, setQueue] = useState<{ queueId: string; position: number; size?: number } | null>(null)
+  const [watching, setWatching] = useState(false)
 
   useEffect(() => {
+    void fetchRooms()
+      .then((view) => {
+        setRooms(view)
+        if (!pickRoom) setPickRoom(view.recommended)
+      })
+      .catch(() => {})
     const created = createLoadSession(canvas.current!, {
       sheet,
       onStats: setStats,
@@ -61,12 +74,12 @@ function App() {
         instance.look(start)
         setProfile(start)
         setSaved(record)
-        setAccount(who)
+        setAccount(who ?? null)
         setCatalog(data)
         window.bay = instance
       },
     })
-    setSession(created)
+    setLoading(created)
     window.bayLoad = {
       snapshot: () => created.snapshot(),
       retry: () => created.resume(),
@@ -84,11 +97,12 @@ function App() {
   }, [])
   const snapshot = useSyncExternalStore(
     (listener) => {
-      if (!session) return () => {}
-      return session.subscribe(listener)
+      if (!loading) return () => {}
+      return loading.subscribe(listener)
     },
-    () => (session ? session.snapshot() : idleSnapshot()),
+    () => (loading ? loading.snapshot() : idleSnapshot()),
   )
+  const session = snapshot.account ?? account
   const blocked = Boolean(snapshot.error)
 
   const renderer = engine.current as Engine
@@ -113,9 +127,9 @@ function App() {
   }
   async function save() {
     if (!profile) return
-    if (!account.user && !account.guests) {
+    if (!session?.user && !session?.guests) {
       setJoining(false)
-      setAccountOpen(true)
+      setAccountOpen('login')
       return
     }
     if (!profile.name.trim()) {
@@ -134,18 +148,43 @@ function App() {
       setSaving(false)
     }
   }
-  async function join(e: React.FormEvent) {
-    e.preventDefault()
-    if (saving) return
-    const data = await save()
-    if (!data || engine.current?.state.mode !== 'town') return
-    setJoining(false)
-    setRoom({ phase: 'connecting' })
+  async function enter(
+    data: Profile,
+    roomChoice: string | undefined,
+    spectate = false,
+  ) {
+    if (engine.current?.state.mode !== 'town') return
     renderer.home()
     try {
-      const first = await admission(data, Boolean(account.user))
-      if (engine.current?.state.mode !== 'town') return
-      link.current = connect(renderer, first, account.user?.active, (state) => {
+      const first = await admission(
+        data,
+        Boolean(session?.user),
+        roomChoice,
+        spectate,
+      )
+      if ('queued' in first) {
+        setQueue({ queueId: first.queueId, position: first.position, size: first.size })
+        void pollQueue(
+          first.queueId,
+          (st) => setQueue((old) => (old ? { ...old, ...st } : old)),
+          () => false,
+        ).then((grant) => {
+          setQueue(null)
+          if (grant)
+            link.current = connect(
+              renderer,
+              { type: 'join', ticket: grant.ticket, v: 2, room: grant.room },
+              session?.user?.active,
+              (state) => {
+                setRoom(state)
+                if (state.error) setError(state.error)
+              },
+            )
+        })
+        return
+      }
+      setWatching(spectate || !!first.spectate)
+      link.current = connect(renderer, first, session?.user?.active, (state) => {
         setRoom(state)
         if (state.error) setError(state.error)
       })
@@ -154,6 +193,21 @@ function App() {
       setError((e as Error).message)
     }
   }
+  async function join(e: React.FormEvent) {
+    e.preventDefault()
+    if (saving) return
+    const data = await save()
+    if (!data) return
+    setJoining(false)
+    setRoom({ phase: 'connecting' })
+    await enter(data, pickRoom || undefined)
+  }
+  async function spectate() {
+    if (!profile) return
+    setJoining(false)
+    setRoom({ phase: 'connecting' })
+    await enter(profile, undefined, true)
+  }
 
   return (
     <>
@@ -161,29 +215,46 @@ function App() {
       {(blocked || (!catalog && !sheet)) && (
         <Loading
           snapshot={snapshot}
-          onRetry={() => void session?.resume()}
-          onRestart={() => session?.restart()}
+          onRetry={() => void loading?.resume()}
+          onRestart={() => loading?.restart()}
+          onLogin={() => setAccountOpen('login')}
+          onRegister={() => setAccountOpen('register')}
         />
       )}
+      {!sheet && room.phase === 'offline' && (
+        <button
+          id="account"
+          className="glass accountBtn"
+          onClick={() => {
+            setError('')
+            setJoining(false)
+            setAccountOpen('login')
+          }}
+        >
+          {session?.user?.username ?? '登录 / 注册'}
+        </button>
+      )}
+      {accountOpen && !sheet && (
+        <AccountPanel
+          profile={profile}
+          account={session}
+          initial={accountOpen === 'register' ? 'register' : 'login'}
+          close={() => setAccountOpen(false)}
+        />
+      )}
+      {catalog && profile && !blocked && mode === 'town' && room.phase === 'offline' &&
+        !session?.user && !welcomeClosed && (
+          <Newcomer
+            id="welcome"
+            account={session}
+            onLogin={() => setAccountOpen('login')}
+            onRegister={() => setAccountOpen('register')}
+            onClose={() => setWelcomeClosed(true)}
+          />
+        )}
       {catalog && profile && !sheet && (
         <>
           <Header {...{ mode, navigate, stats, expanded }} toggle={() => setExpanded(!expanded)} />
-          {room.phase === 'offline' && (
-            <button
-              id="account"
-              className="glass accountBtn"
-              onClick={() => {
-                setError('')
-                setJoining(false)
-                setAccountOpen(true)
-              }}
-            >
-              {account.user?.username ?? '登录 / 注册'}
-            </button>
-          )}
-          {accountOpen && (
-            <AccountPanel profile={profile} account={account} close={() => setAccountOpen(false)} />
-          )}
           {mode === 'avatar' && (
             <Wardrobe
               {...{ profile, edit, clip, saving, save }}
@@ -212,7 +283,7 @@ function App() {
                   id="enter"
                   className="active"
                   onClick={() => {
-                    if (!account.user && !account.guests) setAccountOpen(true)
+                    if (!session?.user && !session?.guests) setAccountOpen('login')
                     else setJoining(!joining)
                     setError('')
                   }}
@@ -224,9 +295,12 @@ function App() {
                   <b />
                   <span role="status">
                     {room.phase === 'online'
-                      ? room.total + ' 人在线'
+                      ? room.total + ' 人在线' +
+                        (room.room ? ' · 线路 ' + room.room : '') +
+                        (room.spectate ? ' · 观战' : '')
                       : room.phase === 'reconnecting'
-                        ? '正在重连 · 第 ' + room.attempt + ' 次'
+                        ? '正在重连 · 第 ' + room.attempt + ' 次' +
+                          (room.room ? ' · 线路 ' + room.room : '')
                         : '连接中…'}
                   </span>
                   <button id="leave" onClick={leave}>
@@ -243,6 +317,31 @@ function App() {
             <form className="join glass" onSubmit={join}>
               <h2>加入海风镇</h2>
               <Nickname {...{ profile, edit }} />
+              {rooms && rooms.rooms.length > 0 && (
+                <div className="roomPick">
+                  <label>
+                    线路
+                    <select
+                      id="room-pick"
+                      value={pickRoom}
+                      onChange={(e) => setPickRoom(e.target.value)}
+                    >
+                      {rooms.rooms.map((r) => (
+                        <option
+                          key={r.room}
+                          value={r.room}
+                          disabled={r.status === 'full' || r.status === 'offline'}
+                        >
+                          {r.room} · 在线 {r.online}/{r.capacity}
+                          {r.driver
+                            ? ' · 模型 ' + r.driver.model + '/本地规则 ' + r.driver.rules
+                            : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
               <div className="row">
                 当前造型
                 <button type="button" onClick={() => navigate('avatar')}>
@@ -252,7 +351,27 @@ function App() {
               <button id="join" className="active" disabled={saving}>
                 保存并进入
               </button>
+              {session?.user && (
+                <button type="button" id="spectate" onClick={spectate}>
+                  观战
+                </button>
+              )}
             </form>
+          )}
+          {queue && (
+            <div className="glass queueBox" role="status">
+              正在排队 · 第 {queue.position} 位
+              {queue.size ? ' · 共 ' + queue.size + ' 人' : ''}
+              <button
+                id="leave-queue"
+                onClick={() => {
+                  void request('queue/' + queue.queueId, { method: 'DELETE' }).catch(() => {})
+                  setQueue(null)
+                }}
+              >
+                离开队列
+              </button>
+            </div>
           )}
           {error && (
             <button role="alert" className="error glass" onClick={() => setError('')}>

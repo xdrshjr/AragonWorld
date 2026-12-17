@@ -1,0 +1,96 @@
+.newcomer {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #d7e3dd;
+  text-align: left;
+}
+.newcomer .newcomer-intro {
+  margin: 0;
+  font-weight: 600;
+  color: #214646;
+}
+.newcomer .steps {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  display: grid;
+  gap: 5px;
+}
+.newcomer .steps li {
+  background: #f6fbf8;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.newcomer .steps b {
+  color: #15746d;
+  font-size: 13px;
+}
+.newcomer .steps p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #56736d;
+}
+.newcomer .guest-status {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #e7f0ec;
+  color: #2c6d63;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.newcomer .guest-status[data-guests='false'] {
+  background: #ffe1dc;
+  color: #983b2b;
+}
+.newcomer .guest-status[data-guests='unknown'] {
+  background: #f0efe6;
+  color: #6b6a55;
+}
+.newcomer .newcomer-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.newcomer .newcomer-actions button {
+  flex: 1;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.newcomer .newcomer-actions button:not(.active) {
+  background: #e4f2eb;
+  color: #15746d;
+}
+.newcomer #welcome-close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: auto;
+  padding: 2px 9px;
+  font-size: 20px;
+  background: transparent;
+}
+#welcome.newcomer {
+  position: fixed;
+  left: 24px;
+  top: 98px;
+  width: min(322px, calc(100vw - 48px));
+  z-index: 3;
+  max-height: calc(100dvh - 180px);
+  overflow: auto;
+  margin-top: 0;
+  padding: 14px 16px;
+  border-top: none;
+}
+@media (max-width: 760px) {
+  #welcome.newcomer {
+    left: 10px;
+    top: 122px;
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 196px);
+  }
+}

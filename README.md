@@ -20,7 +20,7 @@ React 19、TypeScript、Three.js、Ant Design、Python FastAPI、PostgreSQL 和 
 
 两个模式是不同世界，账号、存档和在线列表各自独立。建议后续开发和联机测试以分服版为准。素材 `assets/` 随仓库提供，前端产物由 Docker 在镜像内构建，跑分服版不需要在宿主机装 Node.js。
 
-1. 在游戏网页右上角打开「登录 / 注册」，选择「新居民？创建账号」。用户名支持 3–32 位字母、数字和下划线，密码 8–128 个字符。分服版允许未登录浏览，保存及入场需登录。
+1. 在游戏网页右上角打开「登录 / 注册」，选择「新居民？创建账号」。用户名支持 3–32 位字母、数字和下划线，密码 8–128 个字符；注册时可自行填写 1–16 个字符的角色显示名，用户名超过 16 位时须填写（注册页会自动预填前 16 个字符作建议并在用户名超长时给出提示，不再静默截断；未填写时服务端返回 422）。分服版允许未登录浏览，保存及入场需登录；首屏（加载中 / 加载失败 / 就绪）会明确显示当前是否开启游客模式（线上未开启，必须先注册并登录），并给出产品说明、玩法 3 步提示与入场后的新手指引。
 2. 「角色」可换装、修改昵称、保存和导出 JSON。点击右上角用户名可按当前造型创建角色、切换角色或退出账号。每个账号最多八个角色。
 3. 点击「街区」→「进入小镇」→「保存并进入」。使用 WASD 或方向键移动，按住 Shift 奔跑，停下按空格挥手。左键旋转、右键平移、滚轮缩放。手机尺寸显示触控方向键。切到工坊或素材库会离开房间。
 4. 登录角色会定期保存位置，下一次进入会校验位置后恢复。六位常驻系统居民 不计入在线人数。
@@ -184,7 +184,7 @@ python examples/agent.py --api http://127.0.0.1:18082 --url ws://127.0.0.1:18083
 | 请求 | 用途 |
 |---|---|
 | GET /api/health、/api/world | 状态、地图、资源清单、造型预设 |
-| POST /api/auth/register、/api/auth/login | 提交 username 和 password，保留响应的会话 Cookie |
+| POST /api/auth/register、/api/auth/login | 提交 username 和 password（注册另可传可选的 `character_name`，1–16 个字符的角色显示名；用户名超过 16 位且未传时返回 422），保留响应的会话 Cookie |
 | GET /api/auth/me、POST /api/auth/logout | 当前用户和角色列表、结束会话 |
 | GET /api/profile、PUT /api/profile | 读取或保存当前角色的 name、id（外观预设名）和 style |
 | POST /api/characters、POST /api/characters/{character_id}/select | 创建角色并切换、选择已有角色 |
@@ -278,3 +278,13 @@ $blender = 'G:\Game-Dev\blender-4.5.17-windows-x64\blender.exe'
 ```
 
 网页组件许可见 [Three.js](THREE-LICENSE.txt)、[React](REACT-LICENSE.txt)、[Ant Design](ANTD-LICENSE.txt)、[Ant Design Icons](ANTICONS-LICENSE.txt)。
+
+
+## 多线扩容与模型配置（简述）
+
+- **模型驱动可观测**：实时服 `/health` 含 `deepseekSource/deepseekReason/room/capacity/agentModels`；WS `state` 帧含 `deepseekReason` 与顶层 `ai`（`model/configured/auto/hourly/blocked`）；`life.npcs[]` 每居民带 `driverMode`（`model/rules/paused/manual/thinking/error/idle`）与 `driverReason`。玩家端「日程」「Agent 中心」「地图」显示模型/本地规则徽章与失败原因；`Delegate` 按原因显示具体提示。
+- **配置密钥**：`python deploy/set_agent_key.py` 写入 `.local/agent/deepseek.key`，`docker compose -f deploy/compose.yml restart game`；并到管理后台「全天托管」→「模型与费用」开启自动调用。
+- **多线（shard/room）**：`BAY_ROOMS=breeze:32,shard-2:32,shard-3:32`、`BAY_CAPACITY`、`BAY_QUEUE_LIMIT`、`BAY_SHARD_FALLBACK`；`--profile scale` 启 `game2/game3`；主线路 `/ws/town`，其他线 `/ws/town/<room>`；满员自动换线（最多 2 次）、全满排队（`POST /api/queue`、`GET /api/queue/{id}`）或只读观战（`POST /api/tickets` + `spectate:true`）。管理后台可按线筛选在线与容量、查看驱动分布。
+- **关闭码**：4010 线路不符（凭证不销毁，前端按 `rejected.room` 重连）；4011 观战被拒；1013 满员（先发 `rejected:room_full`）。
+- **同线互动约束**：好友/私信/举报入库跨线可见；附近、交易报价、组队、约见、住宅访问仅同线生效。
+- 部署细节见 `deploy/README.md` 的「多线扩容与容量规划」与「DeepSeek 诊断字段」。

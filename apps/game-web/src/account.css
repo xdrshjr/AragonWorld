@@ -2,7 +2,7 @@
   position: fixed;
   top: 95px;
   right: 24px;
-  z-index: 3;
+  z-index: 4;
   max-width: 200px;
   overflow: hidden;
 }
@@ -59,6 +59,30 @@
 .accountBox button[aria-busy='true'] {
   cursor: progress;
   opacity: 0.75;
+}
+.accountBox .name-hint {
+  color: #2c6d63;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+  margin: -10px 0 14px;
+  display: block;
+}
+.accountBox .guest-note {
+  color: #2c6d63;
+  background: #e7f0ec;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+.accountBox .guest-note[data-guests='false'] {
+  background: #ffe1dc;
+  color: #983b2b;
+}
+.accountBox .guest-note[data-guests='unknown'] {
+  background: #f0efe6;
+  color: #6b6a55;
 }
 @media (max-width: 760px) {
   .accountBtn {

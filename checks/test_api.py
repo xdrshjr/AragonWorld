@@ -471,6 +471,46 @@ class TownTest(unittest.TestCase):
         self.assertIn("app;dur=", ticket.headers["Server-Timing"])
         self.assertIn("issue;dur=", ticket.headers["Server-Timing"])
 
+    def test_register_character_name(self):
+        import secrets
+
+        c = self.client
+        long_name = "auditprobe_20261217"  # 19 位
+        pw = secrets.token_hex(16)
+        # 1) 长用户名、未提供显示名：不得静默截断，必须 422 且不建账号
+        res = c.post("/api/auth/register", json={"username": long_name, "password": pw})
+        self.assertEqual(res.status_code, 422)
+        self.assertIn("character_name", res.json()["detail"])
+        self.assertEqual(
+            c.post("/api/auth/login", json={"username": long_name, "password": pw}).status_code,
+            401,
+        )
+        # 2) 长用户名 + 自填显示名：201，角色名就是用户填写的值
+        res = c.post(
+            "/api/auth/register",
+            json={"username": long_name, "password": pw, "character_name": "海风新人"},
+        )
+        self.assertEqual(res.status_code, 201)
+        account = res.json()
+        self.assertEqual(account["characters"][0]["profile"]["name"], "海风新人")
+        # 3) 已有登录会话可直接访问 /api/profile 得到同一名字（与现有契约一致）
+        self.assertEqual(c.get("/api/profile").json()["name"], "海风新人")
+        # 4) 17 字符显示名无效
+        c.post("/api/auth/logout")
+        res = c.post(
+            "/api/auth/register",
+            json={"username": "short_user", "password": pw, "character_name": "x" * 17},
+        )
+        self.assertEqual(res.status_code, 422)
+        # 5) <=16 位用户名不传 character_name：兼容原行为
+        res = c.post("/api/auth/register", json={"username": "short_user", "password": pw})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.json()["characters"][0]["profile"]["name"], "short_user")
+        # 6) 登录仍只接受 {username, password}
+        self.assertEqual(c.post("/api/auth/logout").status_code, 200)
+        login = c.post("/api/auth/login", json={"username": "short_user", "password": pw})
+        self.assertEqual(login.status_code, 200)
+
     def test_movement_rules(self):
         world = app.state.world
         self.assertFalse(world.free(0, -10))

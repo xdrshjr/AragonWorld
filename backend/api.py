@@ -10,12 +10,30 @@ import secrets
 import json
 import time
 
-from .models import Profile, TicketRequest, StatusChange, Credentials, ReportDecision
+from .models import (
+    NAME_MAX,
+    Registration,
+    Profile,
+    TicketRequest,
+    QueueRequest,
+    StatusChange,
+    Credentials,
+    ReportDecision,
+)
 from .store import ProfileStore, lifetime
 from .ledger import overview
 from . import agency_store as agency, npcs
 from typing import Literal
-from .common import Presence, application, catalog, database
+from .common import (
+    Presence,
+    application,
+    catalog,
+    database,
+    driver_counts,
+    room_list,
+    room_path,
+    VERSION,
+)
 
 router = APIRouter(prefix="/api")
 
@@ -101,14 +119,106 @@ def live(req):
     return req.app.state.presence.read()
 
 
+def queue_limit():
+    try:
+        return max(0, int(os.getenv("BAY_QUEUE_LIMIT", "64")))
+    except ValueError:
+        return 64
+
+
+def room_mode_counts(snapshot):
+    counts = {}
+    for agent in (snapshot or {}).get("agents", []) or []:
+        mode = agent.get("driverMode") or "rules"
+        counts[mode] = counts.get(mode, 0) + 1
+    return counts
+
+
+def live_all(req):
+    """按运行模式聚合全部线路的在线/容量与快照（设计 §4.2）。"""
+    if hasattr(req.app.state, "world"):
+        world = req.app.state.world
+        summary = world.summary()
+        room = summary.get("room") or os.getenv("BAY_ROOM", "breeze")
+        online = len(summary["residents"])
+        capacity = world.capacity
+        rooms = [
+            {
+                "room": room,
+                "online": online,
+                "capacity": capacity,
+                "status": "full" if online >= capacity else "open",
+                "wsPath": room_path(room),
+                "updated": summary.get("at"),
+                "deepseek": bool(summary.get("deepseek")),
+                "driver": driver_counts(summary.get("agents", [])),
+            }
+        ]
+        return {"rooms": rooms, "snapshots": {room: summary}}
+    presence = req.app.state.presence
+    rooms = presence.rooms()
+    snapshots = {
+        r["room"]: presence.read(r["room"])
+        for r in rooms
+        if r["status"] not in ("offline", "unconfigured")
+    }
+    return {"rooms": rooms, "snapshots": snapshots}
+
+
+def all_agents(req):
+    """跨线路聚合全部被调度角色（后台 /admin/agents 的 roster）。"""
+    data = live_all(req)
+    rows = []
+    for room, snapshot in data["snapshots"].items():
+        for agent in snapshot.get("agents", []) or []:
+            rows.append({**agent, "room": room})
+    return rows
+
+
 @router.get("/health")
 def health(req: Request):
-    state = live(req)
+    data = live_all(req)
+    rooms = data["rooms"]
+    snaps = data["snapshots"]
     return {
         "status": "ok",
-        "online": len(state["residents"]),
-        "world_available": bool(state["at"]),
-        "version": "0.9.1",
+        "online": sum(r["online"] for r in rooms),
+        "world_available": any(bool(s.get("at")) for s in snaps.values()),
+        "version": VERSION,
+        "rooms": rooms,
+    }
+
+
+@router.get("/rooms")
+def rooms(req: Request):
+    presence = req.app.state.presence
+    listing = presence.rooms()
+    recommended = presence.recommend(None, "player") or room_list()[0][0]
+    fallback = os.getenv("BAY_SHARD_FALLBACK", "1") != "0"
+    return {
+        "rooms": listing,
+        "recommended": recommended,
+        "queue": {"size": presence.queue_size(), "limit": queue_limit()},
+        "shardFallback": fallback,
+    }
+
+
+@router.get("/admin/rooms")
+def admin_rooms(req: Request, user=Depends(admin)):
+    presence = req.app.state.presence
+    data = live_all(req)
+    snaps = data["snapshots"]
+    listing = []
+    for r in presence.rooms():
+        item = dict(r)
+        snap = snaps.get(r["room"])
+        if snap:
+            item["driverModes"] = room_mode_counts(snap)
+        listing.append(item)
+    return {
+        "rooms": listing,
+        "queue": {"size": presence.queue_size(), "limit": queue_limit()},
+        "shardFallback": os.getenv("BAY_SHARD_FALLBACK", "1") != "0",
     }
 
 
@@ -142,15 +252,23 @@ def login(req, response, credentials, first=None):
 
 
 @router.post("/auth/register", status_code=201)
-def register(req: Request, response: Response, credentials: Credentials):
+def register(req: Request, response: Response, credentials: Registration):
+    chosen = credentials.character_name
+    if chosen is None and len(credentials.username) > NAME_MAX:
+        raise HTTPException(
+            422,
+            "用户名超过 16 个字符，请在 character_name 中填写 1–16 个字符的角色显示名",
+        )
     owner = req.cookies.get("bay_owner")
     profile = req.app.state.store.get(owner) if owner else None
     if not profile:
         profile = Profile(
-            name=credentials.username[:16],
+            name=chosen or credentials.username,
             id="Leo",
             style=req.app.state.data["styles"]["presets"]["Leo"],
         )
+    elif chosen:
+        profile = profile.model_copy(update={"name": chosen})
     account = login(req, response, credentials, profile)
     response.delete_cookie("bay_owner")
     return account
@@ -210,12 +328,125 @@ def save(req: Request, response: Response, profile: Profile) -> Profile:
     return profile
 
 
+def enqueue(req, response, user, character, room):
+    presence = req.app.state.presence
+    limit = queue_limit()
+    existing = presence.queue_position(character)
+    if existing is None and presence.queue_size() >= limit:
+        raise HTTPException(503, "所有线路均已满，请稍后再试")
+    queue_id, position = presence.queue_add(character, room or "")
+    response.status_code = 202
+    return {
+        "queued": True,
+        "queueId": queue_id,
+        "position": position,
+        "size": presence.queue_size(),
+        "limit": limit,
+    }
+
+
 @router.post("/tickets")
-def ticket(req: Request, body: TicketRequest, user=Depends(auth)):
+def ticket(req: Request, response: Response, body: TicketRequest, user=Depends(auth)):
     started = time.perf_counter()
-    grant = req.app.state.store.issue(user, token(req), body)
+    presence = req.app.state.presence
+    rooms = presence.rooms()
+    configured = {r["room"] for r in rooms if r["status"] != "unconfigured"}
+    if body.room and body.room not in configured:
+        raise HTTPException(422, "线路不存在")
+    room = body.room
+    character = body.character_id or user["active"]
+    if not body.character_id:
+        pass
+    elif character not in [x["character_id"] for x in user["characters"]]:
+        raise HTTPException(404, "角色不存在")
+    if not room and body.spectate:
+        room = room_list()[0][0]
+    if not room and not body.spectate:
+        room = presence.recommend(character, body.kind)
+        if room is None:
+            record_timing(req, "issue", started)
+            return enqueue(req, response, user, character, "")
+    grant = req.app.state.store.issue(
+        user, token(req), body, room=room, spectate=body.spectate
+    )
     record_timing(req, "issue", started)
     return grant
+
+
+@router.post("/queue")
+def queue_enqueue(
+    req: Request, response: Response, body: QueueRequest, user=Depends(auth)
+):
+    presence = req.app.state.presence
+    rooms = presence.rooms()
+    configured = {r["room"] for r in rooms if r["status"] != "unconfigured"}
+    if body.room and body.room not in configured:
+        raise HTTPException(422, "线路不存在")
+    character = user["active"]
+    limit = queue_limit()
+    existing = presence.queue_position(character)
+    if existing is None and presence.queue_size() >= limit:
+        raise HTTPException(503, "队列已满，请稍后再试")
+    queue_id, position = presence.queue_add(character, body.room or "")
+    response.status_code = 200
+    return {
+        "queueId": queue_id,
+        "position": position,
+        "size": presence.queue_size(),
+        "limit": limit,
+    }
+
+
+@router.get("/queue/{queue_id}")
+def queue_status(req: Request, queue_id: str, user=Depends(auth)):
+    presence = req.app.state.presence
+    found = presence.queue_find(queue_id)
+    if not found:
+        raise HTTPException(404, "排队已过期或不存在")
+    character, room = found
+    if character not in [x["character_id"] for x in user["characters"]]:
+        raise HTTPException(404, "排队已过期或不存在")
+    presence.touch_queue(character, queue_id)
+    position = presence.queue_position(character)
+    size = presence.queue_size()
+    rooms = [r for r in presence.rooms() if r["status"] in ("open", "full")]
+    target = None
+    if room:
+        match = next((r for r in rooms if r["room"] == room), None)
+        if match and match["status"] == "open":
+            target = room
+    else:
+        target = presence.recommend(character, "player")
+    ready = bool(position == 1 and target)
+    if not ready:
+        return {"state": "queued", "position": position, "size": size}
+    request = TicketRequest(kind="player", character_id=character)
+    grant = req.app.state.store.issue(
+        user, token(req), request, room=target, spectate=False
+    )
+    presence.queue_pop(character)
+    return {
+        "state": "ready",
+        "room": target,
+        "ticket": {
+            "ticket": grant["ticket"],
+            "v": 2,
+            "room": grant.get("room", target),
+        },
+    }
+
+
+@router.delete("/queue/{queue_id}")
+def queue_leave(req: Request, queue_id: str, user=Depends(auth)):
+    presence = req.app.state.presence
+    found = presence.queue_find(queue_id)
+    if not found:
+        raise HTTPException(404, "排队已过期或不存在")
+    character, _ = found
+    if character not in [x["character_id"] for x in user["characters"]]:
+        raise HTTPException(404, "排队已过期或不存在")
+    presence.queue_pop(character)
+    return {"ok": True}
 
 
 @router.get("/admin/economy")
@@ -225,7 +456,11 @@ def economy(req: Request, order: str = "", user=Depends(admin)):
 
 @router.get("/admin/overview")
 def dashboard(req: Request, user=Depends(admin)):
-    return {**req.app.state.store.dashboard(), "world": live(req)}
+    data = live_all(req)
+    world = dict(live(req))
+    world["rooms"] = data["rooms"]
+    world["snapshots"] = data["snapshots"]
+    return {**req.app.state.store.dashboard(), "world": world}
 
 
 @router.put("/admin/reports/{report_id}")
@@ -259,6 +494,8 @@ def agent_info(
 def agent_policy(req: Request, body: agency.Policy, k=Depends(owned)):
     engine = req.app.state.store.engine
     agency.save_policy(engine, k, body)
+    if body.room:
+        agency.assign_room(engine, k, body.room)
     return agency.report(engine, k, "agent")
 
 
@@ -276,7 +513,7 @@ def forget(req: Request, mid: str, k=Depends(owned)):
 def agents(req: Request, user=Depends(admin)):
     return {
         **agency.metrics(req.app.state.store.engine),
-        "roster": live(req).get("agents", []),
+        "roster": all_agents(req),
         "local": hasattr(req.app.state, "guests"),
     }
 
@@ -291,8 +528,11 @@ def configure_agents(req: Request, body: agency.Options, user=Depends(admin)):
 
 @router.get("/admin/npcs")
 def npc_roster(req: Request, user=Depends(admin)):
+    data = live_all(req)
     return {
-        **npcs.overview(req.app.state.store.engine, live(req)),
+        **npcs.overview(
+            req.app.state.store.engine, live(req), rooms=data["rooms"]
+        ),
         "local": hasattr(req.app.state, "guests"),
     }
 

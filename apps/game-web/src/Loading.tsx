@@ -1,4 +1,5 @@
 import type { LoadSnapshot } from './load'
+import { Newcomer } from './Newcomer'
 
 const megabytes = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1)
 
@@ -6,10 +7,14 @@ export function Loading({
   snapshot,
   onRetry,
   onRestart,
+  onLogin,
+  onRegister,
 }: {
   snapshot: LoadSnapshot
   onRetry: () => void
   onRestart: () => void
+  onLogin: () => void
+  onRegister: () => void
 }) {
   const percent = snapshot.total ? Math.min(100, (snapshot.loaded / snapshot.total) * 100) : 0
   const seconds = Math.round(snapshot.elapsedMs / 1000)
@@ -56,6 +61,12 @@ export function Loading({
           </details>
         </div>
       )}
+      <Newcomer
+        id="newcomer"
+        account={snapshot.account}
+        onLogin={onLogin}
+        onRegister={onRegister}
+      />
     </div>
   )
 }

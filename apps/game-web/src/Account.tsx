@@ -9,6 +9,7 @@ import {
 } from '../../../packages/protocol'
 
 type Step = 'idle' | 'login' | 'register' | 'select' | 'create' | 'logout'
+type GuestState = 'true' | 'false' | 'unknown'
 
 const STEP_LABELS: Record<Exclude<Step, 'idle'>, string> = {
   login: '正在登录',
@@ -16,6 +17,12 @@ const STEP_LABELS: Record<Exclude<Step, 'idle'>, string> = {
   select: '正在切换角色',
   create: '正在创建角色',
   logout: '正在退出',
+}
+
+const GUEST_NOTES: Record<GuestState, string> = {
+  false: '当前未开启游客模式：必须先注册并登录，才能进入海风镇。',
+  true: '当前已开启游客模式：不注册也能匿名进入小镇体验；注册并登录后可保存角色、背包与进度。',
+  unknown: '正在确认游客模式…',
 }
 
 function explain(e: unknown) {
@@ -28,19 +35,36 @@ export function AccountPanel({
   account,
   profile,
   close,
+  initial = 'login',
 }: {
-  account: Session
-  profile: Profile
+  account: Session | null
+  profile: Profile | null
   close: () => void
+  initial?: 'login' | 'register'
 }) {
-  const [register, change] = useState(false)
+  const [register, change] = useState(initial === 'register')
   const [error, setError] = useState('')
   const [step, setStep] = useState<Step>('idle')
   const [waited, setWaited] = useState(0)
   const lock = useRef(false)
   const busy = step !== 'idle'
-  const user = account.user
+  const user = account?.user ?? null
+  const guests: GuestState = account === null ? 'unknown' : account.guests ? 'true' : 'false'
   const [name, setName] = useState('')
+  const [username, setUsername] = useState('')
+  const [characterName, setCharacterName] = useState('')
+  const [nameEdited, setNameEdited] = useState(false)
+  const suggested = username.slice(0, 16)
+  const shownName = nameEdited ? characterName : suggested
+  function editName(value: string) {
+    setNameEdited(true)
+    setCharacterName(value)
+  }
+  function switchAuth() {
+    const next = !register
+    if (next && !nameEdited) setCharacterName(suggested)
+    change(next)
+  }
   async function submit(kind: Step, fn: () => Promise<unknown>) {
     if (lock.current) return
     lock.current = true
@@ -92,27 +116,31 @@ export function AccountPanel({
               </button>
             ))}
             <hr />
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                submit('create', () => send('characters', { ...profile, name }))
-              }}
-            >
-              <label>
-                使用当前造型创建新角色
-                <input
-                  value={name}
-                  id="new-character"
-                  required
-                  maxLength={16}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="新角色昵称"
-                />
-              </label>
-              <button disabled={busy} className="active" aria-busy={busy}>
-                {step === 'create' ? '创建中…' : '创建并切换'}
-              </button>
-            </form>
+            {profile ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  submit('create', () => send('characters', { ...profile, name }))
+                }}
+              >
+                <label>
+                  使用当前造型创建新角色
+                  <input
+                    value={name}
+                    id="new-character"
+                    required
+                    maxLength={16}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="新角色昵称"
+                  />
+                </label>
+                <button disabled={busy} className="active" aria-busy={busy}>
+                  {step === 'create' ? '创建中…' : '创建并切换'}
+                </button>
+              </form>
+            ) : (
+              <small>角色造型加载完成后可在此创建新角色。</small>
+            )}
             <button id="logout" disabled={busy} onClick={() => submit('logout', signOut)}>
               {step === 'logout' ? '退出中…' : '退出账号'}
             </button>
@@ -120,19 +148,22 @@ export function AccountPanel({
         ) : (
           <>
             <h2>{register ? '注册小镇账号' : '欢迎回到海风镇'}</h2>
+            <div className="guest-note" id="auth-guests" data-guests={guests}>
+              {GUEST_NOTES[guests]}
+            </div>
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 const data = new FormData(e.currentTarget)
-                submit(register ? 'register' : 'login', () =>
-                  signIn(
-                    {
-                      username: String(data.get('username')),
-                      password: String(data.get('password')),
-                    },
-                    register,
-                  ),
-                )
+                const password = String(data.get('password'))
+                const body = register
+                  ? {
+                      username: username.trim(),
+                      password,
+                      character_name: shownName.trim() || undefined,
+                    }
+                  : { username: username.trim() || String(data.get('username')), password }
+                submit(register ? 'register' : 'login', () => signIn(body, register))
               }}
             >
               <label>
@@ -143,6 +174,8 @@ export function AccountPanel({
                   required
                   pattern="[a-zA-Z0-9_]{3,32}"
                   placeholder="3–32 位字母、数字或下划线"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                 />
               </label>
               <label>
@@ -157,6 +190,29 @@ export function AccountPanel({
                   autoComplete={register ? 'new-password' : 'current-password'}
                 />
               </label>
+              {register && (
+                <>
+                  <label>
+                    角色显示名
+                    <input
+                      name="character_name"
+                      id="register-name"
+                      required
+                      maxLength={16}
+                      value={shownName}
+                      onChange={(e) => editName(e.target.value)}
+                      placeholder="1–16 个字符"
+                    />
+                  </label>
+                  {username.length > 16 && (
+                    <small id="register-name-hint" className="name-hint">
+                      用户名有 {username.length}{' '}
+                      个字符，超过 16 个字符的部分不会用于角色名；已填入前 16 个字符「{suggested}
+                      」，你可以改成喜欢的显示名。
+                    </small>
+                  )}
+                </>
+              )}
               <button className="active" disabled={busy} aria-busy={busy}>
                 {step === 'login'
                   ? '登录中…'
@@ -167,7 +223,7 @@ export function AccountPanel({
                       : '登录'}
               </button>
             </form>
-            <button id="switch-auth" disabled={busy} onClick={() => change(!register)}>
+            <button id="switch-auth" disabled={busy} onClick={switchAuth}>
               {register ? '已有账号，返回登录' : '新居民？创建账号'}
             </button>
           </>

@@ -33,6 +33,7 @@ export type LoadSnapshot = {
   bytesTotal: number
   elapsedMs: number
   slow: boolean
+  account: Session | null
   error?: LoadFailure
 }
 export type LoadSession = {
@@ -48,7 +49,7 @@ export type LoadReady = {
   catalog: Catalog
   profile: Profile
   record: Profile | null
-  account: Session
+  account: Session | null
 }
 export type LoadDeps = {
   sheet: string | null
@@ -71,6 +72,7 @@ const IDLE_SNAPSHOT: LoadSnapshot = {
   bytesTotal: 0,
   elapsedMs: 0,
   slow: false,
+  account: null,
 }
 // 返回同一个对象引用，保证 useSyncExternalStore 的 getSnapshot 结果稳定。
 export const idleSnapshot = (): LoadSnapshot => IDLE_SNAPSHOT
@@ -255,6 +257,7 @@ export function createLoadSession(canvas: HTMLCanvasElement, deps: LoadDeps): Lo
       bytesTotal,
       elapsedMs: startedAt ? Math.round(performance.now() - startedAt) : 0,
       slow,
+      account: account ?? null,
       ...(failure ? { error: failure } : {}),
     }
   }
@@ -364,9 +367,10 @@ export function createLoadSession(canvas: HTMLCanvasElement, deps: LoadDeps): Lo
         accountFailed = false
       } catch (error) {
         if (disposed || signal.aborted) throw error
-        account = { user: null, guests: false }
+        account = undefined
         accountFailed = true
       }
+      if (!disposed) flush()
     })()
     const results = await Promise.allSettled([worldTask, profileTask, accountTask])
     const rejected = results.find(
@@ -488,7 +492,7 @@ export function createLoadSession(canvas: HTMLCanvasElement, deps: LoadDeps): Lo
         catalog: data,
         profile: start,
         record: record ?? null,
-        account: account ?? { user: null, guests: false },
+        account: account ?? null,
       })
       if (!interiorDone) void loadInterior(active)
     } catch (error) {

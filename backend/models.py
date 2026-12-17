@@ -51,6 +51,7 @@ class Join(Payload):
     name: Name
     id: Preset
     style: Style | None = None
+    room: str | None = Field(default=None, max_length=32)
 
 
 class Input(Payload):
@@ -66,9 +67,24 @@ class Credentials(Payload):
     password: str = Field(min_length=8, max_length=128)
 
 
+NAME_MAX = 16
+
+
+class Registration(Credentials):
+    """注册请求：在账号密码之外允许用户自行填写首个角色的显示名。"""
+
+    character_name: Name | None = None
+
+
 class TicketRequest(Payload):
     kind: Literal["player", "agent"]
     character_id: str | None = None
+    room: str | None = Field(default=None, max_length=32)
+    spectate: bool = False
+
+
+class QueueRequest(Payload):
+    room: str | None = Field(default=None, max_length=32)
 
 
 class Admission(Payload):
@@ -76,6 +92,8 @@ class Admission(Payload):
     v: Literal[2]
     ticket: str = Field(min_length=30, max_length=128)
     attach: bool = False
+    spectate: bool = False
+    room: str | None = Field(default=None, max_length=32)
 
 
 class Command(Payload):

@@ -54,9 +54,52 @@ export type Place = {
   z: number
 }
 export type Message = { id: string; uid: string; name: string; text: string; bubble: boolean }
+export type DriverMode =
+  | 'model'
+  | 'rules'
+  | 'paused'
+  | 'manual'
+  | 'thinking'
+  | 'error'
+  | 'idle'
+export type AgentAi = {
+  mode: DriverMode
+  label: string
+  reason: string | null
+  model: string
+  configured: boolean
+  global: { enabled: boolean; reason: string | null; hourly: number }
+}
+export type TownAi = {
+  model: string
+  configured: boolean
+  auto: boolean
+  hourly: number
+  blocked: string | null
+}
+export type RoomInfo = {
+  room: string
+  online: number
+  capacity: number
+  status: 'open' | 'full' | 'offline' | 'unconfigured'
+  wsPath: string
+  updated?: number | null
+  deepseek?: boolean
+  driver?: { model: number; rules: number }
+  driverModes?: Record<string, number>
+}
+export type Queued = {
+  queued: true
+  queueId: string
+  position: number
+  size?: number
+  limit?: number
+}
 export type Citizen = {
   profession?: string
   driver?: string
+  driverMode?: DriverMode
+  driverReason?: string | null
   paused?: boolean
   indoor?: boolean
   riding?: boolean
@@ -209,6 +252,7 @@ export type Activity = {
   home?: HomeView
   economy?: Economy
   social?: SocialView
+  ai?: AgentAi
   coop: boolean
   signed: boolean
   route: [number, number][]
@@ -244,6 +288,11 @@ export type Town = {
   self: Activity
   life: Life
   deepseek: boolean
+  deepseekReason?: string | null
+  ai?: TownAi
+  room?: string
+  capacity?: number
+  spectate?: boolean
 }
 export type Command =
   | HomeAction
@@ -288,6 +337,10 @@ export type Room = {
   total?: number
   error?: string
   town?: Town
+  room?: string
+  capacity?: number
+  spectate?: boolean
+  queue?: { queueId: string; position: number; size?: number; limit?: number }
 }
 export type Resident = Profile & {
   hidden: boolean
@@ -318,8 +371,35 @@ export function systemResident(n: Citizen): Omit<Resident, 'style'> {
   }
 }
 export type ServerEvent =
-  | { type: 'welcome'; uid: string; v: 2; places: Place[] }
-  | { type: 'state'; residents: Resident[]; v: 2; self: Activity; life: Life; deepseek: boolean }
+  | {
+      type: 'welcome'
+      uid?: string
+      v: 2
+      places: Place[]
+      spectator?: boolean
+      room?: string
+      capacity?: number
+      online?: number
+      spectate?: boolean
+    }
+  | {
+      type: 'state'
+      residents: Resident[]
+      v: 2
+      self: Activity
+      life: Life
+      deepseek: boolean
+      deepseekReason?: string | null
+      ai?: TownAi
+      spectate?: boolean
+    }
+  | { type: 'spectate'; readonly: true }
+  | {
+      type: 'rejected'
+      reason: 'room_full' | 'wrong_room' | 'spectate_denied'
+      room?: string
+      rooms?: RoomInfo[]
+    }
 export type Account = {
   id: string
   username: string
@@ -351,11 +431,14 @@ export type Overview = {
     residents: Omit<Resident, 'style'>[]
     life?: Life
     deepseek?: boolean
+    rooms?: RoomInfo[]
+    snapshots?: Record<string, unknown>
   }
   events: { id: string; character: string; created: number; event: string; detail: string }[]
   logs: { id: string; created: number; actor: string; target: string; event: string }[]
 }
 export type Credentials = { username: string; password: string }
+export type Registration = Credentials & { character_name?: string }
 
 declare global {
   interface Window {
@@ -426,7 +509,7 @@ export const send = <T>(path: string, body: unknown = {}, method = 'POST') =>
 export const AUTH_TIMEOUT = 60000
 export const me = (signal?: AbortSignal, timeout?: number) =>
   request<Session>('auth/me', { signal, timeout })
-export const signIn = (data: Credentials, register = false) =>
+export const signIn = (data: Registration, register = false) =>
   request<User>('auth/' + (register ? 'register' : 'login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { Town, Command, Place } from '../../../packages/protocol'
 import { soundscape } from './sound'
 import './adventure.css'
 import { Daybook, Delegate } from './Daily'
+import { DriverBadge } from './Driver'
 import { Social, identity } from './Social'
 import { Market, Shell } from './Market'
 import { AgentCenter } from './AgentCenter'
@@ -112,16 +113,36 @@ export function Adventure({ town, send }: { town: Town; send: Send }) {
   const { self: a, uid, residents, places } = town
   const me = residents.find((r) => r.uid === uid)!
   const indoor = me.indoor
-  const [panel, setPanel] = useState(''),
+  const remembered = () => {
+    try {
+      return localStorage.getItem('bay.guide.v1') === '1'
+    } catch {
+      return true
+    }
+  }
+  const [guideDone, setGuideDone] = useState(remembered)
+  const [panel, setPanel] = useState(guideDone ? '' : 'guide'),
     [place, select] = useState('cafe'),
     [partner, choose] = useState('')
   const [chat, setChat] = useState(''),
     [audio, setAudio] = useState<ReturnType<typeof soundscape>>()
   const [notice, show] = useState('')
   const [focus, selectNpc] = useState('')
+  const firstRender = useRef(true)
   useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
     setPanel((p) => (p === 'agency' ? p : ''))
   }, [indoor])
+  function finishGuide() {
+    setGuideDone(true)
+    try {
+      localStorage.setItem('bay.guide.v1', '1')
+    } catch {}
+    setPanel('')
+  }
   const { time, npcs, shops } = town.life
   const hour = Number(time.slice(0, 2))
   useEffect(() => () => audio?.close(), [audio])
@@ -210,6 +231,9 @@ export function Adventure({ town, send }: { town: Town; send: Send }) {
             <button id="deepseek" onClick={() => toggle('ai')}>
               ✦　DeepSeek
             </button>
+            <button id="guide" aria-label="新手指引" onClick={() => toggle('guide')}>
+              ?{!guideDone && <sup>!</sup>}
+            </button>
           </div>
         )}
         <div className="glass shortcuts">
@@ -296,6 +320,7 @@ export function Adventure({ town, send }: { town: Town; send: Send }) {
                     market: '工作与背包',
                     shop: '工作与背包',
                     home: indoor ? '海湾公寓' : '住宅与出行',
+                    guide: '新手指引 · 三步上手',
                   }[panel]
                 }
               </strong>
@@ -305,6 +330,31 @@ export function Adventure({ town, send }: { town: Town; send: Send }) {
             </div>
             {panel === 'agency' && me.character_id && (
               <AgentCenter key={me.character_id} town={town} id={me.character_id} />
+            )}
+            {panel === 'guide' && (
+              <>
+                <ol id="guide-steps" className="guideSteps">
+                  <li>
+                    <b>1 · 四处走走</b>
+                    <p>WASD / 方向键移动，Shift 奔跑，空格挥手；点击地面可自动走过去。</p>
+                    <button onClick={() => setPanel('map')}>打开地图与约见</button>
+                  </li>
+                  <li>
+                    <b>2 · 帮居民干活</b>
+                    <p>打开「背包」接一张配送单，送到邮局即可赚贝币。</p>
+                    <button onClick={() => setPanel('market')}>打开背包与工作</button>
+                  </li>
+                  <li>
+                    <b>3 · 认识大家</b>
+                    <p>「社交」加好友、组队；「附近」可以和 10 米内的居民说话。</p>
+                    <button onClick={() => setPanel('social')}>打开社交</button>
+                  </li>
+                </ol>
+                <p>仍以游客身份游玩？注册并登录后可保存角色、背包与手记。</p>
+                <button id="guide-done" className="active" onClick={finishGuide}>
+                  我知道了
+                </button>
+              </>
             )}
             {panel === 'day' && <Daybook {...panelProps} focus={focus} />}
             {panel === 'home' && <Home town={town} send={send} close={() => setPanel('')} />}
@@ -320,6 +370,14 @@ export function Adventure({ town, send }: { town: Town; send: Send }) {
                   selected={busy && a.place ? a.place : place}
                   select={select}
                 />
+                <div className="driverRoster">
+                  {town.life.npcs.map((n) => (
+                    <span key={n.id}>
+                      {n.name}
+                      <DriverBadge npc={n} />
+                    </span>
+                  ))}
+                </div>
                 {busy ? (
                   <p>绿点是你，虚线是你的路线。{a.intent} </p>
                 ) : (
